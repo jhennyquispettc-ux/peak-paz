@@ -31,6 +31,8 @@ const PAGE_H = 297;
 const M = 16;
 const W = PAGE_W - 2 * M;
 const BOTTOM = PAGE_H - 20;
+const LEGEND_H = 4;
+const MARKER_R = 2.2;
 
 const DIFFICULTY: Record<Difficulty, [string, string]> = {
   EASY: ['Fácil', 'Easy'],
@@ -80,8 +82,8 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     if (y + height > BOTTOM) newPage();
   };
 
-  const heading = (text: string) => {
-    ensure(16);
+  const heading = (text: string, contentHeight = 6) => {
+    ensure(12 + contentHeight);
     y += 4;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
@@ -199,8 +201,8 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
   // ---------- Mapa y perfil de elevación ----------
   const track = route.track?.coordinates ?? [];
   if (track.length >= 2) {
-    heading(pick('Recorrido', 'Route overview'));
     const mapH = 64;
+    heading(pick('Recorrido', 'Route overview'), mapH + 4);
     ensure(mapH + 4);
     doc.setFillColor(C.cafe50);
     doc.setDrawColor(C.cafe200);
@@ -217,9 +219,12 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     const spanX = Math.max((maxLng - minLng) * k, 1e-9);
     const spanY = Math.max(maxLat - minLat, 1e-9);
     const pad = 8;
-    const scale = Math.min((W - 2 * pad) / spanX, (mapH - 2 * pad) / spanY);
+    const scale = Math.min(
+      (W - 2 * pad) / spanX,
+      (mapH - LEGEND_H - 2 * pad) / spanY,
+    );
     const offX = M + (W - spanX * scale) / 2;
-    const offY = y + (mapH - spanY * scale) / 2;
+    const offY = y + (mapH - LEGEND_H - spanY * scale) / 2;
     const px = (lng: number) => offX + (lng - minLng) * k * scale;
     const py = (lat: number) => offY + (maxLat - lat) * scale;
 
@@ -230,27 +235,47 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     }
     doc.setLineWidth(0.2);
 
-    const start = points[0];
-    const end = points[points.length - 1];
-    doc.setFillColor(C.sol);
-    doc.setDrawColor(C.cafe900);
-    doc.circle(px(start[0]), py(start[1]), 1.8, 'FD');
-    doc.setFillColor(C.cafe900);
-    doc.circle(px(end[0]), py(end[1]), 1.8, 'F');
+    const start = { x: px(points[0][0]), y: py(points[0][1]) };
+    const last = points[points.length - 1];
+    const end = { x: px(last[0]), y: py(last[1]) };
+    const near = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      Math.hypot(a.x - b.x, a.y - b.y) < MARKER_R * 2;
 
-    const stops = route.pointsOfInterest.filter(
-      (poi) => poi.isItineraryStop && poi.stageOrder !== null,
-    );
-    stops.forEach((poi) => {
-      const cx = px(poi.longitude);
-      const cy = py(poi.latitude);
-      doc.setFillColor(C.white);
-      doc.setDrawColor(C.guindo);
-      doc.circle(cx, cy, 2.2, 'FD');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(6);
-      doc.setTextColor(C.guindo);
-      doc.text(String(poi.stageOrder), cx, cy + 0.8, { align: 'center' });
+    const markers: { x: number; y: number; orders: number[] }[] = [];
+    route.pointsOfInterest
+      .filter((poi) => poi.isItineraryStop && poi.stageOrder !== null)
+      .sort((a, b) => (a.stageOrder ?? 0) - (b.stageOrder ?? 0))
+      .forEach((poi) => {
+        const point = { x: px(poi.longitude), y: py(poi.latitude) };
+        const order = poi.stageOrder ?? 0;
+        const existing = markers.find((marker) => near(marker, point));
+        if (existing) existing.orders.push(order);
+        else markers.push({ ...point, orders: [order] });
+      });
+    if (!markers.some((marker) => near(marker, start))) markers.push({ ...start, orders: [] });
+    if (!markers.some((marker) => near(marker, end))) markers.push({ ...end, orders: [] });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6);
+    markers.forEach((marker) => {
+      const isStart = near(marker, start);
+      const isEnd = near(marker, end);
+      const label = marker.orders.join(', ');
+      const half = Math.max(MARKER_R, doc.getTextWidth(label) / 2 + 1.2);
+      doc.setDrawColor(isStart || isEnd ? C.cafe900 : C.guindo);
+      doc.setFillColor(isStart ? C.sol : isEnd ? C.cafe900 : C.white);
+      doc.roundedRect(
+        marker.x - half,
+        marker.y - MARKER_R,
+        half * 2,
+        MARKER_R * 2,
+        MARKER_R,
+        MARKER_R,
+        'FD',
+      );
+      if (!label) return;
+      doc.setTextColor(isStart ? C.cafe900 : isEnd ? C.white : C.guindo);
+      doc.text(label, marker.x, marker.y + 0.8, { align: 'center' });
     });
 
     doc.setFont('helvetica', 'normal');
@@ -258,8 +283,12 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     doc.setTextColor(C.cafe600);
     doc.text(
       pick(
-        'Amarillo: inicio · Negro: final · Números: paradas del itinerario · Esquema sin escala de calles',
-        'Yellow: start · Black: end · Numbers: itinerary stops · Schematic, not a street map',
+        near(start, end)
+          ? 'Amarillo: inicio y final · Números: paradas del itinerario · Esquema sin escala de calles'
+          : 'Amarillo: inicio · Negro: final · Números: paradas del itinerario · Esquema sin escala de calles',
+        near(start, end)
+          ? 'Yellow: start and end · Numbers: itinerary stops · Schematic, not a street map'
+          : 'Yellow: start · Black: end · Numbers: itinerary stops · Schematic, not a street map',
       ),
       M + 3,
       y + mapH - 2.5,
@@ -274,7 +303,8 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
         if (i > 0) acc += haversineKm(withAlt[i - 1], p);
         return { d: acc, alt: p[2] };
       });
-      const sampled = downsample(profile, 160);
+      const factor = acc > 0 && route.distanceKm > 0 ? route.distanceKm / acc : 1;
+      const sampled = downsample(profile, 160).map((p) => ({ ...p, d: p.d * factor }));
       const totalKm = sampled[sampled.length - 1].d || 1;
       const alts = sampled.map((p) => p.alt);
       const minAlt = Math.min(...alts);
@@ -285,7 +315,12 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
 
       const boxH = 40;
       ensure(boxH + 8);
-      paragraph(pick('Perfil de elevación', 'Elevation profile'), 10, C.cafe600, 'bold');
+      paragraph(
+        pick('Perfil de elevación aproximado', 'Approximate elevation profile'),
+        10,
+        C.cafe600,
+        'bold',
+      );
       y += 1;
       const left = M + 16;
       const right = M + W - 3;
@@ -335,6 +370,7 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
   if (itinerary && itinerary.stops.length > 0) {
     heading(
       `${pick('Itinerario por etapas', 'Stage itinerary')}  (${pick('salida', 'start')} ${itinerary.startTime})`,
+      23,
     );
     const cols = [
       { label: '#', w: 8 },
@@ -469,7 +505,7 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
   }
 
   // ---------- Emergencias ----------
-  heading(pick('Emergencias', 'Emergencies'));
+  heading(pick('Emergencias', 'Emergencies'), 16);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   const emergencyLines = doc.splitTextToSize(clean(route.emergencyContacts), W - 10) as string[];
