@@ -50,7 +50,15 @@ export interface PointOfInterest {
   dayNumber: number | null;
 }
 
+export interface RoutePhoto {
+  id: string;
+  url: string;
+  credit: string | null;
+  sortOrder: number;
+}
+
 export interface RouteDetail extends RouteSummary {
+  photos?: RoutePhoto[];
   descriptionEs: string;
   descriptionEn: string;
   howToGetThereEn: string;

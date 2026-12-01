@@ -4,10 +4,21 @@ import {
   PointOfInterestType,
 } from '../../modules/routes/routes.enums.js';
 import type { Position } from '../../modules/routes/types/line-string.js';
+import {
+  CHORO_PHOTOS,
+  TAKESI_PHOTOS,
+  type DemoPhoto,
+} from './demo-route-photos.js';
+import {
+  MUELA_TRACK,
+  ANIMAS_LARGO_TRACK,
+  ANIMAS_TRACK,
+} from './demo-route-gpx-tracks.js';
 import { CHORO_TRACK, TAKESI_TRACK } from './demo-route-tracks.js';
 
 interface DemoStop {
   name: string;
+  nameEn?: string;
   type: PointOfInterestType;
   lat: number;
   lng: number;
@@ -17,7 +28,7 @@ interface DemoStop {
   overnight?: boolean;
 }
 
-interface DemoRoute {
+export interface DemoRoute {
   slug: string;
   nameEs: string;
   nameEn: string;
@@ -35,6 +46,7 @@ interface DemoRoute {
   howToGetThereEs: string;
   howToGetThereEn?: string;
   track?: Position[];
+  photos?: DemoPhoto[];
   stops: DemoStop[];
 }
 
@@ -46,6 +58,12 @@ const TRACK_NOTE =
 
 const TRACK_NOTE_EN =
   'Reference data for the demonstration. It must be checked against the real GPX track. The track comes from OpenStreetMap (© OpenStreetMap contributors, ODbL license) and the elevation from a terrain model, not from a GPS recording. Times are estimates.';
+
+const gpxNote = (id: number) =>
+  `El trazado proviene de una grabación GPS publicada en Wikiloc (ruta ${id}). Los tiempos son estimaciones y la altitud es la registrada por el dispositivo. Datos referenciales para la demostración.`;
+
+const gpxNoteEn = (id: number) =>
+  `The track comes from a GPS recording published on Wikiloc (trail ${id}). Times are estimates and the elevation is the one recorded by the device. Reference data for the demonstration.`;
 
 interface StopTrack {
   coordinates: Position[];
@@ -87,6 +105,7 @@ export const ROUTES: DemoRoute[] = [
     howToGetThereEn:
       'Transport from Villa Fátima to La Cumbre, on the road to the Yungas.',
     track: CHORO_TRACK.coordinates,
+    photos: CHORO_PHOTOS,
     stops: [
       {
         name: 'La Cumbre',
@@ -174,6 +193,7 @@ export const ROUTES: DemoRoute[] = [
     howToGetThereEn:
       'Transport from Villa Fátima to La Cumbre, on the road to the Yungas.',
     track: CHORO_TRACK.coordinates,
+    photos: CHORO_PHOTOS,
     stops: [
       {
         name: 'La Cumbre',
@@ -269,6 +289,7 @@ export const ROUTES: DemoRoute[] = [
     howToGetThereEn:
       'Transport from La Paz towards Choquekhota, via Palca. The track starts at the San Francisco mine and access to that point must be confirmed.',
     track: TAKESI_TRACK.coordinates.slice(0, TAKESI_TRACK.stops.chojlla + 1),
+    photos: TAKESI_PHOTOS,
     stops: [
       {
         name: 'Mina San Francisco',
@@ -327,6 +348,7 @@ export const ROUTES: DemoRoute[] = [
     howToGetThereEn:
       'Transport from La Paz towards Choquekhota, via Palca. The track starts at the San Francisco mine and access to that point must be confirmed.',
     track: TAKESI_TRACK.coordinates,
+    photos: TAKESI_PHOTOS,
     stops: [
       {
         name: 'Mina San Francisco',
@@ -382,47 +404,95 @@ export const ROUTES: DemoRoute[] = [
   },
   {
     slug: 'valle-de-las-animas-medio-dia',
-    nameEs: 'Valle de las Ánimas, medio día',
-    nameEn: 'Valley of the Souls, half day',
+    nameEs: 'Valle de las Ánimas, fácil',
+    nameEn: 'Valley of the Souls, easy',
     difficulty: Difficulty.EASY,
     days: 1,
-    distanceKm: 6,
-    gain: 350,
-    loss: 350,
-    maxAlt: 3900,
+    distanceKm: 4.6,
+    gain: 245,
+    loss: 267,
+    maxAlt: 3986,
     window: ['07:00', '10:00'],
     privatePrice: 250,
     groupMinPrice: 120,
-    descriptionEs: `Caminata corta entre torres de arcilla erosionada al sur de la ciudad, con vista al Illimani. Ideal para aclimatarse. ${NOTE}`,
+    descriptionEs: `Caminata corta entre torres de arcilla erosionada al sur de la ciudad. Es la modalidad más sencilla: se sube siguiendo el río y se baja por la misma zona. ${gpxNote(163538185)}`,
+    descriptionEn: `A short walk among eroded clay towers south of the city. It is the easiest option: it goes up following the river and comes back down through the same area. ${gpxNoteEn(163538185)}`,
     howToGetThereEs:
       'Transporte público hasta Ovejuyo y luego a pie hasta el inicio del sendero.',
+    howToGetThereEn:
+      'Public transport to Ovejuyo and then on foot to the trailhead.',
+    track: ANIMAS_TRACK.coordinates,
     stops: [
       {
-        name: 'Ovejuyo',
+        name: 'Inicio',
+        nameEn: 'Start',
         type: PointOfInterestType.START,
-        lat: -16.528,
-        lng: -68.04,
-        alt: 3650,
+        ...locate(ANIMAS_TRACK, 'start'),
         day: 1,
         minutes: 0,
       },
       {
-        name: 'Mirador de las Ánimas',
+        name: 'Punto más alto',
+        nameEn: 'Highest point',
         type: PointOfInterestType.VIEWPOINT,
-        lat: -16.515,
-        lng: -68.025,
-        alt: 3900,
+        ...locate(ANIMAS_TRACK, 'top'),
         day: 1,
-        minutes: 90,
+        minutes: 65,
       },
       {
-        name: 'Ovejuyo',
+        name: 'Fin',
+        nameEn: 'End',
         type: PointOfInterestType.END,
-        lat: -16.528,
-        lng: -68.04,
-        alt: 3650,
+        ...locate(ANIMAS_TRACK, 'end'),
         day: 1,
-        minutes: 75,
+        minutes: 50,
+      },
+    ],
+  },
+  {
+    slug: 'valle-de-las-animas-dificil',
+    nameEs: 'Valle de las Ánimas, difícil',
+    nameEn: 'Valley of the Souls, hard',
+    difficulty: Difficulty.HARD,
+    days: 1,
+    distanceKm: 11.8,
+    gain: 814,
+    loss: 813,
+    maxAlt: 4350,
+    window: ['06:00', '08:00'],
+    privatePrice: 450,
+    groupMinPrice: 200,
+    descriptionEs: `Circuito largo por el Valle de las Ánimas. Es la modalidad más exigente y conviene reservarle todo el día. ${gpxNote(253661575)}`,
+    descriptionEn: `A long loop through the Valley of the Souls. It is the most demanding option and a full day should be set aside for it. ${gpxNoteEn(253661575)}`,
+    howToGetThereEs:
+      'El punto de inicio se muestra en el mapa y el acceso en transporte debe confirmarse.',
+    howToGetThereEn:
+      'The starting point is shown on the map and transport access must be confirmed.',
+    track: ANIMAS_LARGO_TRACK.coordinates,
+    stops: [
+      {
+        name: 'Inicio',
+        nameEn: 'Start',
+        type: PointOfInterestType.START,
+        ...locate(ANIMAS_LARGO_TRACK, 'start'),
+        day: 1,
+        minutes: 0,
+      },
+      {
+        name: 'Punto más alto',
+        nameEn: 'Highest point',
+        type: PointOfInterestType.VIEWPOINT,
+        ...locate(ANIMAS_LARGO_TRACK, 'top'),
+        day: 1,
+        minutes: 195,
+      },
+      {
+        name: 'Fin',
+        nameEn: 'End',
+        type: PointOfInterestType.END,
+        ...locate(ANIMAS_LARGO_TRACK, 'end'),
+        day: 1,
+        minutes: 155,
       },
     ],
   },
@@ -485,45 +555,54 @@ export const ROUTES: DemoRoute[] = [
     slug: 'muela-del-diablo',
     nameEs: 'Muela del Diablo',
     nameEn: "Devil's Tooth",
-    difficulty: Difficulty.EASY,
+    difficulty: Difficulty.MODERATE,
     days: 1,
-    distanceKm: 7,
-    gain: 450,
-    loss: 450,
-    maxAlt: 3830,
+    distanceKm: 12.8,
+    gain: 453,
+    loss: 769,
+    maxAlt: 3928,
     window: ['07:00', '10:00'],
     privatePrice: 250,
     groupMinPrice: 120,
-    descriptionEs: `Subida al cerro con forma de muela que domina la zona sur de La Paz, con vista a la ciudad y a la cordillera. ${NOTE}`,
+    descriptionEs: `Subida al cerro con forma de muela que domina la zona sur de La Paz, con vista a la ciudad y a la cordillera. El recorrido termina en un punto distinto del inicio. ${gpxNote(149269424)}`,
+    descriptionEn: `A climb to the tooth-shaped hill above southern La Paz, with views of the city and the mountain range. The route ends at a different point from where it starts. ${gpxNoteEn(149269424)}`,
     howToGetThereEs:
-      'Transporte hasta el cementerio de Calacoto o Pedregal, y desde ahí a pie.',
+      'El punto de inicio se muestra en el mapa y el acceso en transporte debe confirmarse.',
+    howToGetThereEn:
+      'The starting point is shown on the map and transport access must be confirmed.',
+    track: MUELA_TRACK.coordinates,
     stops: [
       {
-        name: 'Pedregal',
+        name: 'Inicio',
+        nameEn: 'Start',
         type: PointOfInterestType.START,
-        lat: -16.555,
-        lng: -68.09,
-        alt: 3400,
+        ...locate(MUELA_TRACK, 'start'),
         day: 1,
         minutes: 0,
       },
       {
-        name: 'Muela del Diablo',
+        name: 'Inicio de la Muela del Diablo',
+        nameEn: "Foot of the Devil's Tooth",
         type: PointOfInterestType.VIEWPOINT,
-        lat: -16.565,
-        lng: -68.075,
-        alt: 3830,
+        ...locate(MUELA_TRACK, 'base'),
         day: 1,
-        minutes: 120,
+        minutes: 85,
       },
       {
-        name: 'Pedregal',
-        type: PointOfInterestType.END,
-        lat: -16.555,
-        lng: -68.09,
-        alt: 3400,
+        name: 'Muela del Diablo',
+        nameEn: "Devil's Tooth",
+        type: PointOfInterestType.VIEWPOINT,
+        ...locate(MUELA_TRACK, 'top'),
         day: 1,
-        minutes: 90,
+        minutes: 40,
+      },
+      {
+        name: 'Fin',
+        nameEn: 'End',
+        type: PointOfInterestType.END,
+        ...locate(MUELA_TRACK, 'end'),
+        day: 1,
+        minutes: 165,
       },
     ],
   },

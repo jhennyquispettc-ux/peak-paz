@@ -15,10 +15,12 @@ import type {
 } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import DifficultyBadge from '../components/DifficultyBadge';
+import RouteGallery from '../components/RouteGallery';
 import RouteMap from '../components/RouteMap';
 import SiteHeader from '../components/SiteHeader';
 import { STATIC_DEMO } from '../deployment';
 import { useI18n } from '../i18n/I18nContext';
+import RoutePrice from '../components/RoutePrice';
 import RouteBookingPanel from './tourist/RouteBookingPanel';
 import {
   formatDate,
@@ -160,22 +162,10 @@ export default function RouteDetailPage() {
               <span className="badge badge-guindo">{pick('Con guía', 'With guide')}</span>
             </div>
           </div>
-          <div className="detail-cta card">
-            <p className="caption muted">
-              {pick(`Tour particular hasta ${route.privateMaxPeople} personas`, `Private tour up to ${route.privateMaxPeople} people`)}
-            </p>
-            <p className="h2">{formatPrice(route.privatePrice)}</p>
+          <div className="detail-actions">
             <button
               type="button"
-              className="btn btn-primary wide"
-              onClick={reserve}
-              disabled={STATIC_DEMO}
-            >
-              {STATIC_DEMO ? pick('Reserva no habilitada en la demo', 'Booking unavailable in demo') : pick('Reservar', 'Book now')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost wide"
+              className="btn btn-ghost"
               onClick={downloadPdf}
               disabled={pdfBusy}
             >
@@ -191,6 +181,8 @@ export default function RouteDetailPage() {
             )}
           </div>
         </header>
+
+        <RouteGallery key={route.slug} photos={route.photos ?? []} name={name} />
 
         <section className="stats stats-wide card">
           <div>
@@ -279,7 +271,17 @@ export default function RouteDetailPage() {
           </div>
 
           <aside className="detail-side">
-            {!STATIC_DEMO && <RouteBookingPanel route={route} times={options} />}
+            {STATIC_DEMO ? (
+              <section className="card side-card">
+                <h2 className="h3">{pick('Reserva tu salida', 'Book your trip')}</h2>
+                <RoutePrice route={route} />
+                <p className="caption muted">
+                  {pick('Reserva no habilitada en la demo', 'Booking unavailable in demo')}
+                </p>
+              </section>
+            ) : (
+              <RouteBookingPanel route={route} times={options} />
+            )}
             <section className="card side-card">
               <h2 className="h3">{pick('Clima en el punto de inicio', 'Weather at the trailhead')}</h2>
               {weatherError && (
@@ -365,6 +367,19 @@ export default function RouteDetailPage() {
           </aside>
         </div>
       </main>
+      {!STATIC_DEMO && (
+        <div className="booking-bar">
+          <p className="body-strong">
+            {formatPrice(route.privatePrice)}
+            <span className="caption muted">
+              {pick(`Hasta ${route.privateMaxPeople} personas`, `Up to ${route.privateMaxPeople} people`)}
+            </span>
+          </p>
+          <button type="button" className="btn btn-primary" onClick={reserve}>
+            {pick('Reservar', 'Book now')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
