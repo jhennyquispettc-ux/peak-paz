@@ -56,6 +56,7 @@ export default function RouteMap({
     const group = layer.current;
     if (!instance || !group) return;
     group.clearLayers();
+    instance.invalidateSize({ animate: false });
 
     for (const route of routes) {
       if (route.slug === selected?.slug) continue;
@@ -79,7 +80,7 @@ export default function RouteMap({
       const bounds = L.latLngBounds(
         line.length > 0 ? line : [[selected.startLatitude, selected.startLongitude]],
       );
-      instance.fitBounds(bounds.pad(0.25), { maxZoom: 14 });
+      instance.fitBounds(bounds, { maxZoom: 14, padding: [28, 28], animate: false });
     } else if (routes.length > 0) {
       instance.fitBounds(
         L.latLngBounds(routes.map((route) => [route.startLatitude, route.startLongitude])).pad(0.3),
