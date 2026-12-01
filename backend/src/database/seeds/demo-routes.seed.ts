@@ -3,7 +3,7 @@ import { GearRecommendation } from '../../modules/routes/entities/gear-recommend
 import { PointOfInterest } from '../../modules/routes/entities/point-of-interest.entity.js';
 import { Route } from '../../modules/routes/entities/route.entity.js';
 import { AutonomyLevel } from '../../modules/routes/routes.enums.js';
-import { GEAR, ROUTES } from './demo-route-data.js';
+import { GEAR, ROUTES, routeTrack } from './demo-route-data.js';
 
 export async function seedDemoRoutes(dataSource: DataSource): Promise<number> {
   const routes = dataSource.getRepository(Route);
@@ -23,7 +23,7 @@ export async function seedDemoRoutes(dataSource: DataSource): Promise<number> {
           nameEs: demo.nameEs,
           nameEn: demo.nameEn,
           descriptionEs: demo.descriptionEs,
-          descriptionEn: demo.descriptionEs,
+          descriptionEn: demo.descriptionEn ?? demo.descriptionEs,
           difficulty: demo.difficulty,
           autonomyLevel: AutonomyLevel.GUIDE_RECOMMENDED,
           days: demo.days,
@@ -34,7 +34,7 @@ export async function seedDemoRoutes(dataSource: DataSource): Promise<number> {
           startTimeFrom: demo.window[0],
           startTimeTo: demo.window[1],
           howToGetThereEs: demo.howToGetThereEs,
-          howToGetThereEn: demo.howToGetThereEs,
+          howToGetThereEn: demo.howToGetThereEn ?? demo.howToGetThereEs,
           bestSeasonEs: 'De mayo a septiembre, en la época seca.',
           bestSeasonEn: 'From May to September, in the dry season.',
           emergencyContacts: 'Policía 110 · Bomberos 119 · Ambulancia 165',
@@ -42,11 +42,7 @@ export async function seedDemoRoutes(dataSource: DataSource): Promise<number> {
           startLongitude: start.lng,
           track: {
             type: 'LineString',
-            coordinates: demo.stops.map((stop) => [
-              stop.lng,
-              stop.lat,
-              stop.alt,
-            ]),
+            coordinates: routeTrack(demo),
           },
           privatePrice: demo.privatePrice,
           groupMinPrice: demo.groupMinPrice,

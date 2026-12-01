@@ -1,0 +1,123 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  integration:
+    name: Integración y contenedores
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: docker build backend
+      - run: docker build --target runtime verification-python
+      - run: npm ci --prefix backend
+      - run: npm run test:integration
+
+  deploy-services:
+    name: Publicar en Render
+    needs: [backend, frontend, integration]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Solicitar el despliegue
+        env:
+          API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          VERIFICATION_HOOK: ${{ secrets.RENDER_VERIFICATION_DEPLOY_HOOK }}
+        run: |
+          for hook in "$API_HOOK" "$VERIFICATION_HOOK"; do
+            curl -fsS -o /dev/null -X POST "${hook}&ref=${GITHUB_SHA}"
+          done
+      - name: Esperar la nueva versión
+        env:
+          API_URL: ${{ vars.API_URL }}
+          VERIFICATION_URL: ${{ vars.VERIFICATION_URL }}
+        run: |
+          node scripts/wait-release.mjs "$API_URL/api/health" "$GITHUB_SHA"
+          node scripts/wait-release.mjs "$VERIFICATION_URL/health" "$GITHUB_SHA"
+
+  deploy-web:
+    name: Publicar en Vercel
+    needs: deploy-services
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npm install --global vercel@latest
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+      - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Comprobar la web y su conexión con la API
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 10 "$WEB_URL/" | grep -q 'id="root"'
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 10 "$WEB_URL/api/routes" | jq -e . > /dev/null

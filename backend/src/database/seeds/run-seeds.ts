@@ -1,5 +1,6 @@
 import { AppDataSource } from '../data-source.js';
 import { seedAdmin } from './admin.seed.js';
+import { seedDemoRoutes } from './demo-routes.seed.js';
 import { seedSettings } from './settings.seed.js';
 
 function requiredEnv(name: string): string {
@@ -23,6 +24,11 @@ async function runSeeds(): Promise<void> {
     console.log(
       admin === 'created' ? 'Admin: creado' : 'Admin: ya existía, sin cambios',
     );
+
+    if (process.env.SEED_DEMO_ROUTES === 'true') {
+      const routes = await seedDemoRoutes(AppDataSource);
+      console.log(`Rutas de demostración: ${routes} creadas`);
+    }
   } finally {
     await AppDataSource.destroy();
   }

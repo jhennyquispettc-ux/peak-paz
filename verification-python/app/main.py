@@ -1,4 +1,5 @@
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -31,6 +32,8 @@ async def health(request: Request, response: Response) -> dict[str, str]:
     connected = request.app.state.broker.connected
     if not connected:
         response.status_code = 503
+    if release := os.getenv("RENDER_GIT_COMMIT"):
+        response.headers["X-Release"] = release
     return {
         "status": "ok" if connected else "degraded",
         "broker": "connected" if connected else "disconnected",

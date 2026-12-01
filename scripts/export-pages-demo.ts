@@ -1,8 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { GEAR, ROUTES } from "../backend/src/database/seeds/demo-route-data.js";
+import {
+  GEAR,
+  ROUTES,
+  routeTrack,
+} from "../backend/src/database/seeds/demo-route-data.js";
 
-// Only the repository's fictional route seeds are exported, never a local database.
 const catalog = ROUTES.map((demo) => ({
   id: `demo-${demo.slug}`,
   slug: demo.slug,
@@ -19,9 +22,9 @@ const catalog = ROUTES.map((demo) => ({
   privateMaxPeople: 5,
   coverPhotoUrl: null,
   descriptionEs: demo.descriptionEs,
-  descriptionEn: demo.descriptionEs,
+  descriptionEn: demo.descriptionEn ?? demo.descriptionEs,
   howToGetThereEs: demo.howToGetThereEs,
-  howToGetThereEn: demo.howToGetThereEs,
+  howToGetThereEn: demo.howToGetThereEn ?? demo.howToGetThereEs,
   bestSeasonEs: "De mayo a septiembre, en la época seca.",
   bestSeasonEn: "From May to September, in the dry season.",
   emergencyContacts: "Policía 110 · Bomberos 119 · Ambulancia 165",
@@ -31,7 +34,7 @@ const catalog = ROUTES.map((demo) => ({
   startTimeTo: demo.window[1],
   track: {
     type: "LineString",
-    coordinates: demo.stops.map((stop) => [stop.lng, stop.lat, stop.alt]),
+    coordinates: routeTrack(demo),
   },
   pointsOfInterest: demo.stops.map((stop, index) => ({
     id: `${demo.slug}-stop-${index}`,
