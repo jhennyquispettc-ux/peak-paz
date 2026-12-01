@@ -8,6 +8,7 @@ import {
 } from '../../api/tourist';
 import type { PublicGuide, RouteDetail } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
+import RoutePrice from '../../components/RoutePrice';
 import { useAction } from '../../hooks/useAction';
 import { errorMessage, useResource } from '../../hooks/useResource';
 import { useI18n } from '../../i18n/I18nContext';
@@ -81,6 +82,7 @@ export default function RouteBookingPanel({
   return (
     <section className="card side-card" id="reservar">
       <h2 className="h3">{pick('Reserva tu salida', 'Book your trip')}</h2>
+      <RoutePrice route={route} />
       <FilterChips
         label={pick('Tipo de tour', 'Tour type')}
         value={mode}
@@ -101,13 +103,6 @@ export default function RouteBookingPanel({
       {error && <ErrorState message={error} />}
       {mode === 'private' ? (
         <>
-          <p className="small muted">
-            {pick(
-              `Precio del tour, hasta ${route.privateMaxPeople} personas: `,
-              `Tour price, up to ${route.privateMaxPeople} people: `,
-            )}
-            <strong>{bolivianos(route.privatePrice, dateLocale)}</strong>
-          </p>
           <div className="field">
             <label htmlFor="bookDate">{pick('Fecha', 'Date')}</label>
             <input
