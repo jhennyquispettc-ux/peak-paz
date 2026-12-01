@@ -28,6 +28,7 @@ import {
   formatMinutes,
   formatPrice,
   weatherLabel,
+  weatherSource,
 } from '../format';
 
 function startTimes(from: string, to: string): string[] {
@@ -303,6 +304,11 @@ export default function RouteDetailPage() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {weather && (
+                <p className="small muted">
+                  {pick('Datos adaptados de', 'Data adapted from')} {weatherSource(weather.source)}
+                </p>
               )}
             </section>
 

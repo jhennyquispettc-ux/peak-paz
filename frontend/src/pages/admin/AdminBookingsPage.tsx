@@ -30,6 +30,12 @@ function providerOf(row: AdminBooking) {
     : 'Sin proveedor';
 }
 
+function touristOf(row: AdminBooking) {
+  return row.tourist
+    ? `${row.tourist.firstName} ${row.tourist.lastName}`
+    : 'Reserva manual';
+}
+
 const COLUMNS: Column<AdminBooking>[] = [
   { key: 'code', header: 'Código', nowrap: true, render: (row) => row.code },
   {
@@ -42,7 +48,7 @@ const COLUMNS: Column<AdminBooking>[] = [
   {
     key: 'tourist',
     header: 'Turista',
-    render: (row) => `${row.tourist.firstName} ${row.tourist.lastName}`,
+    render: touristOf,
   },
   {
     key: 'provider',
@@ -147,11 +153,11 @@ export default function AdminBookingsPage() {
               { label: 'Proveedor', value: providerOf(open) },
               {
                 label: 'Turista',
-                value: `${open.tourist.firstName} ${open.tourist.lastName}`,
+                value: touristOf(open),
               },
-              { label: 'País', value: open.tourist.country ?? 'Sin dato' },
-              { label: 'Correo', value: open.tourist.email ?? 'Sin dato' },
-              { label: 'Teléfono', value: open.tourist.phone ?? 'Sin dato' },
+              { label: 'País', value: open.tourist?.country ?? 'Sin dato' },
+              { label: 'Correo', value: open.tourist?.email ?? 'Sin dato' },
+              { label: 'Teléfono', value: open.tourist?.phone ?? 'Sin dato' },
               { label: 'Creada', value: dateTime(open.createdAt) },
               { label: 'Confirmada', value: dateTime(open.confirmedAt) },
               { label: 'Reconfirmó', value: dateTime(open.reconfirmedAt) },
