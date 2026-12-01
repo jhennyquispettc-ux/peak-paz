@@ -94,6 +94,7 @@ export interface Itinerary {
 }
 
 export interface WeatherForecast {
+  source: string;
   days: {
     date: string;
     weatherCode: number;

@@ -5,7 +5,7 @@ import type {
   RouteDetail,
   WeatherForecast,
 } from '../api/types';
-import { formatDate, formatDays, formatMinutes, formatPrice, weatherLabel } from '../format';
+import { formatDate, formatDays, formatMinutes, formatPrice, weatherLabel, weatherSource } from '../format';
 
 export interface RoutePdfOptions {
   route: RouteDetail;
@@ -475,8 +475,8 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     y += 3;
     paragraph(
       pick(
-        'El pronóstico puede cambiar: revísalo otra vez antes de salir.',
-        'The forecast can change: check it again before you leave.',
+        `El pronóstico puede cambiar: revísalo otra vez antes de salir. Datos adaptados de ${weatherSource(weather.source)}.`,
+        `The forecast can change: check it again before you leave. Data adapted from ${weatherSource(weather.source)}.`,
       ),
       8,
       C.cafe600,
