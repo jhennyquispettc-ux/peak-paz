@@ -32,6 +32,11 @@ export function weatherLabel(code: number, locale = 'es'): string {
   return locale === 'en' ? entry[2] : entry[1];
 }
 
+export function weatherSource(source: string): string {
+  const name = source.includes('met.no') ? 'MET Norway' : 'Open-Meteo';
+  return `${name} (CC BY 4.0)`;
+}
+
 export function formatDate(date: string, dateLocale = 'es-BO'): string {
   return new Date(`${date}T12:00:00`).toLocaleDateString(dateLocale, {
     weekday: 'short',

@@ -39,6 +39,7 @@ export async function fetchForecast(
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { daily } = (await response.json()) as OpenMeteoResponse;
   return {
+    source: url.hostname,
     days: daily.time.map((date, index) => ({
       date,
       weatherCode: daily.weather_code[index],
