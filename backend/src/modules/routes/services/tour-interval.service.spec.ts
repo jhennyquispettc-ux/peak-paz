@@ -1,7 +1,7 @@
 import { busyWindow } from '../../guides/repositories/guides.repository.js';
 import { ItineraryDto } from '../dto/itinerary.dto.js';
 import { Route } from '../entities/route.entity.js';
-import { tourInterval } from './tour-interval.service.js';
+import { tourInterval, TourIntervalService } from './tour-interval.service.js';
 
 function itineraryWith(
   days: { dayNumber: number; walkingMinutes: number }[],
@@ -69,5 +69,26 @@ describe('tourInterval', () => {
     );
     expect(busy.busyFrom.toISOString()).toBe('2026-12-05T05:00:00.000Z');
     expect(busy.busyUntil.toISOString()).toBe('2026-12-05T11:00:00.000Z');
+  });
+});
+
+describe('TourIntervalService.forTour', () => {
+  it('lee las paradas con la conexión de la transacción recibida', async () => {
+    const own = { find: vi.fn().mockResolvedValue([]) };
+    const inTransaction = { find: vi.fn().mockResolvedValue([]) };
+    const service = new TourIntervalService(
+      own as never,
+      {
+        build: () => itineraryWith([{ dayNumber: 1, walkingMinutes: 60 }]),
+      } as never,
+    );
+    await service.forTour(
+      { id: 'route-1', days: 1 } as Route,
+      '2026-12-10',
+      '07:00',
+      { getRepository: () => inTransaction } as never,
+    );
+    expect(inTransaction.find).toHaveBeenCalledOnce();
+    expect(own.find).not.toHaveBeenCalled();
   });
 });
