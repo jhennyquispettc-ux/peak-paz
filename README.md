@@ -58,7 +58,7 @@ La propietaria del repositorio debe abrir **Settings → Pages → Build and dep
 - Swagger navegable: https://jhennyquispettc-ux.github.io/peak-paz/swagger/
 - Contrato OpenAPI: https://jhennyquispettc-ux.github.io/peak-paz/swagger/openapi.json
 
-Estos enlaces estarán disponibles cuando el workflow termine correctamente. GitHub Pages aloja archivos estáticos: esta demostración usa las siete rutas ficticias del seed y permite buscar, filtrar, consultar mapas, fichas e itinerarios. No publica usuarios ni documentos de la base local. Las cuentas, reservas, pagos, pronósticos en tiempo real y peticiones de prueba de Swagger están deshabilitados. El sistema completo requiere desplegar también la API y sus servicios, por ejemplo con la configuración de Render del repositorio.
+Estos enlaces estarán disponibles cuando el workflow termine correctamente. GitHub Pages aloja archivos estáticos: esta demostración usa las ocho rutas de ejemplo del seed y permite buscar, filtrar, consultar mapas, fichas e itinerarios. No publica usuarios ni documentos de la base local. Las cuentas, reservas, pagos, pronósticos en tiempo real y peticiones de prueba de Swagger están deshabilitados. El sistema completo requiere desplegar también la API y sus servicios, por ejemplo con la configuración de Render del repositorio.
 
 Para comprobar la publicación antes de subir cambios:
 

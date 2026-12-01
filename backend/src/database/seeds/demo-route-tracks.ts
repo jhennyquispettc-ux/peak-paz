@@ -1,6 +1,6 @@
 import type { Position } from '../../modules/routes/types/line-string.js';
 
-function positions(values: number[]): Position[] {
+export function positions(values: number[]): Position[] {
   const result: Position[] = [];
   for (let index = 0; index < values.length; index += 3) {
     result.push([values[index], values[index + 1], values[index + 2]]);
