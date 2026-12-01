@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import {
   addDays,
   addMinutes,
@@ -48,8 +48,10 @@ export class TourIntervalService {
     route: Route,
     tourDate: string,
     startTime: string,
+    manager?: EntityManager,
   ): Promise<TourInterval> {
-    const stops = await this.points.find({
+    const points = manager?.getRepository(PointOfInterest) ?? this.points;
+    const stops = await points.find({
       where: { routeId: route.id, isItineraryStop: true },
     });
     const itinerary = this.itinerary.build(route, stops, startTime);
