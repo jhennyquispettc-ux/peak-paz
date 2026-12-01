@@ -50,7 +50,7 @@ export interface AdminBooking {
     country: string | null;
     email: string | null;
     phone: string | null;
-  };
+  } | null;
   tourDate: string;
   endDate: string;
   startTime: string;
