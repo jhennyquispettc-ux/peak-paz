@@ -15,6 +15,9 @@ export class AppConfig {
     password: string;
     name: string;
     logging: boolean;
+    ssl: boolean;
+    sslCa: string;
+    poolSize: number;
   };
   readonly jwt: {
     secret: string;
@@ -65,6 +68,9 @@ export class AppConfig {
       password: config.getOrThrow<string>('DB_PASSWORD'),
       name: config.getOrThrow<string>('DB_NAME'),
       logging: config.getOrThrow<boolean>('DB_LOGS'),
+      ssl: config.getOrThrow<boolean>('DB_SSL'),
+      sslCa: config.get<string>('DB_SSL_CA') ?? '',
+      poolSize: config.getOrThrow<number>('DB_POOL_SIZE'),
     };
     this.jwt = {
       secret: config.getOrThrow<string>('JWT_SECRET'),
