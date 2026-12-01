@@ -1,58 +1,46 @@
-databases:
-  - name: peak-paz-db
+services:
+  - type: web
+    name: peak-paz-api
+    runtime: docker
     plan: free
-    databaseName: peak_paz
-    user: peakpaz
-
-envVarGroups:
-  - name: peak-paz-shared
+    region: virginia
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
     envVars:
-      - key: RABBITMQ_URL
-        sync: false
-      - key: DOCUMENT_BASE_URL
-        sync: false
       - key: NODE_ENV
         value: production
       - key: MAIL_TRANSPORT
         value: smtp
+      - key: RABBITMQ_URL
+        sync: false
+      - key: DOCUMENT_BASE_URL
+        sync: false
       - key: SMTP_URL
         sync: false
       - key: MAIL_FROM
         sync: false
       - key: PUBLIC_WEB_URL
         sync: false
-
-services:
-  - type: web
-    name: peak-paz-api
-    runtime: docker
-    plan: free
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
-    healthCheckPath: /api/health
-    autoDeploy: true
-    envVars:
-      - fromGroup: peak-paz-shared
       - key: DB_HOST
-        fromDatabase:
-          name: peak-paz-db
-          property: host
+        sync: false
       - key: DB_PORT
-        fromDatabase:
-          name: peak-paz-db
-          property: port
+        value: "5432"
       - key: DB_USER
-        fromDatabase:
-          name: peak-paz-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: peak-paz-db
-          property: password
+        sync: false
       - key: DB_NAME
-        fromDatabase:
-          name: peak-paz-db
-          property: database
+        value: postgres
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_CA
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: SEED_DEMO_ROUTES
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: SEED_ADMIN_EMAIL
@@ -80,25 +68,31 @@ services:
     name: peak-paz-verification-python
     runtime: docker
     plan: free
+    region: virginia
     dockerfilePath: ./verification-python/Dockerfile
     dockerContext: ./verification-python
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: "off"
     envVars:
-      - fromGroup: peak-paz-shared
+      - key: RABBITMQ_URL
+        fromService:
+          type: web
+          name: peak-paz-api
+          envVarKey: RABBITMQ_URL
+      - key: DOCUMENT_BASE_URL
+        fromService:
+          type: web
+          name: peak-paz-api
+          envVarKey: DOCUMENT_BASE_URL
+      - key: SMTP_URL
+        fromService:
+          type: web
+          name: peak-paz-api
+          envVarKey: SMTP_URL
+      - key: MAIL_FROM
+        fromService:
+          type: web
+          name: peak-paz-api
+          envVarKey: MAIL_FROM
       - key: PORT
         value: "3030"
-
-  - type: web
-    name: peak-paz-web
-    runtime: static
-    buildCommand: cd frontend && npm ci && npm run build
-    staticPublishPath: ./frontend/dist
-    autoDeploy: true
-    routes:
-      - type: rewrite
-        source: /api/*
-        destination: https://peak-paz-api.onrender.com/api/*
-      - type: rewrite
-        source: /*
-        destination: /index.html

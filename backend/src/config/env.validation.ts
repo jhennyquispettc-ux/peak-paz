@@ -50,6 +50,11 @@ export const envValidation = Joi.object({
   DB_PASSWORD: Joi.string().required(),
   DB_NAME: Joi.string().required(),
   DB_LOGS: Joi.boolean().default(false),
+  DB_SSL: Joi.boolean().default(false),
+  DB_SSL_CA: Joi.string().allow('').default(''),
+  DB_POOL_SIZE: Joi.number().integer().min(1).max(50).default(10),
+
+  SEED_DEMO_ROUTES: Joi.boolean().default(false),
 
   JWT_SECRET: Joi.string().min(32).required(),
   JWT_EXPIRES_IN: Joi.string()
