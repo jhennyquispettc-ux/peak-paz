@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Download } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   getItinerary,
@@ -51,6 +52,8 @@ export default function RouteDetailPage() {
   const [weather, setWeather] = useState<WeatherForecast | null>(null);
   const [weatherError, setWeatherError] = useState(false);
   const [guides, setGuides] = useState<PublicGuide[]>([]);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
 
   useEffect(() => {
     getRoute(slug)
@@ -119,6 +122,26 @@ export default function RouteDetailPage() {
       ?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    setPdfError(false);
+    try {
+      const { downloadRoutePdf } = await import('../lib/routePdf');
+      await downloadRoutePdf({
+        route,
+        itinerary,
+        weather,
+        locale,
+        dateLocale,
+        url: window.location.href,
+      });
+    } catch {
+      setPdfError(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   return (
     <div className="pp app-shell">
       <SiteHeader />
@@ -149,6 +172,22 @@ export default function RouteDetailPage() {
             >
               {STATIC_DEMO ? pick('Reserva no habilitada en la demo', 'Booking unavailable in demo') : pick('Reservar', 'Book now')}
             </button>
+            <button
+              type="button"
+              className="btn btn-ghost wide"
+              onClick={downloadPdf}
+              disabled={pdfBusy}
+            >
+              <Download aria-hidden="true" />
+              {pdfBusy
+                ? pick('Generando PDF...', 'Generating PDF...')
+                : pick('Descargar ruta en PDF', 'Download trail PDF')}
+            </button>
+            {pdfError && (
+              <p className="notice notice-danger small">
+                {pick('No se pudo generar el PDF. Intenta de nuevo.', 'Could not generate the PDF. Please try again.')}
+              </p>
+            )}
           </div>
         </header>
 
