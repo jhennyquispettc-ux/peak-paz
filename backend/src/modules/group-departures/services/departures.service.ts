@@ -106,6 +106,7 @@ export class DeparturesService {
         departure.route,
         departure.departureDate,
         departure.meetingTime,
+        manager,
       );
       const saved = await this.bookings.save(
         this.bookings.create({

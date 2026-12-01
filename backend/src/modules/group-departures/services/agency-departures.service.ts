@@ -146,6 +146,7 @@ export class AgencyDeparturesService {
         departure.route,
         departure.departureDate,
         departure.meetingTime,
+        manager,
       );
       await this.bookings.save(
         this.bookings.create({

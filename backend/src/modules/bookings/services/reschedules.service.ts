@@ -262,6 +262,7 @@ export class ReschedulesService {
       booking.route!,
       newDate,
       booking.startTime!,
+      manager,
     );
     const buffer = await this.settings.getNumber(
       SettingKey.SCHEDULE_BUFFER_MIN,
