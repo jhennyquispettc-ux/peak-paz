@@ -1,4 +1,6 @@
-import { api } from './client';
+import { STATIC_DEMO } from '../deployment';
+import { api, ApiError } from './client';
+import { fetchForecast } from './openMeteo';
 import type {
   Difficulty,
   Itinerary,
@@ -32,8 +34,16 @@ export function getItinerary(
   );
 }
 
-export function getWeather(slug: string): Promise<WeatherForecast> {
-  return api(`/routes/${encodeURIComponent(slug)}/weather`);
+export async function getWeather(slug: string): Promise<WeatherForecast> {
+  try {
+    return await api(`/routes/${encodeURIComponent(slug)}/weather`);
+  } catch (error) {
+    const unavailable =
+      error instanceof ApiError && error.code === 'WEATHER_UNAVAILABLE';
+    if (STATIC_DEMO || !unavailable) throw error;
+    const route = await getRoute(slug);
+    return fetchForecast(route.startLatitude, route.startLongitude);
+  }
 }
 
 export function getRouteGuides(slug: string): Promise<PublicGuide[]> {
