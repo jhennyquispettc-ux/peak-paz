@@ -6,6 +6,7 @@ const MODULES_ROOT = join(SRC_ROOT, 'modules');
 
 export const HEXAGONAL_CONTEXTS = [
   'agencies',
+  'auth',
   'bookings',
   'group-departures',
   'guides',
@@ -16,10 +17,11 @@ export const HEXAGONAL_CONTEXTS = [
   'routes',
   'settings',
   'strikes',
+  'users',
   'verification',
 ] as const;
 
-const CONTEXTS_WITHOUT_PERSISTENCE = ['messaging'];
+const CONTEXTS_WITHOUT_PERSISTENCE = ['auth', 'messaging'];
 
 const PURE_COMMON_FOLDERS = ['domain', 'application', 'time', 'types', 'enums'];
 const FORBIDDEN_PACKAGES = [
@@ -85,6 +87,12 @@ function sourceFiles(directory: string): string[] {
 
 function segments(path: string): string[] {
   return relative(SRC_ROOT, path).split(sep);
+}
+
+function contextFolders(): string[] {
+  return readdirSync(MODULES_ROOT)
+    .filter((name) => statSync(join(MODULES_ROOT, name)).isDirectory())
+    .sort();
 }
 
 function checkImport(
@@ -178,6 +186,86 @@ export function findLayerViolations(contexts: readonly string[]): Violation[] {
   return violations;
 }
 
+function targetSegments(file: string, specifier: string): string[] {
+  return segments(resolve(join(file, '..'), specifier.replace(/.js$/, '')));
+}
+
+export function reachesForeignInfrastructure(
+  file: string,
+  context: string,
+  specifier: string,
+): boolean {
+  if (!specifier.startsWith('.')) return false;
+  const parts = targetSegments(file, specifier);
+  return (
+    parts[0] === 'modules' &&
+    parts[1] !== context &&
+    parts.includes('infrastructure')
+  );
+}
+
+export function findCrossContextInfrastructureImports(
+  contexts: readonly string[],
+): Violation[] {
+  const violations: Violation[] = [];
+  for (const context of contexts) {
+    for (const layer of ['domain', 'application']) {
+      for (const file of sourceFiles(join(MODULES_ROOT, context, layer))) {
+        for (const { specifier } of parseImports(readFileSync(file, 'utf8'))) {
+          if (reachesForeignInfrastructure(file, context, specifier)) {
+            violations.push({
+              file: relative(SRC_ROOT, file),
+              specifier,
+              reason: 'no puede importar la infraestructura de otro contexto',
+            });
+          }
+        }
+      }
+    }
+  }
+  return violations;
+}
+
+const ORM_FILE = /.entity$|.orm-entity$|typeorm-[a-z-]+.repository$/;
+
+export function isForeignOrmImport(
+  file: string,
+  context: string,
+  specifier: string,
+): boolean {
+  if (!specifier.startsWith('.')) return false;
+  const parts = targetSegments(file, specifier);
+  return (
+    parts[0] === 'modules' &&
+    parts[1] !== context &&
+    ORM_FILE.test(parts[parts.length - 1])
+  );
+}
+
+function isOwnPersistence(file: string): boolean {
+  return segments(file).slice(2, 4).join('/') === 'infrastructure/persistence';
+}
+
+export function findOrmLeaks(): Violation[] {
+  const violations: Violation[] = [];
+  for (const context of contextFolders()) {
+    for (const file of sourceFiles(join(MODULES_ROOT, context))) {
+      if (file.endsWith('.spec.ts') || isOwnPersistence(file)) continue;
+      for (const { specifier } of parseImports(readFileSync(file, 'utf8'))) {
+        if (isForeignOrmImport(file, context, specifier)) {
+          violations.push({
+            file: relative(SRC_ROOT, file),
+            specifier,
+            reason:
+              'solo la persistencia puede usar entidades de otro contexto',
+          });
+        }
+      }
+    }
+  }
+  return violations;
+}
+
 export function findControllerViolations(
   contexts: readonly string[],
 ): Violation[] {
@@ -207,6 +295,20 @@ export function findControllerViolations(
 describe('hexagonal architecture', () => {
   it('keeps domain and application free of frameworks and infrastructure', () => {
     expect(findLayerViolations(HEXAGONAL_CONTEXTS)).toEqual([]);
+  });
+
+  it('lists every module folder as a hexagonal context', () => {
+    expect(contextFolders()).toEqual([...HEXAGONAL_CONTEXTS].sort());
+  });
+
+  it('never lets domain or application reach the infrastructure of another context', () => {
+    expect(findCrossContextInfrastructureImports(HEXAGONAL_CONTEXTS)).toEqual(
+      [],
+    );
+  });
+
+  it('keeps ORM entities and TypeORM repositories inside persistence', () => {
+    expect(findOrmLeaks()).toEqual([]);
   });
 
   it('keeps controllers away from repositories and TypeORM', () => {
@@ -273,13 +375,77 @@ describe('hexagonal architecture', () => {
       expect(found).toEqual([]);
     });
 
-    it('flags a context that is not hexagonal yet', () => {
-      const found = check(
-        applicationFile,
-        'application',
-        "import { UsersRepository } from '../../users/repositories/users.repository.js';",
+    it('flags a context that is not listed as hexagonal', () => {
+      const found = parseImports(
+        "import { Legacy } from '../../legacy/legacy.service.js';",
+      ).flatMap((statement) =>
+        checkImport(applicationFile, 'payments', 'application', statement, [
+          'payments',
+        ]),
       );
       expect(found).toHaveLength(1);
+    });
+
+    it('flags the infrastructure of another context', () => {
+      expect(
+        reachesForeignInfrastructure(
+          applicationFile,
+          'payments',
+          '../../users/infrastructure/http/dto/user.dto.js',
+        ),
+      ).toBe(true);
+      expect(
+        reachesForeignInfrastructure(
+          applicationFile,
+          'payments',
+          '../../users/domain/users.enums.js',
+        ),
+      ).toBe(false);
+      expect(
+        reachesForeignInfrastructure(
+          applicationFile,
+          'payments',
+          '../ports/payment.repository.js',
+        ),
+      ).toBe(false);
+    });
+
+    it('flags ORM entities and TypeORM repositories used outside persistence', () => {
+      const controller = join(
+        MODULES_ROOT,
+        'payments',
+        'infrastructure',
+        'http',
+        'sample.controller.ts',
+      );
+      expect(
+        isForeignOrmImport(
+          controller,
+          'payments',
+          '../../../users/infrastructure/persistence/user.entity.js',
+        ),
+      ).toBe(true);
+      expect(
+        isForeignOrmImport(
+          controller,
+          'payments',
+          '../../../users/infrastructure/persistence/typeorm-user.repository.js',
+        ),
+      ).toBe(true);
+      expect(
+        isForeignOrmImport(
+          controller,
+          'payments',
+          '../../../users/domain/users.enums.js',
+        ),
+      ).toBe(false);
+      expect(
+        isForeignOrmImport(
+          controller,
+          'payments',
+          '../persistence/payment.entity.js',
+        ),
+      ).toBe(false);
     });
 
     it('flags ORM entities of another context', () => {

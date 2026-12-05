@@ -19,6 +19,10 @@ import {
   NOTIFICATION_REPOSITORY,
   type NotificationRepository,
 } from './ports/notification.repository.js';
+import {
+  RECIPIENT_DIRECTORY,
+  type RecipientDirectory,
+} from './ports/recipient-directory.port.js';
 
 export interface NotificationInbox {
   notifications: Page<Notification>;
@@ -30,6 +34,8 @@ export class NotificationsService implements Notifications {
   constructor(
     @Inject(NOTIFICATION_REPOSITORY)
     private readonly notifications: NotificationRepository,
+    @Inject(RECIPIENT_DIRECTORY)
+    private readonly recipients: RecipientDirectory,
     @Inject(EMAIL_QUEUE) private readonly emails: EmailQueue,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -41,7 +47,7 @@ export class NotificationsService implements Notifications {
     data: NotificationData,
   ): Promise<void> {
     if (!userId) return;
-    const recipient = await this.notifications.findRecipient(userId, tx);
+    const recipient = await this.recipients.findRecipient(userId, tx);
     if (!recipient) return;
     const type = NotificationType[kind];
     const rendered = renderNotification(type, recipient.language, data);
@@ -57,7 +63,7 @@ export class NotificationsService implements Notifications {
     kind: NotificationKind,
     data: NotificationData,
   ): Promise<void> {
-    for (const adminId of await this.notifications.findActiveAdminIds(tx)) {
+    for (const adminId of await this.recipients.findActiveAdminIds(tx)) {
       await this.notify(tx, adminId, kind, data);
     }
   }

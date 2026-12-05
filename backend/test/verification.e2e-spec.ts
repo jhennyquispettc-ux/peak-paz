@@ -132,7 +132,6 @@ describe('Account verification through RabbitMQ and the Python service', () => {
       .set(auth(tourist.accessToken))
       .expect(200)
       .expect((response) => expect(response.body.emailVerifiedAt).toBeTruthy());
-    // Validation now runs instead of the unverified-email guard.
     await request(server)
       .post('/api/bookings')
       .set(auth(tourist.accessToken))

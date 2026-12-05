@@ -13,7 +13,7 @@ import {
 } from 'typeorm';
 import { VerificationStatus } from '../../../../common/enums/verification-status.enum.js';
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import { AvailabilityMode } from '../../domain/guides.enums.js';
 import type { GuideCredentialType } from '../../domain/guides.enums.js';
 import { GuideAvailability } from './guide-availability.entity.js';

@@ -1,15 +1,42 @@
 import type {
   AgencyReference,
+  Locale,
   GuideReference,
   ProviderAccount,
   RouteReference,
   RouteRules,
   UserReference,
 } from '../domain/references.js';
-import type { Agency } from '../../modules/agencies/infrastructure/persistence/agency.entity.js';
-import type { GuideProfile } from '../../modules/guides/infrastructure/persistence/guide-profile.entity.js';
 import type { Route } from '../../modules/routes/domain/route.js';
-import type { User } from '../../modules/users/entities/user.entity.js';
+
+interface UserRecord {
+  id: string;
+  email: string;
+  emailVerifiedAt?: Date | null;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  country: string | null;
+  language: Locale;
+  role: string;
+  status: string;
+  createdAt: Date;
+}
+
+interface GuideRecord {
+  id: string;
+  userId: string;
+  user?: { firstName: string; lastName: string; phone: string | null };
+}
+
+interface AgencyRecord {
+  id: string;
+  userId: string;
+  legalName: string;
+  ratingAverage: number;
+  hiddenUntil: Date | null;
+  user?: { phone: string | null };
+}
 
 export function mapRelation<S, T>(
   value: S | null | undefined,
@@ -20,7 +47,12 @@ export function mapRelation<S, T>(
   return map(value);
 }
 
-export function toUserReference(user: User): UserReference {
+export function toUserReference(
+  user: Pick<
+    UserRecord,
+    'id' | 'firstName' | 'lastName' | 'email' | 'phone' | 'country' | 'language'
+  >,
+): UserReference {
   return {
     id: user.id,
     firstName: user.firstName,
@@ -60,7 +92,7 @@ export function toRouteRules(route: Route): RouteRules {
   };
 }
 
-export function toGuideReference(guide: GuideProfile): GuideReference {
+export function toGuideReference(guide: GuideRecord): GuideReference {
   const reference: GuideReference = { id: guide.id, userId: guide.userId };
   if (guide.user) {
     reference.user = {
@@ -72,7 +104,7 @@ export function toGuideReference(guide: GuideProfile): GuideReference {
   return reference;
 }
 
-export function toAgencyReference(agency: Agency): AgencyReference {
+export function toAgencyReference(agency: AgencyRecord): AgencyReference {
   const reference: AgencyReference = {
     id: agency.id,
     userId: agency.userId,
@@ -84,7 +116,7 @@ export function toAgencyReference(agency: Agency): AgencyReference {
   return reference;
 }
 
-export function toProviderAccount(user: User): ProviderAccount {
+export function toProviderAccount(user: UserRecord): ProviderAccount {
   return {
     id: user.id,
     email: user.email,

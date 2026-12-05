@@ -1,10 +1,10 @@
 import type { ProviderAccount } from '../domain/references.js';
-import { UserDto } from '../../modules/users/dto/user.dto.js';
+import { UserDto } from '../../modules/users/infrastructure/http/dto/user.dto.js';
 import type {
   Language,
   UserRole,
   UserStatus,
-} from '../../modules/users/users.enums.js';
+} from '../../modules/users/domain/users.enums.js';
 
 export function toUserDto(account: ProviderAccount): UserDto {
   return {

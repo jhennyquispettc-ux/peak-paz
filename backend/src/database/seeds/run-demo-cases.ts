@@ -6,7 +6,10 @@ import { AppConfig } from '../../config/app.config.js';
 import { REQUIRED_AGENCY_DOCUMENTS } from '../../modules/agencies/domain/agencies.enums.js';
 import { Agency } from '../../modules/agencies/infrastructure/persistence/agency.entity.js';
 import { AgencyProfilesService } from '../../modules/agencies/application/agency-profiles.service.js';
-import { PasswordService } from '../../modules/auth/services/password.service.js';
+import {
+  PASSWORD_HASHER,
+  type PasswordHasher,
+} from '../../modules/auth/application/ports/password-hasher.port.js';
 import { BookingStatus } from '../../modules/bookings/domain/bookings.enums.js';
 import { Booking } from '../../modules/bookings/infrastructure/persistence/booking.entity.js';
 import { BookingRequestsService } from '../../modules/bookings/application/booking-requests.service.js';
@@ -28,12 +31,12 @@ import { ReviewsService } from '../../modules/reviews/application/reviews.servic
 import { Route } from '../../modules/routes/infrastructure/persistence/route.entity.js';
 import { CancellationReviewsService } from '../../modules/strikes/application/cancellation-reviews.service.js';
 import { CancellationDecision } from '../../modules/strikes/domain/strikes.enums.js';
-import { User } from '../../modules/users/entities/user.entity.js';
+import { User } from '../../modules/users/infrastructure/persistence/user.entity.js';
 import {
   Language,
   UserRole,
   UserStatus,
-} from '../../modules/users/users.enums.js';
+} from '../../modules/users/domain/users.enums.js';
 import { seedDemoRoutes } from './demo-routes.seed.js';
 
 const DOMAIN = 'demo.peakpaz.local';
@@ -99,7 +102,9 @@ async function createPendingProviders(db: DataSource): Promise<void> {
   if (await users.exists({ where: { email: `jorge.condori@${DOMAIN}` } })) {
     return;
   }
-  const passwordHash = await app.get(PasswordService).hash(PASSWORD);
+  const passwordHash = await app
+    .get<PasswordHasher>(PASSWORD_HASHER)
+    .hash(PASSWORD);
   const account = (
     local: string,
     firstName: string,
@@ -179,7 +184,7 @@ async function createPendingProviders(db: DataSource): Promise<void> {
 }
 
 async function createCases(db: DataSource): Promise<void> {
-  const passwords = app.get(PasswordService);
+  const passwords = app.get<PasswordHasher>(PASSWORD_HASHER);
   const requests = app.get(BookingRequestsService);
   const guideBookings = app.get(GuideBookingsService);
   const payments = app.get(BookingPaymentsService);

@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AgenciesModule } from '../agencies/agencies.module.js';
 import { GuidesModule } from '../guides/guides.module.js';
 import { MessagingModule } from '../messaging/messaging.module.js';
+import { UsersModule } from '../users/users.module.js';
 import { AccountVerificationService } from './application/account-verification.service.js';
 import { DocumentReviewService } from './application/document-review.service.js';
 import { InterviewService } from './application/interview.service.js';
@@ -44,6 +45,7 @@ import { TypeOrmInterviewRepository } from './infrastructure/persistence/typeorm
     MessagingModule,
     GuidesModule,
     AgenciesModule,
+    UsersModule,
   ],
   providers: [
     {

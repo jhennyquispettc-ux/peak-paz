@@ -1,19 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
 import type { TransactionContext } from '../../../../common/application/unit-of-work.js';
-import { UsersRepository } from '../../../users/repositories/users.repository.js';
-import { UserStatus } from '../../../users/users.enums.js';
+import { UserAccountsService } from '../../../users/application/user-accounts.service.js';
 import type { AccountSuspension } from '../../application/ports/account-suspension.port.js';
 
 @Injectable()
 export class AccountSuspensionAdapter implements AccountSuspension {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(private readonly users: UserAccountsService) {}
 
   suspend(userId: string, tx: TransactionContext): Promise<void> {
-    return this.users.updateStatus(
-      userId,
-      UserStatus.SUSPENDED,
-      tx as EntityManager,
-    );
+    return this.users.suspend(userId, tx);
   }
 }

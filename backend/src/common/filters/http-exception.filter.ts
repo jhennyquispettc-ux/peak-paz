@@ -165,6 +165,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
         exception.status ?? problem?.status ?? HttpStatus.INTERNAL_SERVER_ERROR,
       code: problem ? exception.code : 'INTERNAL_SERVER_ERROR',
       detail: exception.message,
+      retryAfterSeconds: (
+        exception as DomainError & { retryAfterSeconds?: number }
+      ).retryAfterSeconds,
     };
   }
 

@@ -8,8 +8,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { AdminBookingQueryDto } from './dto/booking-query.dto.js';
 import { BookingPageDto } from './dto/booking.dto.js';
 import { AdminBookingsService } from '../../application/admin-bookings.service.js';

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PaginationMetaDto } from '../../../../../common/dto/pagination-meta.dto.js';
 import { addDays } from '../../../../../common/time/la-paz-time.js';
-import { Language } from '../../../../users/users.enums.js';
+import { Language } from '../../../../users/domain/users.enums.js';
 import { BookingStatus, BookingType } from '../../../domain/bookings.enums.js';
 import type { Page } from '../../../../../common/domain/page.js';
 import type { Booking } from '../../../domain/booking.js';

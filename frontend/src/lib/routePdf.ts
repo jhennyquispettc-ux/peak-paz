@@ -40,7 +40,6 @@ const DIFFICULTY: Record<Difficulty, [string, string]> = {
   HARD: ['Difícil', 'Hard'],
 };
 
-// Las fuentes estándar del PDF solo entienden Latin-1: limpiamos lo demás.
 function clean(text: string | null | undefined): string {
   return (text ?? '')
     .replace(/[\u2013\u2014]/g, '-')
@@ -114,7 +113,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     }
   };
 
-  // ---------- Cabecera ----------
   const name = clean(en ? route.nameEn : route.nameEs);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
@@ -141,7 +139,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
 
   y = bandHeight + 10;
 
-  // ---------- Etiquetas ----------
   const difficulty = DIFFICULTY[route.difficulty][en ? 1 : 0];
   paragraph(
     `${pick('Dificultad', 'Difficulty')}: ${difficulty}   ·   ${formatDays(route.days, locale)}   ·   ${pick('Con guía', 'With guide')}`,
@@ -151,7 +148,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
   );
   y += 4;
 
-  // ---------- Estadísticas ----------
   const stats: [string, string][] = [
     [`${route.distanceKm} km`, pick('Distancia', 'Distance')],
     [formatDays(route.days, locale), pick('Duración', 'Duration')],
@@ -185,7 +181,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
   }
   paragraph(prices.join('   ·   '), 9, C.cafe600);
 
-  // ---------- Descripción ----------
   heading(pick('Sobre la ruta', 'About this trail'));
   paragraph(en ? route.descriptionEn : route.descriptionEs);
   y += 3;
@@ -198,7 +193,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     paragraph(season);
   }
 
-  // ---------- Mapa y perfil de elevación ----------
   const track = route.track?.coordinates ?? [];
   if (track.length >= 2) {
     const mapH = 64;
@@ -295,7 +289,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     );
     y += mapH + 6;
 
-    // Perfil de elevación
     const withAlt = track.filter((p) => typeof p[2] === 'number') as [number, number, number][];
     if (withAlt.length >= 2) {
       let acc = 0;
@@ -366,7 +359,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     }
   }
 
-  // ---------- Itinerario ----------
   if (itinerary && itinerary.stops.length > 0) {
     heading(
       `${pick('Itinerario por etapas', 'Stage itinerary')}  (${pick('salida', 'start')} ${itinerary.startTime})`,
@@ -442,7 +434,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     });
   }
 
-  // ---------- Clima ----------
   if (weather && weather.days.length > 0) {
     heading(pick('Clima en el punto de inicio', 'Weather at the trailhead'));
     weather.days.forEach((day, index) => {
@@ -483,7 +474,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     );
   }
 
-  // ---------- Equipo ----------
   if (route.gearRecommendations.length > 0) {
     heading(pick('Qué llevar', 'What to bring'));
     const gear = [...route.gearRecommendations].sort(
@@ -504,7 +494,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     });
   }
 
-  // ---------- Emergencias ----------
   heading(pick('Emergencias', 'Emergencies'), 16);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
@@ -528,7 +517,6 @@ export async function downloadRoutePdf(options: RoutePdfOptions): Promise<void> 
     C.cafe600,
   );
 
-  // ---------- Pie de página ----------
   const pages = doc.getNumberOfPages();
   const today = new Date().toLocaleDateString(dateLocale);
   for (let i = 1; i <= pages; i += 1) {

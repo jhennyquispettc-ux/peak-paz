@@ -15,7 +15,7 @@ import { Booking } from '../src/modules/bookings/infrastructure/persistence/book
 import { BookingExpirationService } from '../src/modules/bookings/application/booking-expiration.service.js';
 import { GuideProfile } from './../src/modules/guides/infrastructure/persistence/guide-profile.entity.js';
 import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
-import { User } from './../src/modules/users/entities/user.entity.js';
+import { User } from './../src/modules/users/infrastructure/persistence/user.entity.js';
 
 const PDF = Buffer.from('%PDF-1.4\n%%EOF');
 

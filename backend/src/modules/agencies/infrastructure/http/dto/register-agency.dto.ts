@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, Length, Matches } from 'class-validator';
-import { RegisterDto } from '../../../../auth/dto/register.dto.js';
+import { RegisterDto } from '../../../../auth/infrastructure/http/dto/register.dto.js';
 
 export class RegisterAgencyDto extends RegisterDto {
   @ApiProperty({ example: 'Andes Trekking S.R.L.' })

@@ -6,7 +6,6 @@ import SiteHeader from '../components/SiteHeader';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function ConfirmEmailPage() {
-  // Require a click so link scanners and React StrictMode cannot consume the token.
   const [token] = useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '',
   );

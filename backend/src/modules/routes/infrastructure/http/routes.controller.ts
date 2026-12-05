@@ -8,7 +8,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { Public } from '../../../auth/decorators/public.decorator.js';
+import { Public } from '../../../auth/infrastructure/http/decorators/public.decorator.js';
 import { RoutesService } from '../../application/routes.service.js';
 import { ItineraryQueryDto } from './dto/itinerary-query.dto.js';
 import { ItineraryDto } from './dto/itinerary.dto.js';

@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { Booking } from '../../../bookings/infrastructure/persistence/booking.entity.js';
 import { GroupDeparture } from '../../../group-departures/infrastructure/persistence/group-departure.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import { StrikeReason, StrikeStatus } from '../../domain/strikes.enums.js';
 
 @Entity('strikes')

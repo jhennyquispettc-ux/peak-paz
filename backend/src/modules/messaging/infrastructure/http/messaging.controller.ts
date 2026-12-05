@@ -9,8 +9,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { MessagingPingDto, MessagingStatusDto } from './dto/messaging.dto.js';
 import { MessagingService } from '../../application/messaging.service.js';
 

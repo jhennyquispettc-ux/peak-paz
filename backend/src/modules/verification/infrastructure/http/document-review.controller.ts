@@ -14,9 +14,9 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../../../auth/decorators/public.decorator.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { Public } from '../../../auth/infrastructure/http/decorators/public.decorator.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { DocumentReviewService } from '../../application/document-review.service.js';
 import type { ReviewSubject } from '../../domain/document-review.js';
 

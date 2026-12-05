@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { VerificationDocumentDto } from '../../../../../common/dto/verification-document.dto.js';
 import { VerificationStatus } from '../../../../../common/enums/verification-status.enum.js';
 import { toUserDto } from '../../../../../common/infrastructure/user-dto.mapper.js';
-import { UserDto } from '../../../../users/dto/user.dto.js';
+import { UserDto } from '../../../../users/infrastructure/http/dto/user.dto.js';
 import {
   missingGuideDocuments,
   type GuideProfileDetail,

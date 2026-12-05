@@ -13,7 +13,7 @@ import {
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
 import { Booking } from '../../../bookings/infrastructure/persistence/booking.entity.js';
 import { GroupDeparture } from '../../../group-departures/infrastructure/persistence/group-departure.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import {
   CancellationDecision,
   CancellationReviewStatus,

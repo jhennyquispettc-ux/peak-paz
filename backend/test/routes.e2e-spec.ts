@@ -9,7 +9,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
 import { Species } from './../src/modules/routes/infrastructure/persistence/species.entity.js';
-import { User } from './../src/modules/users/entities/user.entity.js';
+import { User } from './../src/modules/users/infrastructure/persistence/user.entity.js';
 
 describe('Routes (e2e)', () => {
   let app: INestApplication<App>;

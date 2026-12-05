@@ -1,6 +1,6 @@
 # Arquitectura hexagonal del backend de Peak Paz
 
-Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los contextos migrados son pagos (`payments`), reservas (`bookings`), salidas grupales (`group-departures`), guías (`guides`), agencias (`agencies`), verificación (`verification`), rutas (`routes`), configuración (`settings`), reseñas (`reviews`), sanciones (`strikes`), notificaciones (`notifications`) y mensajería (`messaging`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
+Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los contextos migrados son pagos (`payments`), reservas (`bookings`), salidas grupales (`group-departures`), guías (`guides`), agencias (`agencies`), verificación (`verification`), rutas (`routes`), configuración (`settings`), reseñas (`reviews`), sanciones (`strikes`), notificaciones (`notifications`), mensajería (`messaging`), usuarios (`users`) y acceso (`auth`). Con ellos todos los contextos de `backend/src/modules` son hexagonales, y cualquier contexto nuevo debe seguir las mismas convenciones.
 
 ## 1. Objetivo
 
@@ -20,7 +20,7 @@ backend/src/modules/<contexto>/
   infrastructure/
     persistence/     entidades TypeORM, mappers y repositorios que implementan los puertos
     http/            controladores y DTO de entrada y salida
-    adapters/        adaptadores hacia otros contextos que aún no son hexagonales
+    adapters/        adaptadores que conectan un puerto con los casos de uso de otro contexto
     payment/         adaptadores de proveedores externos (en pagos: PayPal y simulado)
     scheduling/      tareas programadas que invocan casos de uso
   <contexto>.module.ts   cableado de Nest: asocia cada token con su adaptador
@@ -53,7 +53,7 @@ Contiene los casos de uso. Cada servicio de aplicación orquesta el dominio y lo
 * Solo importa su propio `domain/`, sus `ports/` y utilidades puras de `src/common` (`domain`, `application`, `time`, `types`, `enums`).
 * Puede usar `@Injectable()` e `@Inject(TOKEN)` de `@nestjs/common`. No puede usar nada más de Nest, en particular ninguna excepción HTTP.
 * Recibe y devuelve objetos de dominio o estructuras simples. Nunca DTO, entidades del ORM ni `EntityManager`.
-* Otros contextos ya migrados se usan por su `domain/` o por los puertos y casos de uso que exportan. Los contextos que aún no son hexagonales se usan solo a través de un puerto propio.
+* Otros contextos se usan por su `domain/` o por los puertos y casos de uso que exportan. Nunca se importan su `infrastructure/`, sus entidades TypeORM ni sus repositorios.
 
 ### 3.3 Infraestructura (`infrastructure/`)
 
@@ -61,7 +61,7 @@ Puede importar todo lo anterior y cualquier framework.
 
 * `persistence/`: entidades TypeORM (`*.entity.ts`), mappers entre dominio y ORM, y repositorios `TypeOrm*Repository` que implementan los puertos.
 * `http/`: controladores y DTO. Un controlador solo llama a casos de uso y convierte el resultado en DTO. Nunca usa repositorios ni TypeORM.
-* `adapters/`: implementaciones de puertos que envuelven servicios o repositorios de contextos todavía no migrados. Cuando ese contexto se migre, solo cambia el adaptador.
+* `adapters/`: implementaciones de puertos que envuelven los casos de uso exportados por otro contexto. Si ese contexto cambia por dentro, solo cambia el adaptador.
 * `scheduling/`: clases con `@Interval` que llaman al caso de uso y registran los errores. La tarea programada no contiene lógica.
 
 ## 4. Puertos y adaptadores
@@ -110,12 +110,14 @@ Puertos creados en esta etapa:
 | común | `FileStorage` | `StorageService` (Cloudinary o disco local), enlazado con `useExisting` |
 | reseñas | `ReviewRepository`, `ProviderRatings` | `TypeOrmReviewRepository` y `ProviderRatingsAdapter` (actualiza el promedio mediante `GuideDirectoryService` y `AgencyDirectoryService`) |
 | sanciones | `StrikeRepository`, `CancellationReviewRepository`, `ComplaintDeductions` | repositorios TypeORM en `infrastructure/persistence` |
-| sanciones | `SanctionedProviders`, `AccountSuspension` | `SanctionedProvidersAdapter` (guías y agencias por sus servicios de directorio) y `AccountSuspensionAdapter` (usuarios, aún sin migrar) |
+| sanciones | `SanctionedProviders`, `AccountSuspension` | `SanctionedProvidersAdapter` (guías y agencias por sus servicios de directorio) y `AccountSuspensionAdapter` (usuarios por `UserAccountsService`) |
 | notificaciones | `NotificationRepository`, `EmailQueue`, `EmailSender` | `TypeOrmNotificationRepository`, `OutboxEmailQueue` (buzón de salida) y `MailerEmailSender` (correo) |
+| notificaciones | `RecipientDirectory` | `RecipientDirectoryAdapter` (destinatario y administradores activos por `UserAccountsService`) |
+| usuarios | `UserRepository`, `GuideIdentity` | `TypeOrmUserRepository` y `GuideIdentityAdapter` (bloquea y consulta el perfil del guía por `GuideProfilesService`) |
+| acceso | `PasswordHasher`, `TokenSigner`, `AuthSecurityEvents`, `GuideAccessLookup` | `ScryptPasswordHasher`, `JwtTokenSigner`, `SecurityEventsAdapter` (registro de seguridad y detector de abuso) y `GuideAccessAdapter` (por `GuideProfilesService`) |
 | mensajería | `MessageBroker`, `WorkerWake` | `AmqpMessageBroker` (RabbitMQ) y `HttpWorkerWake` |
 | común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsService` (enlazado con `useExisting` desde `SettingsModule`), `NotificationsService` (enlazado con `useExisting` desde `NotificationsModule`) |
 
-Los puertos que dependen de contextos pendientes de migrar están pensados para que la etapa correspondiente solo reescriba el adaptador y no los casos de uso.
 
 ### 4.1 Almacenamiento, mensajería y buzón de salida
 
@@ -138,7 +140,16 @@ Los puertos que dependen de contextos pendientes de migrar están pensados para 
 * `ProviderKind` y `SanctionedProvider` viven en `common/domain/provider.ts` y el fragmento SQL que filtra por proveedor en `common/infrastructure/provider-filter-sql.ts`, para que el dominio no contenga SQL.
 * `NotificationsService` implementa el puerto común `Notifications` y `NotificationsModule` lo publica con el token `NOTIFICATIONS`. El envío del correo es un caso de uso aparte (`NotificationDeliveryService`) que `NotificationEmailConsumer` invoca desde el buzón de salida.
 * `messaging` separa el dominio (`messaging.contracts.ts`, con los nombres de intercambio y colas y el sobre del mensaje) del puerto `MessageBroker`. `AmqpMessageBroker` conserva la topología y el formato de los mensajes sin cambios. El módulo del buzón de salida (`OutboxInfrastructureModule`) vive ahora en `messaging/infrastructure/outbox`.
-* La suspensión de la cuenta (`AccountSuspension`) y la lectura del destinatario de una notificación todavía usan entidades de usuarios. Se resolverán al migrar `users`.
+* La suspensión de la cuenta (`AccountSuspension`) y la lectura del destinatario de una notificación (`RecipientDirectory`) usan `UserAccountsService`, el caso de uso que `UsersModule` exporta. Ningún otro contexto lee la entidad `User` fuera de las relaciones del ORM.
+
+### 4.4 Usuarios y acceso
+
+* `users` conserva los tipos puros `User`, `UserCredentials`, `UserRole`, `UserStatus` y `Language`. Los demás contextos importan `UserRole` desde `users/domain/users.enums.ts` y `AuthenticatedUser` desde `auth/domain/authenticated-user.ts`.
+* `UserAccountsService` es la puerta de entrada para otros contextos: búsqueda por identificador (con transacción opcional), credenciales por correo, registro, suspensión, confirmación de correo, administradores activos y contador de intentos fallidos.
+* La actualización del perfil propio bloquea primero el perfil del guía con `GuideIdentity` y lee al usuario con la conexión de la misma transacción.
+* `auth` expone `AuthService` (registro y acceso con bloqueo de cuenta de 15 minutos tras 5 intentos, `ACCOUNT_LOCKED` con `Retry-After`) y `SessionAuthenticator` (token, suspensión, correo confirmado y estado de aprobación del guía). Las reglas puras están en `session-access.ts` y `login-lockout.ts`.
+* `JwtAuthGuard`, `RolesGuard` y los decoradores `Public`, `Roles`, `CurrentUser`, `AllowUnverifiedEmail` y `RequiresCurrentDocuments` viven en `auth/infrastructure/http`. El guardia solo lee los metadatos y delega en `SessionAuthenticator`.
+* El filtro global también envía `Retry-After` cuando un `DomainError` trae `retryAfterSeconds`.
 
 ## 5. Transacciones y bloqueos
 
@@ -179,10 +190,11 @@ La prueba `backend/src/architecture.spec.ts` recorre los archivos de `domain/` y
 * importaciones de `typeorm`, `express`, `class-validator` o `class-transformer`
 * importaciones de `@nestjs/*` en el dominio, o distintas de `Injectable` e `Inject` de `@nestjs/common` en la aplicación
 * importaciones de archivos de `infrastructure/`, controladores o entidades del ORM
-* importaciones de otro contexto que todavía no sea hexagonal, o de otro contexto ya migrado fuera de su `domain/` y `application/`
+* importaciones de otro contexto que no figure en la lista, o de otro contexto fuera de su `domain/` y `application/`
+* importaciones de la `infrastructure/` de otro contexto desde `domain/` o `application/`
 * importaciones de `src/common` fuera de las carpetas puras (`domain`, `application`, `time`, `types`, `enums`)
 
-También falla si un controlador de `infrastructure/http` importa un repositorio o TypeORM. La prueba incluye casos que comprueban que el detector marca cada una de estas violaciones.
+También falla si una carpeta de `backend/src/modules` no figura en `HEXAGONAL_CONTEXTS`, si un archivo fuera de `infrastructure/persistence` importa una entidad TypeORM o un repositorio `typeorm-*.repository` de otro contexto (las relaciones del ORM entre entidades de persistencia sí se permiten), o si un controlador de `infrastructure/http` importa un repositorio o TypeORM. La prueba incluye casos que comprueban que el detector marca cada una de estas violaciones.
 
 Para incorporar un contexto nuevo, se agrega su nombre a `HEXAGONAL_CONTEXTS`, se crea la estructura de carpetas y se corrigen las violaciones que la prueba señale.
 
@@ -260,7 +272,7 @@ Pasos de negocio, en orden:
 
 ### 9.4 Persistencia (`infrastructure/persistence`)
 
-El repositorio recibe el contexto opaco, lo convierte en `EntityManager`, ejecuta la consulta con TypeORM y devuelve objetos de dominio mediante los mappers (`group-departure.mapper.ts`, `booking.mapper.ts`). Las entidades `GroupDeparture` y `Booking` de TypeORM no salen de esta carpeta, salvo hacia las pruebas de integración y otros contextos pendientes de migrar.
+El repositorio recibe el contexto opaco, lo convierte en `EntityManager`, ejecuta la consulta con TypeORM y devuelve objetos de dominio mediante los mappers (`group-departure.mapper.ts`, `booking.mapper.ts`). Las entidades `GroupDeparture` y `Booking` de TypeORM no salen de esta carpeta, salvo hacia las pruebas de integración y las relaciones del ORM de otras entidades de persistencia.
 
 ### 9.5 Errores posibles
 
@@ -276,6 +288,5 @@ Si cualquiera de ellos se lanza dentro de la transacción, esta se revierte y el
 ## 10. Notas para las etapas siguientes
 
 * Cada contexto nuevo sigue la estructura de la sección 2 y se agrega a `HEXAGONAL_CONTEXTS`.
-* Al migrar un contexto, se reemplaza el adaptador que hoy lo envuelve por una implementación que use su caso de uso o su repositorio hexagonal. Los casos de uso consumidores no cambian.
 * Las entidades TypeORM de un contexto migrado se ubican en `infrastructure/persistence` con el sufijo `.entity.ts`. `data-source.ts` ya busca en esa ruta.
 * Los puertos transversales de `common/application` (reloj, registro, configuración y notificaciones) se reutilizan y no se duplican.

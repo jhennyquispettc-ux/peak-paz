@@ -1,7 +1,5 @@
 import type { WeatherForecast } from './types';
 
-// Open-Meteo limita por IP y rechaza a los servidores compartidos como Render.
-// Cuando la API no consigue el pronóstico, lo pide el navegador del visitante.
 const API_URL = 'https://api.open-meteo.com/v1/forecast';
 const FORECAST_DAYS = 7;
 const TIMEOUT_MS = 8000;

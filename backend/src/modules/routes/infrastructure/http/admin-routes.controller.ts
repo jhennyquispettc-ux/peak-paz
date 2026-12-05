@@ -30,8 +30,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { RoutesService } from '../../application/routes.service.js';
 import { AdminRouteQueryDto } from './dto/admin-route-query.dto.js';
 import { CreateRouteDto } from './dto/create-route.dto.js';

@@ -77,6 +77,12 @@ export interface GuideDocumentUpload {
   credentialType?: GuideCredentialType;
 }
 
+export interface GuideAccessSummary {
+  approved: boolean;
+  everApproved: boolean;
+  documentsCurrent: boolean;
+}
+
 @Injectable()
 export class GuideProfilesService {
   constructor(
@@ -109,6 +115,24 @@ export class GuideProfilesService {
       },
       tx,
     );
+  }
+
+  async lockAndCheckApproved(
+    userId: string,
+    tx: TransactionContext,
+  ): Promise<boolean> {
+    const profile = await this.guides.lockByUserId(userId, tx);
+    return profile?.verificationStatus === VerificationStatus.APPROVED;
+  }
+
+  async accessSummary(userId: string): Promise<GuideAccessSummary | null> {
+    const profile = await this.guides.findWithDocumentsByUserId(userId);
+    if (!profile) return null;
+    return {
+      approved: profile.verificationStatus === VerificationStatus.APPROVED,
+      everApproved: Boolean(profile.firstApprovedAt),
+      documentsCurrent: missingGuideDocuments(profile.documents).length === 0,
+    };
   }
 
   getMine(userId: string): Promise<GuideProfileDetail> {

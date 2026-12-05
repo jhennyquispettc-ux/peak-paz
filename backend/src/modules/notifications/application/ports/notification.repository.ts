@@ -3,17 +3,11 @@ import type { Page } from '../../../../common/domain/page.js';
 import type {
   NewNotification,
   Notification,
-  NotificationRecipient,
   PendingEmail,
 } from '../../domain/notification.js';
 
 export interface NotificationRepository {
   create(data: NewNotification, tx: TransactionContext): Promise<Notification>;
-  findRecipient(
-    userId: string,
-    tx: TransactionContext,
-  ): Promise<NotificationRecipient | null>;
-  findActiveAdminIds(tx: TransactionContext): Promise<string[]>;
   findPendingEmail(id: string): Promise<PendingEmail | null>;
   markSent(id: string, sentAt: Date): Promise<void>;
   markFailed(id: string, error: string): Promise<void>;

@@ -4,13 +4,10 @@ import { EntityManager, IsNull, Repository } from 'typeorm';
 import type { TransactionContext } from '../../../../common/application/unit-of-work.js';
 import type { Page } from '../../../../common/domain/page.js';
 import { omit } from '../../../../common/infrastructure/omit.js';
-import { User } from '../../../users/entities/user.entity.js';
-import { UserRole, UserStatus } from '../../../users/users.enums.js';
 import type { NotificationRepository } from '../../application/ports/notification.repository.js';
 import type {
   NewNotification,
   Notification,
-  NotificationRecipient,
   PendingEmail,
 } from '../../domain/notification.js';
 import { NotificationStatus } from '../../domain/notifications.enums.js';
@@ -33,23 +30,6 @@ export class TypeOrmNotificationRepository implements NotificationRepository {
   ): Promise<Notification> {
     const repository = (tx as EntityManager).getRepository(NotificationOrm);
     return toDomainNotification(await repository.save(repository.create(data)));
-  }
-
-  async findRecipient(
-    userId: string,
-    tx: TransactionContext,
-  ): Promise<NotificationRecipient | null> {
-    const user = await (tx as EntityManager)
-      .getRepository(User)
-      .findOne({ where: { id: userId } });
-    return user ? { id: user.id, language: user.language } : null;
-  }
-
-  async findActiveAdminIds(tx: TransactionContext): Promise<string[]> {
-    const admins = await (tx as EntityManager).getRepository(User).find({
-      where: { role: UserRole.ADMIN, status: UserStatus.ACTIVE },
-    });
-    return admins.map((admin) => admin.id);
   }
 
   async findPendingEmail(id: string): Promise<PendingEmail | null> {

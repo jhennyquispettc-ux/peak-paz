@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
   type Relation,
 } from 'typeorm';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import { NotificationStatus } from '../../domain/notifications.enums.js';
 
 @Entity('notifications')

@@ -7,7 +7,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { Public } from '../../../auth/decorators/public.decorator.js';
+import { Public } from '../../../auth/infrastructure/http/decorators/public.decorator.js';
 import { AvailableGuidesQueryDto } from './dto/available-guides-query.dto.js';
 import { PublicGuideDto } from './dto/public-guide.dto.js';
 import { PublicGuidesService } from '../../application/public-guides.service.js';

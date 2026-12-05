@@ -20,7 +20,7 @@ import { Refund } from '../src/modules/payments/infrastructure/persistence/refun
 import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
 import { CancellationReview } from './../src/modules/strikes/infrastructure/persistence/cancellation-review.entity.js';
 import { Strike } from './../src/modules/strikes/infrastructure/persistence/strike.entity.js';
-import { User } from './../src/modules/users/entities/user.entity.js';
+import { User } from './../src/modules/users/infrastructure/persistence/user.entity.js';
 
 const PDF = Buffer.from('%PDF-1.4\n%%EOF');
 const MINUTE = 60_000;

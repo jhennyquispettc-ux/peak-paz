@@ -22,15 +22,15 @@ import {
 } from '@nestjs/swagger';
 import { PaginationMetaDto } from '../../../../common/dto/pagination-meta.dto.js';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import type { AuthenticatedUser } from '../../../auth/types/authenticated-user.js';
+import { CurrentUser } from '../../../auth/infrastructure/http/decorators/current-user.decorator.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import type { AuthenticatedUser } from '../../../auth/domain/authenticated-user.js';
 import {
   DisputeDto,
   DisputePageDto,
   DisputeQueryDto,
 } from '../../../bookings/infrastructure/http/dto/tour-check.dto.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import {
   DisputeResolutionDto,
   ResolveDisputeDto,

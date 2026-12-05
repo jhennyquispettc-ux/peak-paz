@@ -3,6 +3,7 @@ import type { Page } from '../../../../common/domain/page.js';
 import type { VerificationStatus } from '../../../../common/enums/verification-status.enum.js';
 import type { GuideCredentialType } from '../../domain/guides.enums.js';
 import type {
+  GuideDocument,
   GuideProfile,
   GuideProfileDetail,
   GuideWithDocuments,
@@ -70,6 +71,9 @@ export interface GuideRepository {
     tx: TransactionContext,
   ): Promise<GuideWithDocuments | null>;
   findPlainByUserId(userId: string): Promise<GuideProfile | null>;
+  findWithDocumentsByUserId(
+    userId: string,
+  ): Promise<(GuideProfile & { documents: GuideDocument[] }) | null>;
   findPlainById(
     id: string,
     tx?: TransactionContext,

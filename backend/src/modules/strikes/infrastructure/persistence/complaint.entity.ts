@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
 import { Booking } from '../../../bookings/infrastructure/persistence/booking.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import {
   ComplaintReason,
   ComplaintStatus,

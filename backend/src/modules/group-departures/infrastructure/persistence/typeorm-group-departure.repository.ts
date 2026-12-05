@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import type { TransactionContext } from '../../../../common/application/unit-of-work.js';
 import type { Page } from '../../../../common/domain/page.js';
-import { UserStatus } from '../../../users/users.enums.js';
+import { UserStatus } from '../../../users/domain/users.enums.js';
 import type {
   GroupDepartureRepository,
   OpenDeparturesFilter,

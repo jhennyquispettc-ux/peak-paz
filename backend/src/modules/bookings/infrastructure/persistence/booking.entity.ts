@@ -14,7 +14,7 @@ import { numericTransformer } from '../../../../common/transformers/numeric.tran
 import { GroupDeparture } from '../../../group-departures/infrastructure/persistence/group-departure.entity.js';
 import { GuideProfile } from '../../../guides/infrastructure/persistence/guide-profile.entity.js';
 import { Route } from '../../../routes/infrastructure/persistence/route.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 import {
   BookingSource,
   BookingStatus,

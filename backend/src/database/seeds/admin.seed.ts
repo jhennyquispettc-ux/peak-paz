@@ -1,7 +1,10 @@
 import { DataSource } from 'typeorm';
-import { PasswordService } from '../../modules/auth/services/password.service.js';
-import { User } from '../../modules/users/entities/user.entity.js';
-import { UserRole, UserStatus } from '../../modules/users/users.enums.js';
+import { ScryptPasswordHasher } from '../../modules/auth/infrastructure/security/scrypt-password-hasher.js';
+import { User } from '../../modules/users/infrastructure/persistence/user.entity.js';
+import {
+  UserRole,
+  UserStatus,
+} from '../../modules/users/domain/users.enums.js';
 
 export interface AdminSeedData {
   email: string;
@@ -27,7 +30,7 @@ export async function seedAdmin(
   await repository.save(
     repository.create({
       email,
-      passwordHash: await new PasswordService().hash(admin.password),
+      passwordHash: await new ScryptPasswordHasher().hash(admin.password),
       firstName: admin.firstName,
       lastName: admin.lastName,
       role: UserRole.ADMIN,

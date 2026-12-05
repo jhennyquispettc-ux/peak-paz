@@ -20,10 +20,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
-import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import type { AuthenticatedUser } from '../../../auth/types/authenticated-user.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { CurrentUser } from '../../../auth/infrastructure/http/decorators/current-user.decorator.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import type { AuthenticatedUser } from '../../../auth/domain/authenticated-user.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { BookingDto } from './dto/booking.dto.js';
 import {
   DisputeDto,

@@ -11,12 +11,12 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Matches } from 'class-validator';
 import { StrictRateLimit } from '../../../../common/security/rate-limits.js';
-import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
-import { Public } from '../../../auth/decorators/public.decorator.js';
-import { Roles } from '../../../auth/decorators/roles.decorator.js';
-import { AllowUnverifiedEmail } from '../../../auth/decorators/allow-unverified-email.decorator.js';
-import type { AuthenticatedUser } from '../../../auth/types/authenticated-user.js';
-import { UserRole } from '../../../users/users.enums.js';
+import { CurrentUser } from '../../../auth/infrastructure/http/decorators/current-user.decorator.js';
+import { Public } from '../../../auth/infrastructure/http/decorators/public.decorator.js';
+import { Roles } from '../../../auth/infrastructure/http/decorators/roles.decorator.js';
+import { AllowUnverifiedEmail } from '../../../auth/infrastructure/http/decorators/allow-unverified-email.decorator.js';
+import type { AuthenticatedUser } from '../../../auth/domain/authenticated-user.js';
+import { UserRole } from '../../../users/domain/users.enums.js';
 import { AccountVerificationService } from '../../application/account-verification.service.js';
 
 class ConfirmEmailDto {

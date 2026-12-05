@@ -6,7 +6,7 @@ import {
   HealthCheckService,
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
-import { Public } from '../modules/auth/decorators/public.decorator.js';
+import { Public } from '../modules/auth/infrastructure/http/decorators/public.decorator.js';
 
 @ApiTags('Health')
 @Public()

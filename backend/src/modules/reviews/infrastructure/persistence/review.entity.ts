@@ -11,7 +11,7 @@ import {
   type Relation,
 } from 'typeorm';
 import { Booking } from '../../../bookings/infrastructure/persistence/booking.entity.js';
-import { User } from '../../../users/entities/user.entity.js';
+import { User } from '../../../users/infrastructure/persistence/user.entity.js';
 
 @Entity('reviews')
 @Check('CHK_reviews_rating', '"rating" BETWEEN 1 AND 5')

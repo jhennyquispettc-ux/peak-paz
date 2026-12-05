@@ -5,7 +5,7 @@ import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
-import { User } from './../src/modules/users/entities/user.entity.js';
+import { User } from './../src/modules/users/infrastructure/persistence/user.entity.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { expectProblem } from './helpers/problem.js';
 

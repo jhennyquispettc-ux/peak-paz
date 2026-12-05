@@ -6,13 +6,14 @@ import type { Page } from '../../../../common/domain/page.js';
 import { VerificationStatus } from '../../../../common/enums/verification-status.enum.js';
 import { todayInLaPaz } from '../../../../common/time/la-paz-time.js';
 import { BookingStatus } from '../../../bookings/domain/bookings.enums.js';
-import { UserStatus } from '../../../users/users.enums.js';
+import { UserStatus } from '../../../users/domain/users.enums.js';
 import type {
   GuideAvailabilityFilters,
   GuidePageFilters,
   GuideRepository,
 } from '../../application/ports/guide.repository.js';
 import type {
+  GuideDocument,
   GuideProfile,
   GuideProfileDetail,
   GuideWithDocuments,
@@ -25,6 +26,7 @@ import {
 import { GuideProfile as GuideProfileOrm } from './guide-profile.entity.js';
 import {
   toDomainGuide,
+  toDomainGuideDocument,
   toDomainGuideDetail,
   toDomainGuideWithDocuments,
   toOrmGuide,
@@ -305,6 +307,20 @@ export class TypeOrmGuideRepository implements GuideRepository {
       relations: { user: true, documents: true },
     });
     return toDomainGuideWithDocuments(found);
+  }
+
+  async findWithDocumentsByUserId(
+    userId: string,
+  ): Promise<(GuideProfile & { documents: GuideDocument[] }) | null> {
+    const found = await this.repository.findOne({
+      where: { userId },
+      relations: { documents: true },
+    });
+    if (!found) return null;
+    return {
+      ...toDomainGuide(found),
+      documents: (found.documents ?? []).map(toDomainGuideDocument),
+    };
   }
 
   async findPlainByUserId(userId: string): Promise<GuideProfile | null> {

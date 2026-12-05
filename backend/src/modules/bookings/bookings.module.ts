@@ -40,17 +40,10 @@ import {
   ReconfirmationAlertScheduler,
   RescheduleExpiryScheduler,
 } from './infrastructure/scheduling/booking-schedulers.js';
-import { GroupDeparture } from '../group-departures/infrastructure/persistence/group-departure.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Booking,
-      Reschedule,
-      GroupDeparture,
-      Dispute,
-      TourHelpRequest,
-    ]),
+    TypeOrmModule.forFeature([Booking, Reschedule, Dispute, TourHelpRequest]),
     GuidesModule,
     RoutesModule,
   ],

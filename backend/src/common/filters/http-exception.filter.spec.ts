@@ -208,6 +208,15 @@ describe('HttpExceptionFilter', () => {
     );
   });
 
+  it('sends Retry-After for a domain error that carries it', () => {
+    const locked = Object.assign(new SampleDomainError('ACCOUNT_LOCKED'), {
+      retryAfterSeconds: 600,
+    });
+    const result = run(locked);
+    expect(result.status).toBe(423);
+    expect(result.headers['Retry-After']).toBe('600');
+  });
+
   it('reports 403 and 429 responses as security events', () => {
     const events = { forbidden: vi.fn(), rateLimited: vi.fn() };
     run(

@@ -102,7 +102,6 @@ export class CloudinaryStorageService extends StorageService {
 
   private extensionOf(url: string): string {
     const path = new URL(url).pathname;
-    // Cloudinary no agrega la extensión a los archivos raw, y solo los PDF lo son.
     if (path.split('/')[2] === 'raw') return 'pdf';
     return path.split('.').pop() ?? '';
   }
