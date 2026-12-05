@@ -1,6 +1,142 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettingDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar las reglas configurables del negocio",
+        "tags": [
+          "Admin / Settings"
+        ]
+      }
+    },
+    "/api/admin/settings/{key}": {
+      "patch": {
+        "operationId": "AdminSettingsController_update",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cambiar el valor de una regla",
+        "tags": [
+          "Admin / Settings"
+        ]
+      }
+    },
     "/api/verification/admin/delivery-failures": {
       "get": {
         "operationId": "AccountVerificationController_failures",
@@ -4686,142 +4822,6 @@
         "summary": "Eliminar una especie y sus vínculos con rutas",
         "tags": [
           "Admin / Species"
-        ]
-      }
-    },
-    "/api/admin/settings": {
-      "get": {
-        "operationId": "AdminSettingsController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SettingDto"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Listar las reglas configurables del negocio",
-        "tags": [
-          "Admin / Settings"
-        ]
-      }
-    },
-    "/api/admin/settings/{key}": {
-      "patch": {
-        "operationId": "AdminSettingsController_update",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSettingDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SettingDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetailsDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cambiar el valor de una regla",
-        "tags": [
-          "Admin / Settings"
         ]
       }
     },
@@ -10766,67 +10766,6 @@
       }
     },
     "schemas": {
-      "ConfirmEmailDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "ScheduleInterviewDto": {
-        "type": "object",
-        "properties": {
-          "scheduledAt": {
-            "type": "string",
-            "example": "2026-12-10T15:00:00-04:00"
-          },
-          "modality": {
-            "type": "string",
-            "enum": [
-              "IN_PERSON",
-              "VIRTUAL"
-            ]
-          },
-          "location": {
-            "type": "string",
-            "example": "Calle Sagárnaga 213, La Paz",
-            "description": "Lugar de la entrevista o enlace de la reunión virtual"
-          }
-        },
-        "required": [
-          "scheduledAt",
-          "modality",
-          "location"
-        ]
-      },
-      "RecordInterviewDto": {
-        "type": "object",
-        "properties": {
-          "result": {
-            "type": "string",
-            "enum": [
-              "PASSED",
-              "FAILED"
-            ]
-          },
-          "notes": {
-            "type": "string",
-            "example": "Presentó sus documentos originales."
-          },
-          "premisesVisited": {
-            "type": "boolean",
-            "description": "Agencia: se visitó el local"
-          },
-          "credentialType": {
-            "type": "string",
-            "enum": [
-              "SIRETUR",
-              "FEBOGUIT"
-            ]
-          }
-        },
-        "required": [
-          "result",
-          "notes"
-        ]
-      },
       "ProblemFieldErrorDto": {
         "type": "object",
         "properties": {
@@ -10887,6 +10826,105 @@
           "status",
           "detail",
           "instance"
+        ]
+      },
+      "SettingDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "RESPONSE_WINDOW_MIN"
+          },
+          "value": {
+            "type": "string",
+            "example": "120"
+          },
+          "description": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "description",
+          "updatedAt"
+        ]
+      },
+      "UpdateSettingDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 120
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "ConfirmEmailDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ScheduleInterviewDto": {
+        "type": "object",
+        "properties": {
+          "scheduledAt": {
+            "type": "string",
+            "example": "2026-12-10T15:00:00-04:00"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "IN_PERSON",
+              "VIRTUAL"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "example": "Calle Sagárnaga 213, La Paz",
+            "description": "Lugar de la entrevista o enlace de la reunión virtual"
+          }
+        },
+        "required": [
+          "scheduledAt",
+          "modality",
+          "location"
+        ]
+      },
+      "RecordInterviewDto": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "PASSED",
+              "FAILED"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "example": "Presentó sus documentos originales."
+          },
+          "premisesVisited": {
+            "type": "boolean",
+            "description": "Agencia: se visitó el local"
+          },
+          "credentialType": {
+            "type": "string",
+            "enum": [
+              "SIRETUR",
+              "FEBOGUIT"
+            ]
+          }
+        },
+        "required": [
+          "result",
+          "notes"
         ]
       },
       "MessagingStatusDto": {
@@ -13275,44 +13313,6 @@
             "type": "string"
           }
         }
-      },
-      "SettingDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "example": "RESPONSE_WINDOW_MIN"
-          },
-          "value": {
-            "type": "string",
-            "example": "120"
-          },
-          "description": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key",
-          "value",
-          "description",
-          "updatedAt"
-        ]
-      },
-      "UpdateSettingDto": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number",
-            "example": 120
-          }
-        },
-        "required": [
-          "value"
-        ]
       },
       "AgencyDto": {
         "type": "object",

@@ -17,6 +17,14 @@ export const AppDataSource = new DataSource({
   poolSize: 2,
   entities: [
     join(sourceRoot, 'modules', '**', 'entities', `*.entity.${extension}`),
+    join(
+      sourceRoot,
+      'modules',
+      '**',
+      'infrastructure',
+      'persistence',
+      `*.entity.${extension}`,
+    ),
   ],
   migrations: [join(sourceRoot, 'database', 'migrations', `*.${extension}`)],
   uuidExtension: 'pgcrypto',

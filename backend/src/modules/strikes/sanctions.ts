@@ -1,4 +1,4 @@
-import { round2 } from '../payments/money.js';
+import { round2 } from '../payments/domain/money.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 

@@ -5,22 +5,16 @@ import {
   DocumentFileRequiredException,
   InvalidDocumentFileException,
 } from '../exceptions/verification.exceptions.js';
+import { todayInLaPaz } from '../time/la-paz-time.js';
 import type { UploadedFileData } from '../types/uploaded-file.js';
+
+export { todayInLaPaz };
 
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 interface DocumentLike<T extends string> {
   type: T;
   expiresAt: string | null;
-}
-
-export function todayInLaPaz(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/La_Paz',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
 }
 
 export function prepareDocumentFile(

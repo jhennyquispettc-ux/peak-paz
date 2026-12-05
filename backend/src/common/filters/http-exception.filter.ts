@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { QueryFailedError } from 'typeorm';
+import { DomainError } from '../domain/domain-error.js';
 import type { ProblemFieldErrorDto } from '../dto/problem-details.dto.js';
 import {
   findProblemByCode,
@@ -109,6 +110,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       return this.fromHttpException(exception);
     }
+    if (exception instanceof DomainError) {
+      return this.fromDomainError(exception);
+    }
     if (exception instanceof QueryFailedError) {
       const resolved = this.fromDatabaseError(exception);
       if (resolved) return resolved;
@@ -151,6 +155,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
       detail,
       errors,
       retryAfterSeconds,
+    };
+  }
+
+  private fromDomainError(exception: DomainError): ResolvedError {
+    const problem = findProblemByCode(exception.code);
+    return {
+      status: problem?.status ?? HttpStatus.INTERNAL_SERVER_ERROR,
+      code: problem ? exception.code : 'INTERNAL_SERVER_ERROR',
+      detail: exception.message,
     };
   }
 

@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
+import { DomainError } from '../domain/domain-error.js';
 import { ValidationFailedException } from '../exceptions/validation-failed.exception.js';
 import type { SecurityEvents } from '../security/security-events.service.js';
 import { HttpExceptionFilter } from './http-exception.filter.js';
@@ -54,7 +55,34 @@ function run(
   return captured;
 }
 
+class SampleDomainError extends DomainError {
+  constructor(code: string) {
+    super(code, 'Only 2 seats are left in this departure.');
+  }
+}
+
 describe('HttpExceptionFilter', () => {
+  it('translates a framework free domain error with the catalog status', () => {
+    const result = run(new SampleDomainError('NOT_ENOUGH_SEATS'));
+
+    expect(result.status).toBe(409);
+    expect(result.contentType).toBe('application/problem+json');
+    expect(result.body).toEqual({
+      type: 'https://peakpaz.example/errores/not-enough-seats',
+      title: 'Cupos insuficientes',
+      status: 409,
+      detail: 'Only 2 seats are left in this departure.',
+      instance: '/api/auth/register',
+    });
+  });
+
+  it('answers 500 for a domain error whose code is not in the catalog', () => {
+    const result = run(new SampleDomainError('NOT_IN_CATALOG'));
+
+    expect(result.status).toBe(500);
+    expect(result.body.detail).not.toContain('seats');
+  });
+
   it('answers a domain exception with a pure problem document', () => {
     const result = run(
       new ConflictException({

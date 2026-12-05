@@ -11,8 +11,8 @@ import {
   type Relation,
 } from 'typeorm';
 import { numericTransformer } from '../../../common/transformers/numeric.transformer.js';
-import { Booking } from '../../bookings/entities/booking.entity.js';
-import { GroupDeparture } from '../../group-departures/entities/group-departure.entity.js';
+import { Booking } from '../../bookings/infrastructure/persistence/booking.entity.js';
+import { GroupDeparture } from '../../group-departures/infrastructure/persistence/group-departure.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import {
   CancellationDecision,

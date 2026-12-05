@@ -24,6 +24,7 @@ const CODE_PATTERNS = [
   /error:\s*'([A-Z][A-Z0-9_]+)'/g,
   /this\.blocked\(\s*'([A-Z][A-Z0-9_]+)'\s*\)/g,
   /windowError\(\s*'([A-Z][A-Z0-9_]+)'\s*\)/g,
+  /super\(\s*'([A-Z][A-Z0-9_]+)'/g,
 ];
 const TABLE_KEY_PATTERN = /^\s{2}([A-Z][A-Z0-9_]+):\s/gm;
 const FILES_WITH_CODE_TABLES = [

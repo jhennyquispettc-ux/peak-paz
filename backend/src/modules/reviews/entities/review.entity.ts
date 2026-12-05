@@ -10,7 +10,7 @@ import {
   PrimaryGeneratedColumn,
   type Relation,
 } from 'typeorm';
-import { Booking } from '../../bookings/entities/booking.entity.js';
+import { Booking } from '../../bookings/infrastructure/persistence/booking.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
 @Entity('reviews')

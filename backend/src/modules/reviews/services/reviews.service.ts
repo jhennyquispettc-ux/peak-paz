@@ -1,23 +1,26 @@
 import { NotificationsService } from '../../notifications/services/notifications.service.js';
 import { NotificationType } from '../../notifications/notifications.enums.js';
-import {
-  bookingNotice,
-  providerUserIdOf,
-} from '../../notifications/booking-notice.js';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { PaginationMetaDto } from '../../../common/dto/pagination-meta.dto.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import { AgenciesRepository } from '../../agencies/repositories/agencies.repository.js';
-import { bookingEndsAt } from '../../bookings/booking-schedule.js';
-import { BookingStatus } from '../../bookings/bookings.enums.js';
-import { Booking } from '../../bookings/entities/booking.entity.js';
 import {
-  BookingNotFoundException,
-  InvalidBookingStatusException,
-} from '../../bookings/exceptions/bookings.exceptions.js';
-import { BookingsRepository } from '../../bookings/repositories/bookings.repository.js';
+  BOOKING_REPOSITORY,
+  type BookingRepository,
+} from '../../bookings/application/ports/booking.repository.js';
+import {
+  bookingNotice,
+  providerUserIdOf,
+} from '../../bookings/domain/booking-rules.js';
+import { bookingEndsAt } from '../../bookings/domain/booking-schedule.js';
+import type { Booking } from '../../bookings/domain/booking.js';
+import { BookingStatus } from '../../bookings/domain/bookings.enums.js';
+import {
+  BookingNotFoundError,
+  InvalidBookingStatusError,
+} from '../../bookings/domain/bookings.errors.js';
 import { GuidesRepository } from '../../guides/repositories/guides.repository.js';
 import { SettingsService } from '../../settings/services/settings.service.js';
 import { SettingKey } from '../../settings/setting-keys.js';
@@ -44,7 +47,7 @@ import { canReview, roundRating } from '../review-rules.js';
 export class ReviewsService {
   constructor(
     private readonly reviews: ReviewsRepository,
-    private readonly bookings: BookingsRepository,
+    @Inject(BOOKING_REPOSITORY) private readonly bookings: BookingRepository,
     private readonly guides: GuidesRepository,
     private readonly agencies: AgenciesRepository,
     private readonly settings: SettingsService,
@@ -61,13 +64,13 @@ export class ReviewsService {
       SettingKey.REVIEW_WINDOW_DAYS,
     );
     await this.dataSource.transaction(async (manager) => {
-      await this.bookings.findForUpdate(bookingId, manager);
+      await this.bookings.lockById(bookingId, manager);
       const booking = await this.bookings.findDetailById(bookingId, manager);
       if (!booking || booking.touristId !== touristId) {
-        throw new BookingNotFoundException();
+        throw new BookingNotFoundError();
       }
       if (booking.status !== BookingStatus.COMPLETED) {
-        throw new InvalidBookingStatusException(booking.status);
+        throw new InvalidBookingStatusError(booking.status);
       }
       if (!canReview(new Date(), bookingEndsAt(booking), windowDays)) {
         throw new ReviewWindowClosedException(windowDays);

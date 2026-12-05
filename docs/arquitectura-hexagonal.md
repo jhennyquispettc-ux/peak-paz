@@ -1,0 +1,241 @@
+# Arquitectura hexagonal del backend de Peak Paz
+
+Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los primeros contextos migrados son pagos (`payments`), reservas (`bookings`) y salidas grupales (`group-departures`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
+
+## 1. Objetivo
+
+La lógica de negocio debe poder leerse, probarse y modificarse sin conocer NestJS, TypeORM, PayPal, el correo o la cola de mensajes. Para lograrlo, el código se divide en capas con una regla de dependencia única: las capas internas no conocen a las externas.
+
+```
+infrastructure  ──depende de──>  application  ──depende de──>  domain
+```
+
+## 2. Estructura por contexto
+
+```
+backend/src/modules/<contexto>/
+  domain/            entidades, reglas puras, enumeraciones y errores de dominio
+  application/       casos de uso (servicios de aplicación)
+    ports/           interfaces de salida y su token de inyección
+  infrastructure/
+    persistence/     entidades TypeORM, mappers y repositorios que implementan los puertos
+    http/            controladores y DTO de entrada y salida
+    adapters/        adaptadores hacia otros contextos que aún no son hexagonales
+    payment/         adaptadores de proveedores externos (en pagos: PayPal y simulado)
+    scheduling/      tareas programadas que invocan casos de uso
+  <contexto>.module.ts   cableado de Nest: asocia cada token con su adaptador
+```
+
+Elementos compartidos entre contextos, sin dependencia de frameworks en la parte pura:
+
+```
+backend/src/common/
+  domain/            DomainError, referencias de solo lectura a otros contextos, errores de catálogo
+  application/       UnitOfWork, puertos transversales (reloj, registro, configuración, notificaciones)
+  infrastructure/    adaptadores de esos puertos y mappers de referencias
+```
+
+## 3. Capas y reglas de dependencia
+
+### 3.1 Dominio (`domain/`)
+
+Contiene la información y las reglas que no cambian aunque cambie la tecnología.
+
+* Entidades y objetos de valor en TypeScript puro (interfaces y funciones), por ejemplo `Booking`, `GroupDeparture`, `Payment`, `Payout`.
+* Reglas puras con sus pruebas unitarias: `cancellation-policy`, `payout-rules`, `complaint-rules`, `money`, `booking-schedule`, `reschedule-rules`, `tour-checks`, `booking-code`, `participants`.
+* Errores de dominio (`bookings.errors.ts`, `payments.errors.ts`, `group-departures.errors.ts`).
+* No importa `@nestjs/*`, `typeorm`, `express`, `class-validator`, ni nada de `infrastructure/` o `application/`.
+
+### 3.2 Aplicación (`application/`)
+
+Contiene los casos de uso. Cada servicio de aplicación orquesta el dominio y los puertos.
+
+* Solo importa su propio `domain/`, sus `ports/` y utilidades puras de `src/common` (`domain`, `application`, `time`, `types`, `enums`).
+* Puede usar `@Injectable()` e `@Inject(TOKEN)` de `@nestjs/common`. No puede usar nada más de Nest, en particular ninguna excepción HTTP.
+* Recibe y devuelve objetos de dominio o estructuras simples. Nunca DTO, entidades del ORM ni `EntityManager`.
+* Otros contextos ya migrados se usan por su `domain/` o por los puertos y casos de uso que exportan. Los contextos que aún no son hexagonales se usan solo a través de un puerto propio.
+
+### 3.3 Infraestructura (`infrastructure/`)
+
+Puede importar todo lo anterior y cualquier framework.
+
+* `persistence/`: entidades TypeORM (`*.entity.ts`), mappers entre dominio y ORM, y repositorios `TypeOrm*Repository` que implementan los puertos.
+* `http/`: controladores y DTO. Un controlador solo llama a casos de uso y convierte el resultado en DTO. Nunca usa repositorios ni TypeORM.
+* `adapters/`: implementaciones de puertos que envuelven servicios o repositorios de contextos todavía no migrados. Cuando ese contexto se migre, solo cambia el adaptador.
+* `scheduling/`: clases con `@Interval` que llaman al caso de uso y registran los errores. La tarea programada no contiene lógica.
+
+## 4. Puertos y adaptadores
+
+Un puerto es una interfaz acompañada de un token `Symbol` que se exporta en el mismo archivo.
+
+```ts
+export interface BookingRepository {
+  lockById(id: string, tx: TransactionContext): Promise<Booking | null>
+  insert(data: NewBooking, tx?: TransactionContext): Promise<Booking>
+}
+export const BOOKING_REPOSITORY = Symbol('BOOKING_REPOSITORY')
+```
+
+El caso de uso recibe el puerto con `@Inject(BOOKING_REPOSITORY)` y el módulo lo enlaza con el adaptador:
+
+```ts
+{ provide: BOOKING_REPOSITORY, useClass: TypeOrmBookingRepository }
+```
+
+Puertos creados en esta etapa:
+
+| Contexto | Puerto | Adaptador |
+| --- | --- | --- |
+| reservas | `BookingRepository`, `DisputeRepository`, `RescheduleRepository`, `TourHelpRepository` | repositorios TypeORM en `infrastructure/persistence` |
+| reservas | `GuideDirectory` | `GuideDirectoryAdapter` (envuelve guías) |
+| reservas | `RouteCatalog` | `RouteCatalogAdapter` (envuelve rutas y duración del tour) |
+| reservas | `GuideAgendaSource` | `GuideAgendaAdapter` (envuelve disponibilidad del guía) |
+| salidas grupales | `GroupDepartureRepository` | `TypeOrmGroupDepartureRepository` |
+| salidas grupales | `AgencyDirectory` | `AgencyDirectoryAdapter` (envuelve agencias) |
+| pagos | `PaymentRepository`, `PayoutRepository` | repositorios TypeORM |
+| pagos | `PaymentGateway` | `PayPalPaymentGateway` y `FakePaymentGateway`, según `PAYMENT_DRIVER` |
+| pagos | `ComplaintRepository` | `ComplaintRepositoryAdapter` (envuelve reclamos) |
+| pagos | `StrikeIssuer`, `PenaltySettlement`, `CancellationCases` | adaptadores sobre sanciones |
+| pagos | `ProviderDirectory`, `PaymentTerms` | adaptador sobre guías y agencias, y valor de configuración |
+| común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsAdapter`, `NotificationsAdapter` |
+
+Los puertos que dependen de contextos pendientes de migrar están pensados para que la etapa correspondiente solo reescriba el adaptador y no los casos de uso.
+
+## 5. Transacciones y bloqueos
+
+La transacción se expresa con el puerto `UnitOfWork`:
+
+```ts
+export interface UnitOfWork {
+  run<T>(work: (tx: TransactionContext) => Promise<T>): Promise<T>
+}
+```
+
+* `TransactionContext` es opaco para la aplicación. El adaptador `TypeOrmUnitOfWork` usa `dataSource.transaction` y entrega el `EntityManager` como contexto.
+* Cada repositorio acepta ese contexto y lo convierte con `tx as EntityManager`. Toda lectura dentro de una transacción usa la conexión de esa transacción. Leer fuera de ella agotaba el grupo de conexiones.
+* Los bloqueos pesimistas viven dentro del adaptador del repositorio con métodos como `lockById`, que ejecutan `SELECT ... FOR UPDATE` y devuelven la entidad ya mapeada. El caso de uso solo expresa la intención de bloquear.
+* Las notificaciones y el buzón de salida (outbox) participan de la misma transacción porque el puerto `Notifications` recibe el mismo contexto.
+
+## 6. Errores
+
+* El dominio y la aplicación lanzan subclases de `DomainError` (`common/domain/domain-error.ts`), que no depende de Nest. Cada subclase declara el código del catálogo y el mensaje:
+
+```ts
+export class NotEnoughSeatsError extends DomainError {
+  constructor(left: number) {
+    super('NOT_ENOUGH_SEATS', `Only ${left} seats are left in this departure.`)
+  }
+}
+```
+
+* El filtro global `HttpExceptionFilter` reconoce `DomainError`, busca el código en `problem-catalog.ts` y responde con el estado, el `type` y el `title` del catálogo. El `detail` es el mensaje del error. Las respuestas HTTP son idénticas a las que producían las excepciones de Nest.
+* Un código que no existe en el catálogo produce una respuesta 500 genérica. La prueba `problem-catalog.spec.ts` impide que ocurra porque busca también el patrón `super('CODIGO'` en el código fuente.
+* Los errores de contextos aún no migrados que los casos de uso necesitan (ruta no encontrada, guía no encontrado, agencia no encontrada) se declaran en `common/domain/catalog-errors.ts` con el mismo código y mensaje.
+
+## 7. Cómo se verifica la arquitectura
+
+La prueba `backend/src/architecture.spec.ts` recorre los archivos de `domain/` y `application/` de cada contexto de la lista `HEXAGONAL_CONTEXTS` y falla si encuentra:
+
+* importaciones de `typeorm`, `express`, `class-validator` o `class-transformer`
+* importaciones de `@nestjs/*` en el dominio, o distintas de `Injectable` e `Inject` de `@nestjs/common` en la aplicación
+* importaciones de archivos de `infrastructure/`, controladores o entidades del ORM
+* importaciones de otro contexto que todavía no sea hexagonal, o de otro contexto ya migrado fuera de su `domain/` y `application/`
+* importaciones de `src/common` fuera de las carpetas puras (`domain`, `application`, `time`, `types`, `enums`)
+
+También falla si un controlador de `infrastructure/http` importa un repositorio o TypeORM. La prueba incluye casos que comprueban que el detector marca cada una de estas violaciones.
+
+Para incorporar un contexto nuevo, se agrega su nombre a `HEXAGONAL_CONTEXTS`, se crea la estructura de carpetas y se corrigen las violaciones que la prueba señale.
+
+## 8. Pruebas
+
+* El dominio se prueba con pruebas unitarias sin ningún doble de prueba.
+* Los casos de uso se prueban con implementaciones en memoria de los puertos, sin base de datos ni Nest. Ejemplos: `departures.service.spec.ts` y `booking-payments.service.spec.ts`.
+* La integración extremo a extremo (`backend/test/*.e2e-spec.ts`) valida el cableado real con PostgreSQL, RabbitMQ y el correo.
+* El esquema de la base de datos no cambia con la migración. Las entidades TypeORM conservan sus nombres y columnas, y `data-source.ts` también busca entidades en `infrastructure/persistence`.
+
+## 9. Ejemplo real: inscribirse a una salida grupal
+
+Petición: `POST /api/departures/:id/bookings` con `{ "peopleCount": 2 }` enviada por un turista autenticado.
+
+### 9.1 Controlador (`infrastructure/http/departures.controller.ts`)
+
+El controlador valida el DTO, llama al caso de uso y convierte el resultado.
+
+```ts
+async join(user, id, dto): Promise<BookingDto> {
+  return BookingDto.fromEntity(
+    await this.departures.join(user.id, id, dto.peopleCount),
+  )
+}
+```
+
+No conoce repositorios ni TypeORM. Los errores de dominio que lance el caso de uso llegan al filtro global.
+
+### 9.2 Caso de uso (`application/departures.service.ts`)
+
+```ts
+async join(touristId, id, peopleCount): Promise<Booking> {
+  const paymentMinutes = await this.settings.getNumber('PAYMENT_WINDOW_MIN')
+
+  const bookingId = await this.unitOfWork.run(async (tx) => {
+    const departure = await this.departures.lockById(id, tx)
+    if (!departure || isHiddenAgency(departure, this.clock.now())) {
+      throw new DepartureNotFoundError()
+    }
+    if (await this.bookings.existsSeatHolding(id, touristId, tx)) {
+      throw new AlreadyJoinedError()
+    }
+    await this.agencyDepartures.assertOpenWithSeats(departure, peopleCount, tx)
+
+    const interval = await this.routes.tourInterval(
+      departure.routeId, departure.departureDate, departure.meetingTime, tx,
+    )
+    const saved = await this.bookings.insert({ ...datos de la reserva aceptada }, tx)
+    return saved.id
+  })
+  return (await this.bookings.findDetailById(bookingId))!
+}
+```
+
+Pasos de negocio, en orden:
+
+1. Lee el plazo de pago desde el puerto de configuración.
+2. Abre una transacción con `UnitOfWork`.
+3. Bloquea la salida con `GroupDepartureRepository.lockById`, de modo que dos inscripciones simultáneas no superen el cupo.
+4. Rechaza al turista que ya tiene cupos en esa salida (`BookingRepository.existsSeatHolding`).
+5. Verifica que la salida siga abierta y que alcancen los cupos (`assertOpenWithSeats`, que consulta `seatsTakenByDeparture` dentro de la misma transacción).
+6. Calcula la duración del tour con el puerto `RouteCatalog`.
+7. Inserta la reserva en estado `ACCEPTED` con su plazo de pago y devuelve su identificador.
+8. Fuera de la transacción, lee la reserva con todas sus relaciones para responder.
+
+### 9.3 Puertos y adaptadores usados
+
+| Puerto | Adaptador | Qué hace en este caso |
+| --- | --- | --- |
+| `GroupDepartureRepository` | `TypeOrmGroupDepartureRepository` | `lockById` ejecuta `SELECT ... FOR UPDATE` con el `EntityManager` de la transacción y luego carga la salida con ruta y agencia, convertida a dominio por `toDomainDeparture` |
+| `BookingRepository` | `TypeOrmBookingRepository` | `existsSeatHolding`, `seatsTakenByDeparture` e `insert` usan el mismo `EntityManager`. `insert` guarda la entidad `Booking` del ORM y devuelve el objeto de dominio |
+| `RouteCatalog` | `RouteCatalogAdapter` | Carga la ruta con la conexión de la transacción y calcula el intervalo con el servicio de rutas, que aún no es hexagonal |
+| `PlatformSettings` | `SettingsAdapter` | Traduce la clave al servicio de configuración existente |
+| `UnitOfWork` y `Clock` | `TypeOrmUnitOfWork` y `SystemClock` | Transacción y hora actual |
+
+### 9.4 Persistencia (`infrastructure/persistence`)
+
+El repositorio recibe el contexto opaco, lo convierte en `EntityManager`, ejecuta la consulta con TypeORM y devuelve objetos de dominio mediante los mappers (`group-departure.mapper.ts`, `booking.mapper.ts`). Las entidades `GroupDeparture` y `Booking` de TypeORM no salen de esta carpeta, salvo hacia las pruebas de integración y otros contextos pendientes de migrar.
+
+### 9.5 Errores posibles
+
+| Situación | Error de dominio | Respuesta |
+| --- | --- | --- |
+| Salida inexistente u oculta por sanción | `DepartureNotFoundError` | 404 `departure-not-found` |
+| El turista ya tiene cupos | `AlreadyJoinedError` | 409 `already-joined` |
+| Salida cerrada | `DepartureClosedError` | 409 `departure-closed` |
+| Cupos insuficientes | `NotEnoughSeatsError` | 409 `not-enough-seats` |
+
+Si cualquiera de ellos se lanza dentro de la transacción, esta se revierte y el bloqueo se libera.
+
+## 10. Notas para las etapas siguientes
+
+* Cada contexto nuevo sigue la estructura de la sección 2 y se agrega a `HEXAGONAL_CONTEXTS`.
+* Al migrar un contexto, se reemplaza el adaptador que hoy lo envuelve por una implementación que use su caso de uso o su repositorio hexagonal. Los casos de uso consumidores no cambian.
+* Las entidades TypeORM de un contexto migrado se ubican en `infrastructure/persistence` con el sufijo `.entity.ts`. `data-source.ts` ya busca en esa ruta.
+* Los puertos transversales de `common/application` (reloj, registro, configuración y notificaciones) se reutilizan y no se duplican.

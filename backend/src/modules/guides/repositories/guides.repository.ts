@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { VerificationStatus } from '../../../common/enums/verification-status.enum.js';
-import { BookingStatus } from '../../bookings/bookings.enums.js';
+import { BookingStatus } from '../../bookings/domain/bookings.enums.js';
 import { UserStatus } from '../../users/users.enums.js';
 import { GuideProfile } from '../entities/guide-profile.entity.js';
 import { AvailabilityMode } from '../guides.enums.js';

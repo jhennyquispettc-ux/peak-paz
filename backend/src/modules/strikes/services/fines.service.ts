@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
-import { round2 } from '../../payments/money.js';
+import { round2 } from '../../payments/domain/money.js';
 import { CancellationReview } from '../entities/cancellation-review.entity.js';
 import { Complaint } from '../entities/complaint.entity.js';
 import { CancellationReviewsRepository } from '../repositories/cancellation-reviews.repository.js';

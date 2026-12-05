@@ -10,7 +10,7 @@ import {
   type Relation,
 } from 'typeorm';
 import { numericTransformer } from '../../../common/transformers/numeric.transformer.js';
-import { Booking } from '../../bookings/entities/booking.entity.js';
+import { Booking } from '../../bookings/infrastructure/persistence/booking.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 import { ComplaintReason, ComplaintStatus } from '../strikes.enums.js';
 

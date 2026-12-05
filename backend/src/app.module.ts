@@ -1,3 +1,4 @@
+import { PlatformAdaptersModule } from './common/infrastructure/platform-adapters.module.js';
 import { SecurityModule } from './common/security/security.module.js';
 import { VerificationModule } from './modules/verification/verification.module.js';
 import { MessagingModule } from './modules/messaging/messaging.module.js';
@@ -24,6 +25,7 @@ import { UsersModule } from './modules/users/users.module.js';
   imports: [
     AppConfigModule,
     SecurityModule,
+    PlatformAdaptersModule,
     DatabaseModule,
     VerificationModule,
     MessagingModule,
