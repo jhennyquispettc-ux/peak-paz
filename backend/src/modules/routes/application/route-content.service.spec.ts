@@ -11,6 +11,7 @@ import type { PointOfInterestRepository } from './ports/point-of-interest.reposi
 import type { RoutePhotoRepository } from './ports/route-photo.repository.js';
 import type { RouteRepository } from './ports/route.repository.js';
 import type { SpeciesRepository } from './ports/species.repository.js';
+import { PublicRouteCache } from './public-route-cache.js';
 import { RouteContentService } from './route-content.service.js';
 
 const pointDraft = {
@@ -48,17 +49,37 @@ function build(
   const species = {
     findByIds: vi.fn(async () => options.knownSpecies ?? []),
   } as unknown as SpeciesRepository;
+  const cache = new PublicRouteCache({ now: () => new Date() });
   const service = new RouteContentService(
     routes,
     points,
     {} as GearRecommendationRepository,
     {} as RoutePhotoRepository,
     species,
+    cache,
   );
-  return { service, insert, save, replaceSpecies };
+  return { service, insert, save, replaceSpecies, cache };
 }
 
 describe('RouteContentService', () => {
+  it('empties the public cache when a point is added', async () => {
+    const { service, cache } = build();
+    const invalidate = vi.spyOn(cache, 'invalidate');
+
+    await service.addPoint('route-1', pointDraft);
+
+    expect(invalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the public cache when the route does not exist', async () => {
+    const { service, cache } = build({ routeExists: false });
+    const invalidate = vi.spyOn(cache, 'invalidate');
+
+    await expect(service.addPoint('missing', pointDraft)).rejects.toThrow();
+
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
   it('adds a plain point of interest to an existing route', async () => {
     const { service, insert } = build();
 

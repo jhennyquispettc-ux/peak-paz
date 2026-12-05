@@ -34,6 +34,7 @@ import {
   ROUTE_REPOSITORY,
   type RouteRepository,
 } from './ports/route.repository.js';
+import { PublicRouteCache } from './public-route-cache.js';
 import {
   SPECIES_REPOSITORY,
   type SpeciesRepository,
@@ -50,6 +51,7 @@ export class RouteContentService {
     @Inject(ROUTE_PHOTO_REPOSITORY)
     private readonly photos: RoutePhotoRepository,
     @Inject(SPECIES_REPOSITORY) private readonly species: SpeciesRepository,
+    private readonly cache: PublicRouteCache,
   ) {}
 
   async addPoint(
@@ -59,7 +61,9 @@ export class RouteContentService {
     await this.assertRouteExists(routeId);
     const data = { ...draft, routeId };
     assertItineraryFields(data);
-    return this.points.insert(data);
+    const saved = await this.points.insert(data);
+    this.cache.invalidate();
+    return saved;
   }
 
   async updatePoint(
@@ -71,13 +75,16 @@ export class RouteContentService {
     if (!point) throw new PointOfInterestNotFoundError();
     Object.assign(point, patch);
     assertItineraryFields(point);
-    return this.points.save(point);
+    const saved = await this.points.save(point);
+    this.cache.invalidate();
+    return saved;
   }
 
   async removePoint(routeId: string, pointId: string): Promise<void> {
     if (!(await this.points.deleteInRoute(routeId, pointId))) {
       throw new PointOfInterestNotFoundError();
     }
+    this.cache.invalidate();
   }
 
   async addGear(
@@ -85,7 +92,9 @@ export class RouteContentService {
     draft: GearRecommendationDraft,
   ): Promise<GearRecommendation> {
     await this.assertRouteExists(routeId);
-    return this.gear.insert({ ...draft, routeId });
+    const saved = await this.gear.insert({ ...draft, routeId });
+    this.cache.invalidate();
+    return saved;
   }
 
   async updateGear(
@@ -96,24 +105,30 @@ export class RouteContentService {
     const gear = await this.gear.findInRoute(routeId, gearId);
     if (!gear) throw new GearRecommendationNotFoundError();
     Object.assign(gear, patch);
-    return this.gear.save(gear);
+    const saved = await this.gear.save(gear);
+    this.cache.invalidate();
+    return saved;
   }
 
   async removeGear(routeId: string, gearId: string): Promise<void> {
     if (!(await this.gear.deleteInRoute(routeId, gearId))) {
       throw new GearRecommendationNotFoundError();
     }
+    this.cache.invalidate();
   }
 
   async addPhoto(routeId: string, draft: RoutePhotoDraft): Promise<RoutePhoto> {
     await this.assertRouteExists(routeId);
-    return this.photos.insert({ ...draft, routeId });
+    const saved = await this.photos.insert({ ...draft, routeId });
+    this.cache.invalidate();
+    return saved;
   }
 
   async removePhoto(routeId: string, photoId: string): Promise<void> {
     if (!(await this.photos.deleteInRoute(routeId, photoId))) {
       throw new RoutePhotoNotFoundError();
     }
+    this.cache.invalidate();
   }
 
   async setSpecies(routeId: string, speciesIds: string[]): Promise<Species[]> {
@@ -129,6 +144,7 @@ export class RouteContentService {
       routeId,
       species.map((item) => item.id),
     );
+    this.cache.invalidate();
     return species;
   }
 

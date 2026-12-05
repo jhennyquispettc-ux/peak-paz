@@ -4,7 +4,12 @@ import { EntityManager, Repository } from 'typeorm';
 import type { TransactionContext } from '../../../../common/application/unit-of-work.js';
 import type { Page } from '../../../../common/domain/page.js';
 import type { RouteRepository } from '../../application/ports/route.repository.js';
-import type { NewRoute, Route, RouteFilters } from '../../domain/route.js';
+import type {
+  NewRoute,
+  Route,
+  RouteFilters,
+  RouteSummary,
+} from '../../domain/route.js';
 import { Route as RouteOrm } from './route.entity.js';
 import { Species as SpeciesOrm } from './species.entity.js';
 import { toDomainRoute, toOrmRoute } from './route.mapper.js';
@@ -15,6 +20,24 @@ const DETAIL_RELATIONS = {
   photos: true,
   species: true,
 };
+
+const SUMMARY_COLUMNS = [
+  'route.id',
+  'route.slug',
+  'route.nameEs',
+  'route.nameEn',
+  'route.difficulty',
+  'route.autonomyLevel',
+  'route.days',
+  'route.distanceKm',
+  'route.elevationGainM',
+  'route.maxAltitudeM',
+  'route.privatePrice',
+  'route.groupMinPrice',
+  'route.startLatitude',
+  'route.startLongitude',
+  'route.isPublished',
+];
 
 @Injectable()
 export class TypeOrmRouteRepository implements RouteRepository {
@@ -51,9 +74,10 @@ export class TypeOrmRouteRepository implements RouteRepository {
     return found ? toDomainRoute(found) : null;
   }
 
-  async findPage(filters: RouteFilters): Promise<Page<Route>> {
+  async findPage(filters: RouteFilters): Promise<Page<RouteSummary>> {
     const query = this.repository
       .createQueryBuilder('route')
+      .select(SUMMARY_COLUMNS)
       .leftJoinAndSelect('route.photos', 'photo')
       .orderBy('route.nameEs', 'ASC')
       .addOrderBy('photo.sortOrder', 'ASC')

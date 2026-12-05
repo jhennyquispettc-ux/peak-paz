@@ -12,6 +12,7 @@ import {
   PRIMARY_WEATHER_PROVIDER,
   WEATHER_CACHE_OPTIONS,
 } from './application/ports/weather-provider.port.js';
+import { PublicRouteCache } from './application/public-route-cache.js';
 import { RouteCatalogService } from './application/route-catalog.service.js';
 import { RouteContentService } from './application/route-content.service.js';
 import { RoutesService } from './application/routes.service.js';
@@ -76,6 +77,7 @@ import { OpenMeteoProvider } from './infrastructure/weather/open-meteo.provider.
       }),
       inject: [AppConfig],
     },
+    PublicRouteCache,
     RoutesService,
     RouteContentService,
     SpeciesService,

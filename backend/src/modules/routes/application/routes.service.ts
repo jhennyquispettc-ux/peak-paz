@@ -7,6 +7,7 @@ import type {
   RouteDraft,
   RouteFilters,
   RoutePatch,
+  RouteSummary,
 } from '../domain/route.js';
 import {
   assertCanPublish,
@@ -28,6 +29,7 @@ import {
   type RouteRepository,
 } from './ports/route.repository.js';
 import { TRACK_PARSER, type TrackParser } from './ports/track-parser.port.js';
+import { PublicRouteCache } from './public-route-cache.js';
 import { WeatherService } from './weather.service.js';
 
 @Injectable()
@@ -38,32 +40,42 @@ export class RoutesService {
     private readonly points: PointOfInterestRepository,
     @Inject(TRACK_PARSER) private readonly trackParser: TrackParser,
     private readonly weather: WeatherService,
+    private readonly cache: PublicRouteCache,
   ) {}
 
   listPublished(
     filters: Omit<RouteFilters, 'isPublished'>,
-  ): Promise<Page<Route>> {
-    return this.routes.findPage({ ...filters, isPublished: true });
+  ): Promise<Page<RouteSummary>> {
+    return this.cache.catalog.getOrLoad(JSON.stringify(filters), () =>
+      this.routes.findPage({ ...filters, isPublished: true }),
+    );
   }
 
-  listAll(filters: RouteFilters): Promise<Page<Route>> {
+  listAll(filters: RouteFilters): Promise<Page<RouteSummary>> {
     return this.routes.findPage(filters);
   }
 
-  async getPublishedBySlug(slug: string): Promise<Route> {
-    const route = await this.routes.findPublishedDetailBySlug(slug);
-    if (!route) throw new RouteNotFoundError();
-    return route;
+  getPublishedBySlug(slug: string): Promise<Route> {
+    return this.cache.details.getOrLoad(slug, async () => {
+      const route = await this.routes.findPublishedDetailBySlug(slug);
+      if (!route) throw new RouteNotFoundError();
+      return route;
+    });
   }
 
   getById(id: string): Promise<Route> {
     return this.findDetailOrFail(id);
   }
 
-  async buildItinerary(slug: string, startTime?: string): Promise<Itinerary> {
-    const route = await this.findPublishedOrFail(slug);
-    const points = await this.points.findItineraryStops(route.id);
-    return buildItinerary(route, points, startTime);
+  buildItinerary(slug: string, startTime?: string): Promise<Itinerary> {
+    return this.cache.itineraries.getOrLoad(
+      `${slug}|${startTime ?? ''}`,
+      async () => {
+        const route = await this.findPublishedOrFail(slug);
+        const points = await this.points.findItineraryStops(route.id);
+        return buildItinerary(route, points, startTime);
+      },
+    );
   }
 
   async getWeather(slug: string): Promise<WeatherForecast> {
@@ -77,6 +89,7 @@ export class RoutesService {
       slug: draft.slug ?? slugify(draft.nameEs),
       isPublished: false,
     });
+    this.cache.invalidate();
     return this.findDetailOrFail(saved.id);
   }
 
@@ -85,6 +98,7 @@ export class RoutesService {
     Object.assign(route, patch);
     assertStartWindow(route.startTimeFrom, route.startTimeTo);
     await this.routes.save(route);
+    this.cache.invalidate();
     return this.findDetailOrFail(id);
   }
 
@@ -95,12 +109,14 @@ export class RoutesService {
     }
     route.isPublished = isPublished;
     await this.routes.save(route);
+    this.cache.invalidate();
     return this.findDetailOrFail(id);
   }
 
   async remove(id: string): Promise<void> {
     await this.findOrFail(id);
     await this.routes.softDelete(id);
+    this.cache.invalidate();
   }
 
   async importTrack(
@@ -118,6 +134,7 @@ export class RoutesService {
     if (summary.maxAltitudeM !== null)
       route.maxAltitudeM = summary.maxAltitudeM;
     await this.routes.save(route);
+    this.cache.invalidate();
 
     return summary;
   }

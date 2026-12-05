@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { Route } from '../../../domain/route.js';
+import type { RouteSummary } from '../../../domain/route.js';
 import { AutonomyLevel, Difficulty } from '../../../domain/routes.enums.js';
 
 export class RouteSummaryDto {
@@ -51,7 +51,7 @@ export class RouteSummaryDto {
   @ApiProperty()
   isPublished: boolean;
 
-  static fromDomain(route: Route): RouteSummaryDto {
+  static fromDomain(route: RouteSummary): RouteSummaryDto {
     const cover = [...(route.photos ?? [])].sort(
       (a, b) => a.sortOrder - b.sortOrder,
     )[0];

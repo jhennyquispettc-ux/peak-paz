@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { Page } from '../../../../../common/domain/page.js';
 import { PaginationMetaDto } from '../../../../../common/dto/pagination-meta.dto.js';
-import type { Route } from '../../../domain/route.js';
+import type { RouteSummary } from '../../../domain/route.js';
 import { RouteSummaryDto } from './route-summary.dto.js';
 
 export class RoutePageDto {
@@ -12,7 +12,7 @@ export class RoutePageDto {
   meta: PaginationMetaDto;
 
   static fromDomain(
-    result: Page<Route>,
+    result: Page<RouteSummary>,
     page: number,
     limit: number,
   ): RoutePageDto {

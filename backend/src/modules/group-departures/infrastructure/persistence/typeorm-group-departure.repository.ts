@@ -18,6 +18,25 @@ import { GroupDeparture as GroupDepartureOrm } from './group-departure.entity.js
 
 const RELATIONS = { route: true, agency: true };
 
+const OPEN_PAGE_ROUTE_COLUMNS = [
+  'route.id',
+  'route.slug',
+  'route.nameEs',
+  'route.nameEn',
+  'route.difficulty',
+  'route.days',
+  'route.startLatitude',
+  'route.startLongitude',
+];
+
+const OPEN_PAGE_AGENCY_COLUMNS = [
+  'agency.id',
+  'agency.userId',
+  'agency.legalName',
+  'agency.ratingAverage',
+  'agency.hiddenUntil',
+];
+
 @Injectable()
 export class TypeOrmGroupDepartureRepository implements GroupDepartureRepository {
   constructor(
@@ -74,8 +93,10 @@ export class TypeOrmGroupDepartureRepository implements GroupDepartureRepository
   ): Promise<Page<GroupDeparture>> {
     const query = this.repository
       .createQueryBuilder('departure')
-      .innerJoinAndSelect('departure.route', 'route')
-      .innerJoinAndSelect('departure.agency', 'agency')
+      .innerJoin('departure.route', 'route')
+      .innerJoin('departure.agency', 'agency')
+      .addSelect(OPEN_PAGE_ROUTE_COLUMNS)
+      .addSelect(OPEN_PAGE_AGENCY_COLUMNS)
       .where('departure.status = :published', {
         published: GroupDepartureStatus.PUBLISHED,
       })

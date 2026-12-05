@@ -91,6 +91,26 @@ export interface Route {
   species?: Species[];
 }
 
+export type RouteSummary = Pick<
+  Route,
+  | 'id'
+  | 'slug'
+  | 'nameEs'
+  | 'nameEn'
+  | 'difficulty'
+  | 'autonomyLevel'
+  | 'days'
+  | 'distanceKm'
+  | 'elevationGainM'
+  | 'maxAltitudeM'
+  | 'privatePrice'
+  | 'groupMinPrice'
+  | 'startLatitude'
+  | 'startLongitude'
+  | 'isPublished'
+  | 'photos'
+>;
+
 export interface RouteDraft {
   slug?: string;
   nameEs: string;
