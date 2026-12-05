@@ -2,6 +2,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
+const withCoverage =
+  process.argv.includes('--coverage') ||
+  process.env.INTEGRATION_COVERAGE === 'true';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compose = ['compose', '-f', 'docker-compose.test.yml'];
 function run(command, args, env = process.env, quiet = false) {
@@ -60,7 +63,8 @@ try {
   run('npm', ['run', 'migration:run', '--prefix', 'backend'], backendEnv, true);
   run('npm', ['run', 'seed', '--prefix', 'backend'], backendEnv, true);
   await new Promise((resolve, reject) => {
-    const child = spawn('npm', ['run', 'test:e2e'], {
+    const script = withCoverage ? 'test:e2e:cov' : 'test:e2e';
+    const child = spawn('npm', ['run', script], {
       shell: process.platform === 'win32',
       cwd: `${root}/backend`,
       env: backendEnv,

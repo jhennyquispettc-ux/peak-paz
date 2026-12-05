@@ -33,7 +33,9 @@
     "seed:demo": "tsx src/database/seeds/run-demo-seed.ts",
     "errors:export": "tsx src/common/problems/export-catalog.ts",
     "demo:export": "tsx ../scripts/export-pages-demo.ts",
-    "seed:demo-cases": "nest build && node dist/database/seeds/run-demo-cases.js"
+    "seed:demo-cases": "nest build && node dist/database/seeds/run-demo-cases.js",
+    "test:e2e:cov": "vitest run --config ./vitest.config.e2e.ts --coverage",
+    "coverage:check": "node scripts/check-coverage.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -81,5 +83,10 @@
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
+  },
+  "overrides": {
+    "@sentry/bundler-plugins": {
+      "minimatch": "^11.0.10"
+    }
   }
 }

@@ -32,7 +32,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-      - run: npm test
+      - run: npm run test:cov
+      - run: npm audit --audit-level=high --omit=dev
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: backend/coverage/unit/coverage-final.json
+          if-no-files-found: error
 
   frontend:
     name: Frontend
@@ -49,6 +55,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high --omit=dev
       - run: npm run build
 
   integration:
@@ -66,10 +73,49 @@ jobs:
       - run: docker build --target runtime verification-python
       - run: npm ci --prefix backend
       - run: npm run test:integration
+        env:
+          INTEGRATION_COVERAGE: "true"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-integration
+          path: backend/coverage/integration/coverage-final.json
+          if-no-files-found: error
+
+  coverage:
+    name: Umbral de cobertura
+    needs: [backend, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-unit
+          path: backend/coverage/unit
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-integration
+          path: backend/coverage/integration
+      - run: npm run coverage:check
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-merged
+          path: backend/coverage/merged/coverage-summary.json
+          if-no-files-found: ignore
 
   deploy-services:
     name: Publicar en Render
-    needs: [backend, frontend, integration]
+    needs: [backend, frontend, integration, coverage]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30

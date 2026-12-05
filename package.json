@@ -7,7 +7,8 @@
     "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
     "dev": "node scripts/dev.mjs",
     "test:integration": "node scripts/test-integration.mjs",
-    "demo:guides": "node scripts/seed-demo-guides.mjs"
+    "demo:guides": "node scripts/seed-demo-guides.mjs",
+    "test:integration:cov": "node scripts/test-integration.mjs --coverage"
   },
   "engines": {
     "node": ">=24"

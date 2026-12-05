@@ -78,7 +78,7 @@ En **Settings > Secrets and variables > Actions** se crean:
 | `WEB_URL` | La dirección de Vercel |
 | `DEPLOY_ENABLED` | `true`, al final, cuando todo lo anterior esté listo |
 
-Luego se ejecuta **Actions > CI/CD > Run workflow** en `main`. En **Settings > Rules** conviene exigir pull request y los controles Backend, Frontend e Integración y contenedores antes de unir a `main`.
+Luego se ejecuta **Actions > CI/CD > Run workflow** en `main`. En **Settings > Rules** conviene exigir pull request y los controles Backend, Frontend, Integración y contenedores y Umbral de cobertura antes de unir a `main`.
 
 ## Qué hace el CI/CD
 
@@ -86,6 +86,17 @@ Luego se ejecuta **Actions > CI/CD > Run workflow** en `main`. En **Settings > R
 2. En `main`, si todo pasa, pide a Render publicar ese mismo commit.
 3. Espera a que la API y Python respondan con esa versión en la cabecera `X-Release`.
 4. Publica la web en Vercel y comprueba la página y su conexión con la API.
+
+Antes de publicar, el flujo exige además dos controles de calidad.
+
+- **Auditoría de dependencias.** Los trabajos Backend y Frontend ejecutan `npm audit --audit-level=high --omit=dev` y fallan si una dependencia de producción tiene una vulnerabilidad alta o crítica. El microservicio de Python no se audita en el CI porque sus versiones están fijadas y una herramienta como `pip-audit` marcaría avisos que no se pueden resolver sin cambiar el entorno de ejecución.
+- **Umbral de cobertura.** El trabajo Umbral de cobertura combina la cobertura de las pruebas unitarias y de integración del backend y falla si las líneas están por debajo del 80 % o las ramas por debajo del 75 %. El resumen combinado se publica como artefacto `coverage-merged` y en el resumen de la ejecución.
+
+### Cobertura de pruebas en local
+
+Desde `backend/`, `npm run test:cov` mide las pruebas unitarias y escribe el reporte en `backend/coverage/unit`. Desde la raíz del repositorio, `npm run test:integration:cov` levanta los contenedores, ejecuta las pruebas de integración y escribe el reporte en `backend/coverage/integration`. Después, `npm run coverage:check --prefix backend` combina ambos reportes, imprime las cifras de líneas, sentencias, ramas y funciones, y termina con error si no se alcanzan los umbrales. El resultado combinado queda en `backend/coverage/merged/coverage-summary.json`.
+
+Ambas mediciones usan la misma lista de archivos, definida en `backend/coverage.shared.ts`. Se excluyen únicamente los archivos sin lógica propia de negocio: las pruebas, las migraciones, las semillas de datos, `data-source.ts`, `main.ts`, `instrument.ts`, `openapi-export.ts` y los archivos `*.module.ts` que solo declaran el cableado de Nest. Los servicios, casos de uso, dominio, adaptadores, guardas, filtros y controladores siempre se miden.
 
 Si una prueba falla no se publica nada. Si falla después de publicar, el flujo lo avisa pero no revierte solo: la versión anterior se restaura desde Render o Vercel. Las migraciones no se revierten al restaurar.
 
