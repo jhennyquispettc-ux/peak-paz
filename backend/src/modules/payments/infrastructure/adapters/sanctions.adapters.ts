@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from 'typeorm';
 import type { TransactionContext } from '../../../../common/application/unit-of-work.js';
 import type { UploadedFileData } from '../../../../common/types/uploaded-file.js';
-import type { StoredFile } from '../../../../storage/storage.service.js';
+import type { StoredFile } from '../../../../common/application/ports/file-storage.port.js';
 import {
   ProviderKind,
   type SanctionedProvider,
-} from '../../../strikes/sanctions.js';
-import { CancellationReviewsService } from '../../../strikes/services/cancellation-reviews.service.js';
-import { FinesService } from '../../../strikes/services/fines.service.js';
-import { StrikeIssuerService } from '../../../strikes/services/strike-issuer.service.js';
-import { StrikeReason } from '../../../strikes/strikes.enums.js';
+} from '../../../../common/domain/provider.js';
+import { CancellationReviewsService } from '../../../strikes/application/cancellation-reviews.service.js';
+import { FinesService } from '../../../strikes/application/fines.service.js';
+import { StrikeIssuerService } from '../../../strikes/application/strike-issuer.service.js';
+import { StrikeReason } from '../../../strikes/domain/strikes.enums.js';
+import { StrikeDto } from '../../../strikes/infrastructure/http/dto/strike.dto.js';
 import type {
   CancellationCases,
   IssuedStrike,
@@ -44,7 +44,7 @@ export class StrikeIssuerAdapter implements StrikeIssuer {
         adminId: request.adminId,
       },
       now,
-      tx as EntityManager,
+      tx,
     );
     return {
       strikeId: issued.strikeId,
@@ -54,7 +54,8 @@ export class StrikeIssuerAdapter implements StrikeIssuer {
   }
 
   async findStrike(strikeId: string): Promise<StrikeView | null> {
-    return this.issuer.findDto(strikeId);
+    const strike = await this.issuer.findStrike(strikeId);
+    return strike ? StrikeDto.fromStrike(strike) : null;
   }
 }
 
@@ -67,11 +68,7 @@ export class PenaltySettlementAdapter implements PenaltySettlement {
     available: number,
     tx: TransactionContext,
   ): Promise<number> {
-    return this.fines.settle(
-      toSanctionedProvider(provider),
-      available,
-      tx as EntityManager,
-    );
+    return this.fines.settle(toSanctionedProvider(provider), available, tx);
   }
 }
 
@@ -98,7 +95,7 @@ export class CancellationCasesAdapter implements CancellationCases {
     return this.reviews.openForBooking(
       booking,
       evidence as StoredFile | null,
-      tx as EntityManager,
+      tx,
     );
   }
 
@@ -110,7 +107,7 @@ export class CancellationCasesAdapter implements CancellationCases {
     return this.reviews.openForDeparture(
       data,
       evidence as StoredFile | null,
-      tx as EntityManager,
+      tx,
     );
   }
 }

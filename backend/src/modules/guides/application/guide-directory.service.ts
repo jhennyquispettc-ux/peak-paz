@@ -8,6 +8,12 @@ import {
   type GuideSlotFilter,
 } from './ports/guide.repository.js';
 
+export interface ProviderAccountRef {
+  id: string;
+  userId: string;
+  hiddenUntil: Date | null;
+}
+
 export interface BusyInterval {
   busyFrom: Date;
   busyUntil: Date;
@@ -28,6 +34,50 @@ export class GuideDirectoryService {
   async findUserIdByProfileId(profileId: string): Promise<string | null> {
     const profile = await this.guides.findPlainById(profileId);
     return profile?.userId ?? null;
+  }
+
+  async findAccount(
+    profileId: string,
+    tx?: TransactionContext,
+  ): Promise<ProviderAccountRef | null> {
+    const profile = await this.guides.findPlainById(profileId, tx);
+    return profile
+      ? {
+          id: profile.id,
+          userId: profile.userId,
+          hiddenUntil: profile.hiddenUntil,
+        }
+      : null;
+  }
+
+  async findAccountByUserId(
+    userId: string,
+  ): Promise<ProviderAccountRef | null> {
+    const profile = await this.guides.findPlainByUserId(userId);
+    return profile
+      ? {
+          id: profile.id,
+          userId: profile.userId,
+          hiddenUntil: profile.hiddenUntil,
+        }
+      : null;
+  }
+
+  updateRating(
+    profileId: string,
+    ratingAverage: number,
+    reviewsCount: number,
+    tx: TransactionContext,
+  ): Promise<void> {
+    return this.guides.updateRating(profileId, ratingAverage, reviewsCount, tx);
+  }
+
+  hideUntil(
+    profileId: string,
+    until: Date,
+    tx: TransactionContext,
+  ): Promise<void> {
+    return this.guides.hideUntil(profileId, until, tx);
   }
 
   lockProfile(profileId: string, tx: TransactionContext): Promise<void> {

@@ -9,7 +9,6 @@ const DAY_ENDS = 18;
 const KMH_PER_MS = 3.6;
 const UNKNOWN_CODE = 3;
 
-// Símbolos de MET Norway a códigos WMO, que son los que entiende la web.
 const WMO_CODES: Record<string, number> = {
   clearsky: 0,
   fair: 1,

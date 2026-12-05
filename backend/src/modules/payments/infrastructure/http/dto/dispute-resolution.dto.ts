@@ -2,8 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsString, Length } from 'class-validator';
 import { DisputeDecision } from '../../../../bookings/domain/bookings.enums.js';
 import { DisputeDto } from '../../../../bookings/infrastructure/http/dto/tour-check.dto.js';
-import { SanctionLevel } from '../../../../strikes/sanctions.js';
-import { StrikeDto } from '../../../../strikes/dto/strike.dto.js';
+import { SanctionLevel } from '../../../../strikes/domain/sanctions.js';
+import { StrikeDto } from '../../../../strikes/infrastructure/http/dto/strike.dto.js';
 import type { DisputeResolution } from '../../../application/dispute-resolution.service.js';
 import { RefundDto } from './payment.dto.js';
 

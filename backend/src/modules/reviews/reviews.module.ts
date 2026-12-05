@@ -3,11 +3,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AgenciesModule } from '../agencies/agencies.module.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
 import { GuidesModule } from '../guides/guides.module.js';
-import { SettingsModule } from '../settings/settings.module.js';
-import { ReviewsController } from './controllers/reviews.controller.js';
-import { Review } from './entities/review.entity.js';
-import { ReviewsRepository } from './repositories/reviews.repository.js';
-import { ReviewsService } from './services/reviews.service.js';
+import { PROVIDER_RATINGS } from './application/ports/provider-ratings.port.js';
+import { REVIEW_REPOSITORY } from './application/ports/review.repository.js';
+import { ReviewsService } from './application/reviews.service.js';
+import { ProviderRatingsAdapter } from './infrastructure/adapters/provider-ratings.adapter.js';
+import { ReviewsController } from './infrastructure/http/reviews.controller.js';
+import { Review } from './infrastructure/persistence/review.entity.js';
+import { TypeOrmReviewRepository } from './infrastructure/persistence/typeorm-review.repository.js';
 
 @Module({
   imports: [
@@ -15,9 +17,12 @@ import { ReviewsService } from './services/reviews.service.js';
     BookingsModule,
     GuidesModule,
     AgenciesModule,
-    SettingsModule,
   ],
   controllers: [ReviewsController],
-  providers: [ReviewsRepository, ReviewsService],
+  providers: [
+    { provide: REVIEW_REPOSITORY, useClass: TypeOrmReviewRepository },
+    { provide: PROVIDER_RATINGS, useClass: ProviderRatingsAdapter },
+    ReviewsService,
+  ],
 })
 export class ReviewsModule {}

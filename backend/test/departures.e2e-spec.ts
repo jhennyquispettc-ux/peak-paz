@@ -20,10 +20,10 @@ import { Payout } from '../src/modules/payments/infrastructure/persistence/payou
 import { Refund } from '../src/modules/payments/infrastructure/persistence/refund.entity.js';
 import { BookingCompletionService } from '../src/modules/payments/application/booking-completion.service.js';
 import { DepartureLifecycleService } from '../src/modules/payments/application/departure-lifecycle.service.js';
-import { Review } from './../src/modules/reviews/entities/review.entity.js';
+import { Review } from './../src/modules/reviews/infrastructure/persistence/review.entity.js';
 import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
-import { CancellationReview } from './../src/modules/strikes/entities/cancellation-review.entity.js';
-import { Strike } from './../src/modules/strikes/entities/strike.entity.js';
+import { CancellationReview } from './../src/modules/strikes/infrastructure/persistence/cancellation-review.entity.js';
+import { Strike } from './../src/modules/strikes/infrastructure/persistence/strike.entity.js';
 import { User } from './../src/modules/users/entities/user.entity.js';
 
 const PDF = Buffer.from('%PDF-1.4\n%%EOF');

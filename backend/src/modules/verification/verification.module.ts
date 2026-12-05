@@ -1,8 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { OutboxModule, OutboxStorage } from '@nestjs/outbox';
-import { fromTypeOrm, PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
 import { AgenciesModule } from '../agencies/agencies.module.js';
 import { GuidesModule } from '../guides/guides.module.js';
 import { MessagingModule } from '../messaging/messaging.module.js';
@@ -38,7 +35,6 @@ import { TypeOrmInterviewRepository } from './infrastructure/persistence/typeorm
 @Global()
 @Module({
   imports: [
-    OutboxModule.forRoot({ relay: { pollInterval: '1s' } }),
     TypeOrmModule.forFeature([
       EmailVerification,
       CredentialReview,
@@ -69,15 +65,6 @@ import { TypeOrmInterviewRepository } from './infrastructure/persistence/typeorm
     InterviewService,
     VerificationEventListeners,
     VerificationOutboxConsumers,
-    {
-      provide: PostgresOutboxStore,
-      inject: [DataSource, OutboxStorage],
-      useFactory: (db: DataSource, storage: OutboxStorage) =>
-        new PostgresOutboxStore(
-          { executor: fromTypeOrm(db), migrate: true },
-          storage,
-        ),
-    },
   ],
   controllers: [
     AccountVerificationController,

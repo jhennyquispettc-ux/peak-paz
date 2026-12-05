@@ -1,12 +1,19 @@
 import { Global, Module } from '@nestjs/common';
 import { FileMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { NOTIFICATIONS } from '../../common/application/ports/notifications.port.js';
 import { AppConfig } from '../../config/app.config.js';
-import { NotificationsController } from './controllers/notifications.controller.js';
-import { Notification } from './entities/notification.entity.js';
-import { NotificationsRepository } from './repositories/notifications.repository.js';
-import { NotificationEmailSender } from './services/notification-email.sender.js';
-import { NotificationsService } from './services/notifications.service.js';
+import { NotificationDeliveryService } from './application/notification-delivery.service.js';
+import { NotificationsService } from './application/notifications.service.js';
+import { EMAIL_QUEUE } from './application/ports/email-queue.port.js';
+import { EMAIL_SENDER } from './application/ports/email-sender.port.js';
+import { NOTIFICATION_REPOSITORY } from './application/ports/notification.repository.js';
+import { NotificationsController } from './infrastructure/http/notifications.controller.js';
+import { MailerEmailSender } from './infrastructure/mail/mailer-email-sender.js';
+import { NotificationEmailConsumer } from './infrastructure/messaging/notification-email.consumer.js';
+import { OutboxEmailQueue } from './infrastructure/messaging/outbox-email-queue.js';
+import { Notification } from './infrastructure/persistence/notification.entity.js';
+import { TypeOrmNotificationRepository } from './infrastructure/persistence/typeorm-notification.repository.js';
 
 @Global()
 @Module({
@@ -28,10 +35,17 @@ import { NotificationsService } from './services/notifications.service.js';
   ],
   controllers: [NotificationsController],
   providers: [
-    NotificationsRepository,
+    {
+      provide: NOTIFICATION_REPOSITORY,
+      useClass: TypeOrmNotificationRepository,
+    },
+    { provide: EMAIL_QUEUE, useClass: OutboxEmailQueue },
+    { provide: EMAIL_SENDER, useClass: MailerEmailSender },
     NotificationsService,
-    NotificationEmailSender,
+    { provide: NOTIFICATIONS, useExisting: NotificationsService },
+    NotificationDeliveryService,
+    NotificationEmailConsumer,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, NOTIFICATIONS],
 })
 export class NotificationsModule {}

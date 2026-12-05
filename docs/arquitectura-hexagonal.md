@@ -1,6 +1,6 @@
 # Arquitectura hexagonal del backend de Peak Paz
 
-Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los contextos migrados son pagos (`payments`), reservas (`bookings`), salidas grupales (`group-departures`), guías (`guides`), agencias (`agencies`), verificación (`verification`), rutas (`routes`) y configuración (`settings`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
+Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los contextos migrados son pagos (`payments`), reservas (`bookings`), salidas grupales (`group-departures`), guías (`guides`), agencias (`agencies`), verificación (`verification`), rutas (`routes`), configuración (`settings`), reseñas (`reviews`), sanciones (`strikes`), notificaciones (`notifications`) y mensajería (`messaging`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
 
 ## 1. Objetivo
 
@@ -95,7 +95,8 @@ Puertos creados en esta etapa:
 | pagos | `PaymentRepository`, `PayoutRepository` | repositorios TypeORM |
 | pagos | `PaymentGateway` | `PayPalPaymentGateway` y `FakePaymentGateway`, según `PAYMENT_DRIVER` |
 | pagos | `ComplaintRepository` | `ComplaintRepositoryAdapter` (envuelve reclamos) |
-| pagos | `StrikeIssuer`, `PenaltySettlement`, `CancellationCases` | adaptadores sobre sanciones |
+| pagos | `StrikeIssuer`, `PenaltySettlement`, `CancellationCases` | adaptadores que llaman a los casos de uso de sanciones (`StrikeIssuerService`, `FinesService`, `CancellationReviewsService`) |
+| pagos | `ComplaintRepository` | `TypeOrmComplaintRepository`, que vive en sanciones porque esa tabla también alimenta las multas y se exporta con su token desde `StrikesModule` |
 | pagos | `ProviderDirectory`, `PaymentTerms` | adaptador sobre guías y agencias, y valor de configuración |
 | guías | `GuideRepository`, `GuideDocumentRepository`, `GuideRouteRepository`, `GuideScheduleRepository`, `GuideRouteCatalog` | repositorios TypeORM y `GuideRouteCatalogAdapter` (usa `RouteCatalogService` de rutas) |
 | agencias | `AgencyRepository`, `AgencyDocumentRepository` | repositorios TypeORM |
@@ -107,7 +108,12 @@ Puertos creados en esta etapa:
 | rutas | `WeatherProvider` (principal y de respaldo) y `WeatherCacheOptions` | `OpenMeteoProvider`, `MetNorwayProvider` y un valor tomado de `AppConfig` |
 | configuración | `SettingRepository` | `TypeOrmSettingRepository` |
 | común | `FileStorage` | `StorageService` (Cloudinary o disco local), enlazado con `useExisting` |
-| común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsService` (enlazado con `useExisting` desde `SettingsModule`), `NotificationsAdapter` |
+| reseñas | `ReviewRepository`, `ProviderRatings` | `TypeOrmReviewRepository` y `ProviderRatingsAdapter` (actualiza el promedio mediante `GuideDirectoryService` y `AgencyDirectoryService`) |
+| sanciones | `StrikeRepository`, `CancellationReviewRepository`, `ComplaintDeductions` | repositorios TypeORM en `infrastructure/persistence` |
+| sanciones | `SanctionedProviders`, `AccountSuspension` | `SanctionedProvidersAdapter` (guías y agencias por sus servicios de directorio) y `AccountSuspensionAdapter` (usuarios, aún sin migrar) |
+| notificaciones | `NotificationRepository`, `EmailQueue`, `EmailSender` | `TypeOrmNotificationRepository`, `OutboxEmailQueue` (buzón de salida) y `MailerEmailSender` (correo) |
+| mensajería | `MessageBroker`, `WorkerWake` | `AmqpMessageBroker` (RabbitMQ) y `HttpWorkerWake` |
+| común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsService` (enlazado con `useExisting` desde `SettingsModule`), `NotificationsService` (enlazado con `useExisting` desde `NotificationsModule`) |
 
 Los puertos que dependen de contextos pendientes de migrar están pensados para que la etapa correspondiente solo reescriba el adaptador y no los casos de uso.
 
@@ -124,6 +130,15 @@ Los puertos que dependen de contextos pendientes de migrar están pensados para 
 * El itinerario (`itinerary.ts`), el intervalo del tour (`tour-interval.ts`), el resumen del trazado (`track.ts`) y las reglas de la ruta (`route-rules.ts`) son funciones puras del dominio.
 * El pronóstico del clima se obtiene con dos `WeatherProvider`. `WeatherService` guarda el resultado en memoria según `WeatherCacheOptions`, usa el reloj del puerto `Clock` y recurre al proveedor de respaldo si el principal falla.
 * `SettingsService` implementa el puerto común `PlatformSettings` y mantiene su caché de un minuto con `Clock`. `PlatformAdaptersModule` reexporta `SettingsModule`, por lo que `PLATFORM_SETTINGS` sigue disponible de forma global.
+
+### 4.3 Reseñas, sanciones, notificaciones y mensajería
+
+* `reviews` y `strikes` leen la configuración por el puerto global `PLATFORM_SETTINGS` y ya no importan `SettingsModule`. Las claves `REVIEW_WINDOW_DAYS`, `STRIKE_VALIDITY_MONTHS`, `STRIKE_HIDDEN_DAYS`, `MAX_FINE_PERCENT`, `STRIKES_TO_HIDE` y `STRIKES_TO_SUSPEND` se agregaron a `PlatformSettingKey`.
+* Los dos contextos ya no usan `GUIDE_REPOSITORY` ni `AGENCY_REPOSITORY`. Cada uno define su puerto (`ProviderRatings` y `SanctionedProviders`) y su adaptador envuelve los servicios de directorio de guías y agencias, que ganaron `findAccount`, `findAccountByUserId`, `updateRating` y `hideUntil`.
+* `ProviderKind` y `SanctionedProvider` viven en `common/domain/provider.ts` y el fragmento SQL que filtra por proveedor en `common/infrastructure/provider-filter-sql.ts`, para que el dominio no contenga SQL.
+* `NotificationsService` implementa el puerto común `Notifications` y `NotificationsModule` lo publica con el token `NOTIFICATIONS`. El envío del correo es un caso de uso aparte (`NotificationDeliveryService`) que `NotificationEmailConsumer` invoca desde el buzón de salida.
+* `messaging` separa el dominio (`messaging.contracts.ts`, con los nombres de intercambio y colas y el sobre del mensaje) del puerto `MessageBroker`. `AmqpMessageBroker` conserva la topología y el formato de los mensajes sin cambios. El módulo del buzón de salida (`OutboxInfrastructureModule`) vive ahora en `messaging/infrastructure/outbox`.
+* La suspensión de la cuenta (`AccountSuspension`) y la lectura del destinatario de una notificación todavía usan entidades de usuarios. Se resolverán al migrar `users`.
 
 ## 5. Transacciones y bloqueos
 
@@ -154,7 +169,7 @@ export class NotEnoughSeatsError extends DomainError {
 
 * El filtro global `HttpExceptionFilter` reconoce `DomainError`, busca el código en `problem-catalog.ts` y responde con el estado, el `type` y el `title` del catálogo. El `detail` es el mensaje del error. Las respuestas HTTP son idénticas a las que producían las excepciones de Nest.
 * Un código que no existe en el catálogo produce una respuesta 500 genérica. La prueba `problem-catalog.spec.ts` impide que ocurra porque busca también el patrón `super('CODIGO'` en el código fuente.
-* Los errores de guías, agencias, verificación, rutas y configuración viven en el `domain` de su contexto (`routes.errors.ts`, `settings.errors.ts`). Ya no existe `common/domain/catalog-errors.ts`.
+* Los errores de guías, agencias, verificación, rutas, configuración, reseñas, sanciones, notificaciones y mensajería viven en el `domain` de su contexto (`routes.errors.ts`, `settings.errors.ts`, `reviews.errors.ts`, `strikes.errors.ts`, `notifications.errors.ts`, `messaging.errors.ts`). Ya no existe `common/domain/catalog-errors.ts`.
 * `DomainError` acepta un tercer argumento opcional `status`, que el filtro prefiere al del catálogo. Se usa donde el estado histórico difiere del catálogo (`DOCUMENTS_INCOMPLETE` con 400 en guías y agencias, y `EMAIL_NOT_VERIFIED` con 400 al aprobar una guía) para no cambiar las respuestas.
 
 ## 7. Cómo se verifica la arquitectura

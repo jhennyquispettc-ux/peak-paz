@@ -13,7 +13,6 @@ import { ComplaintsService } from './application/complaints.service.js';
 import { DepartureLifecycleService } from './application/departure-lifecycle.service.js';
 import { DisputeResolutionService } from './application/dispute-resolution.service.js';
 import { PayoutsService } from './application/payouts.service.js';
-import { COMPLAINT_REPOSITORY } from './application/ports/complaint.repository.js';
 import {
   PAYMENT_GATEWAY,
   type PaymentGateway,
@@ -32,7 +31,6 @@ import {
 } from './application/ports/sanctions.port.js';
 import { RescheduleRejectionService } from './application/reschedule-rejection.service.js';
 import { SuspendedGuideBookingsService } from './application/suspended-guide-bookings.service.js';
-import { ComplaintRepositoryAdapter } from './infrastructure/adapters/complaint-repository.adapter.js';
 import { ProviderDirectoryAdapter } from './infrastructure/adapters/provider-directory.adapter.js';
 import {
   CancellationCasesAdapter,
@@ -99,7 +97,6 @@ import {
     },
     { provide: PAYMENT_REPOSITORY, useClass: TypeOrmPaymentRepository },
     { provide: PAYOUT_REPOSITORY, useClass: TypeOrmPayoutRepository },
-    { provide: COMPLAINT_REPOSITORY, useClass: ComplaintRepositoryAdapter },
     { provide: PROVIDER_DIRECTORY, useClass: ProviderDirectoryAdapter },
     { provide: STRIKE_ISSUER, useClass: StrikeIssuerAdapter },
     { provide: PENALTY_SETTLEMENT, useClass: PenaltySettlementAdapter },

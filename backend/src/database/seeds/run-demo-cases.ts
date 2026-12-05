@@ -24,10 +24,10 @@ import { BookingCancellationService } from '../../modules/payments/application/b
 import { BookingCompletionService } from '../../modules/payments/application/booking-completion.service.js';
 import { BookingPaymentsService } from '../../modules/payments/application/booking-payments.service.js';
 import { ComplaintsService } from '../../modules/payments/application/complaints.service.js';
-import { ReviewsService } from '../../modules/reviews/services/reviews.service.js';
+import { ReviewsService } from '../../modules/reviews/application/reviews.service.js';
 import { Route } from '../../modules/routes/infrastructure/persistence/route.entity.js';
-import { CancellationReviewsService } from '../../modules/strikes/services/cancellation-reviews.service.js';
-import { CancellationDecision } from '../../modules/strikes/strikes.enums.js';
+import { CancellationReviewsService } from '../../modules/strikes/application/cancellation-reviews.service.js';
+import { CancellationDecision } from '../../modules/strikes/domain/strikes.enums.js';
 import { User } from '../../modules/users/entities/user.entity.js';
 import {
   Language,

@@ -8,8 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
-import { MessagingUnavailableException } from '../src/modules/messaging/messaging.exceptions.js';
-import { MessagingService } from '../src/modules/messaging/messaging.service.js';
+import { MessagingUnavailableError as MessagingUnavailableException } from '../src/modules/messaging/domain/messaging.errors.js';
+import { MessagingService } from '../src/modules/messaging/application/messaging.service.js';
 import { confirmationToken } from './helpers/confirm-email.js';
 
 describe('Account verification through RabbitMQ and the Python service', () => {

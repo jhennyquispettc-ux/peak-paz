@@ -2,10 +2,8 @@ import { Global, Module } from '@nestjs/common';
 import { SettingsModule } from '../../modules/settings/settings.module.js';
 import { APP_LOGGER } from '../application/ports/app-logger.port.js';
 import { CLOCK } from '../application/ports/clock.port.js';
-import { NOTIFICATIONS } from '../application/ports/notifications.port.js';
 import { UNIT_OF_WORK } from '../application/unit-of-work.js';
 import { NestAppLogger } from './nest-app-logger.js';
-import { NotificationsAdapter } from './notifications-adapter.js';
 import { SystemClock } from './system-clock.js';
 import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.js';
 
@@ -16,8 +14,7 @@ import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.js';
     { provide: UNIT_OF_WORK, useClass: TypeOrmUnitOfWork },
     { provide: CLOCK, useClass: SystemClock },
     { provide: APP_LOGGER, useClass: NestAppLogger },
-    { provide: NOTIFICATIONS, useClass: NotificationsAdapter },
   ],
-  exports: [UNIT_OF_WORK, CLOCK, APP_LOGGER, NOTIFICATIONS, SettingsModule],
+  exports: [UNIT_OF_WORK, CLOCK, APP_LOGGER, SettingsModule],
 })
 export class PlatformAdaptersModule {}

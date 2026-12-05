@@ -9,11 +9,17 @@ export const HEXAGONAL_CONTEXTS = [
   'bookings',
   'group-departures',
   'guides',
+  'messaging',
+  'notifications',
   'payments',
+  'reviews',
   'routes',
   'settings',
+  'strikes',
   'verification',
 ] as const;
+
+const CONTEXTS_WITHOUT_PERSISTENCE = ['messaging'];
 
 const PURE_COMMON_FOLDERS = ['domain', 'application', 'time', 'types', 'enums'];
 const FORBIDDEN_PACKAGES = [
@@ -209,12 +215,17 @@ describe('hexagonal architecture', () => {
 
   it('gives every migrated context the four layers', () => {
     for (const context of HEXAGONAL_CONTEXTS) {
-      for (const folder of [
+      const folders = [
         'domain',
         'application/ports',
         'infrastructure/persistence',
         'infrastructure/http',
-      ]) {
+      ].filter(
+        (folder) =>
+          !CONTEXTS_WITHOUT_PERSISTENCE.includes(context) ||
+          folder !== 'infrastructure/persistence',
+      );
+      for (const folder of folders) {
         expect(
           statSync(join(MODULES_ROOT, context, folder)).isDirectory(),
         ).toBe(true);
@@ -266,7 +277,7 @@ describe('hexagonal architecture', () => {
       const found = check(
         applicationFile,
         'application',
-        "import { ReviewsService } from '../../reviews/services/reviews.service.js';",
+        "import { UsersRepository } from '../../users/repositories/users.repository.js';",
       );
       expect(found).toHaveLength(1);
     });

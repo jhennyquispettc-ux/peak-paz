@@ -17,7 +17,13 @@ export type PlatformSettingKey =
   | 'RESCHEDULE_DEADLINE_HOURS'
   | 'COMPLAINT_WINDOW_HOURS'
   | 'SCHEDULE_BUFFER_MIN'
-  | 'BOB_PER_USD';
+  | 'BOB_PER_USD'
+  | 'REVIEW_WINDOW_DAYS'
+  | 'STRIKE_VALIDITY_MONTHS'
+  | 'STRIKE_HIDDEN_DAYS'
+  | 'MAX_FINE_PERCENT'
+  | 'STRIKES_TO_HIDE'
+  | 'STRIKES_TO_SUSPEND';
 
 export interface PlatformSettings {
   getNumber(key: PlatformSettingKey): Promise<number>;

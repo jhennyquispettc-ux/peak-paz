@@ -13,20 +13,21 @@ import {
 } from 'class-validator';
 import { PaginationMetaDto } from '../../../../../common/dto/pagination-meta.dto.js';
 import { PaginationQueryDto } from '../../../../../common/dto/pagination-query.dto.js';
+import type { SanctionSubject } from '../../../../strikes/domain/sanction-subject.js';
 import {
   SanctionSubjectDto,
   StrikeDto,
-  type SanctionSubject,
-} from '../../../../strikes/dto/strike.dto.js';
+} from '../../../../strikes/infrastructure/http/dto/strike.dto.js';
 import type { Complaint } from '../../../domain/complaint.js';
 import type { Booking } from '../../../../bookings/domain/booking.js';
 import type { Page } from '../../../../../common/domain/page.js';
 import type { ComplaintResolution } from '../../../application/complaints.service.js';
-import { ProviderKind, SanctionLevel } from '../../../../strikes/sanctions.js';
+import { ProviderKind } from '../../../../../common/domain/provider.js';
+import { SanctionLevel } from '../../../../strikes/domain/sanctions.js';
 import {
   ComplaintReason,
   ComplaintStatus,
-} from '../../../../strikes/strikes.enums.js';
+} from '../../../../strikes/domain/strikes.enums.js';
 import { BookingStatus } from '../../../../bookings/domain/bookings.enums.js';
 import { RefundDto } from './payment.dto.js';
 

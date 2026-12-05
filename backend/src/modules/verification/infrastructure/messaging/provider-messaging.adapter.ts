@@ -6,8 +6,8 @@ import {
   EMAIL_FAILED_TYPE,
   EMAIL_SEND_TYPE,
   EMAIL_SENT_TYPE,
-} from '../../../messaging/messaging.contracts.js';
-import { MessagingService } from '../../../messaging/messaging.service.js';
+} from '../../../messaging/domain/messaging.contracts.js';
+import { MessagingService } from '../../../messaging/application/messaging.service.js';
 import type {
   DocumentReviewCommand,
   EmailCommand,
