@@ -1,3 +1,4 @@
+import { uniqueSuffix, uniqueTaxId } from './helpers/unique.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
@@ -20,7 +21,7 @@ describe('Document review through RabbitMQ and the Python service', () => {
   let adminToken: string;
   let agencyToken: string;
   let agencyId: string;
-  const suffix = Date.now();
+  const suffix = uniqueSuffix();
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const path = () => `/api/admin/document-reviews/AGENCY/${agencyId}`;
 
@@ -59,7 +60,7 @@ describe('Document review through RabbitMQ and the Python service', () => {
         firstName: 'Lucía',
         lastName: 'Quispe',
         legalName: `Andes Lectura ${suffix} S.R.L.`,
-        taxId: String(suffix).slice(-11),
+        taxId: uniqueTaxId(),
         address: 'Calle Sagárnaga 213, La Paz',
       })
       .expect(201);

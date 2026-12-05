@@ -1,3 +1,4 @@
+import { uniqueSuffix, uniqueTaxId } from './helpers/unique.js';
 import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
@@ -29,10 +30,10 @@ describe('Provider verification (e2e)', () => {
   let guideRouteId: string;
   let credentialDocumentId: string;
 
-  const suffix = Date.now();
+  const suffix = uniqueSuffix();
   const guideEmail = `e2e.guide.${suffix}@example.com`;
   const agencyEmail = `e2e.agency.${suffix}@example.com`;
-  const taxId = String(suffix).slice(-12);
+  const taxId = uniqueTaxId();
   const slug = `e2e-provider-route-${suffix}`;
 
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -129,21 +130,28 @@ describe('Provider verification (e2e)', () => {
   });
 
   afterAll(async () => {
-    const dataSource = app.get(DataSource);
-    await dataSource.getRepository(GuideProfile).delete({ id: guideId });
-    await dataSource.getRepository(Agency).delete({ id: agencyId });
-    await dataSource.getRepository(User).delete({ email: guideEmail });
-    await dataSource.getRepository(User).delete({ email: agencyEmail });
-    await dataSource.getRepository(Route).delete({ slug });
-    await rm(join('uploads', 'guides', guideId), {
-      recursive: true,
-      force: true,
-    });
-    await rm(join('uploads', 'agencies', agencyId), {
-      recursive: true,
-      force: true,
-    });
-    await app.close();
+    try {
+      const dataSource = app.get(DataSource);
+      if (guideId) {
+        await dataSource.getRepository(GuideProfile).delete({ id: guideId });
+        await rm(join('uploads', 'guides', guideId), {
+          recursive: true,
+          force: true,
+        });
+      }
+      if (agencyId) {
+        await dataSource.getRepository(Agency).delete({ id: agencyId });
+        await rm(join('uploads', 'agencies', agencyId), {
+          recursive: true,
+          force: true,
+        });
+      }
+      await dataSource.getRepository(User).delete({ email: guideEmail });
+      await dataSource.getRepository(User).delete({ email: agencyEmail });
+      await dataSource.getRepository(Route).delete({ slug });
+    } finally {
+      await app?.close();
+    }
   });
 
   describe('guides', () => {

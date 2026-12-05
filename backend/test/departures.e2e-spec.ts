@@ -1,3 +1,4 @@
+import { uniqueSuffix, uniqueTaxId } from './helpers/unique.js';
 import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
@@ -39,7 +40,8 @@ describe('Group departures (e2e)', () => {
   const tokens: Record<string, string> = {};
   const departureIds: string[] = [];
 
-  const suffix = Date.now();
+  const suffix = uniqueSuffix();
+  const taxId = uniqueTaxId();
   const slug = `e2e-group-route-${suffix}`;
   const agencyEmail = `e2e.gagency.${suffix}@example.com`;
   const touristEmails = ['a', 'b', 'c'].map(
@@ -191,7 +193,7 @@ describe('Group departures (e2e)', () => {
         firstName: 'Lucía',
         lastName: 'Quispe',
         legalName: `Andes Grupos ${suffix} S.R.L.`,
-        taxId: String(suffix).slice(-11),
+        taxId,
         address: 'Calle Sagárnaga 213, La Paz',
       })
       .expect(201);
@@ -238,54 +240,64 @@ describe('Group departures (e2e)', () => {
   });
 
   afterAll(async () => {
-    if (departureIds.length > 0) {
-      const bookings = await dataSource
-        .getRepository(Booking)
-        .findBy({ groupDepartureId: In(departureIds) });
-      const bookingIds = bookings.map((booking) => booking.id);
-      if (bookingIds.length > 0) {
-        const payments = await dataSource
-          .getRepository(Payment)
-          .findBy({ bookingId: In(bookingIds) });
-        if (payments.length > 0) {
+    try {
+      if (!dataSource) {
+        return;
+      }
+      if (departureIds.length > 0) {
+        const bookings = await dataSource
+          .getRepository(Booking)
+          .findBy({ groupDepartureId: In(departureIds) });
+        const bookingIds = bookings.map((booking) => booking.id);
+        if (bookingIds.length > 0) {
+          const payments = await dataSource
+            .getRepository(Payment)
+            .findBy({ bookingId: In(bookingIds) });
+          if (payments.length > 0) {
+            await dataSource
+              .getRepository(Refund)
+              .delete({ paymentId: In(payments.map((payment) => payment.id)) });
+          }
           await dataSource
-            .getRepository(Refund)
-            .delete({ paymentId: In(payments.map((payment) => payment.id)) });
+            .getRepository(Review)
+            .delete({ bookingId: In(bookingIds) });
+          await dataSource
+            .getRepository(Payment)
+            .delete({ bookingId: In(bookingIds) });
+          await dataSource
+            .getRepository(Payout)
+            .delete({ bookingId: In(bookingIds) });
+          await dataSource
+            .getRepository(Booking)
+            .delete({ id: In(bookingIds) });
+        }
+        for (const entity of [Strike, CancellationReview]) {
+          await dataSource
+            .getRepository(entity)
+            .delete({ groupDepartureId: In(departureIds) });
         }
         await dataSource
-          .getRepository(Review)
-          .delete({ bookingId: In(bookingIds) });
-        await dataSource
-          .getRepository(Payment)
-          .delete({ bookingId: In(bookingIds) });
-        await dataSource
-          .getRepository(Payout)
-          .delete({ bookingId: In(bookingIds) });
-        await dataSource.getRepository(Booking).delete({ id: In(bookingIds) });
+          .getRepository(GroupDeparture)
+          .delete({ id: In(departureIds) });
       }
-      for (const entity of [Strike, CancellationReview]) {
-        await dataSource
-          .getRepository(entity)
-          .delete({ groupDepartureId: In(departureIds) });
+      if (agencyId) {
+        await dataSource.getRepository(Agency).delete({ id: agencyId });
+        await rm(join('uploads', 'cancellations', 'agencies', agencyId), {
+          recursive: true,
+          force: true,
+        });
+        await rm(join('uploads', 'agencies', agencyId), {
+          recursive: true,
+          force: true,
+        });
       }
-      await dataSource
-        .getRepository(GroupDeparture)
-        .delete({ id: In(departureIds) });
+      for (const email of [agencyEmail, ...touristEmails]) {
+        await dataSource.getRepository(User).delete({ email });
+      }
+      await dataSource.getRepository(Route).delete({ slug });
+    } finally {
+      await app?.close();
     }
-    await dataSource.getRepository(Agency).delete({ id: agencyId });
-    for (const email of [agencyEmail, ...touristEmails]) {
-      await dataSource.getRepository(User).delete({ email });
-    }
-    await dataSource.getRepository(Route).delete({ slug });
-    await rm(join('uploads', 'cancellations', 'agencies', agencyId), {
-      recursive: true,
-      force: true,
-    });
-    await rm(join('uploads', 'agencies', agencyId), {
-      recursive: true,
-      force: true,
-    });
-    await app.close();
   });
 
   it('validates price, group size and closing time before publishing', async () => {

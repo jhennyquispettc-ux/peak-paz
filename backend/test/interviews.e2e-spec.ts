@@ -1,3 +1,4 @@
+import { uniqueSuffix, uniqueTaxId } from './helpers/unique.js';
 import { expectProblem } from './helpers/problem.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -21,7 +22,7 @@ describe('Provider interviews', () => {
   let agencyToken: string;
   let agencyId: string;
   let interviewId: string;
-  const suffix = Date.now();
+  const suffix = uniqueSuffix();
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString();
   const path = () => `/api/admin/interviews/AGENCY/${agencyId}`;
@@ -62,7 +63,7 @@ describe('Provider interviews', () => {
         firstName: 'Lucía',
         lastName: 'Quispe',
         legalName: `Andes Entrevista ${suffix} S.R.L.`,
-        taxId: String(suffix + 7).slice(-11),
+        taxId: uniqueTaxId(),
         address: 'Calle Sagárnaga 213, La Paz',
       })
       .expect(201);
