@@ -18,6 +18,12 @@ import VerificationPage from './pages/VerificationPage';
 import LoadingState from './ui/LoadingState';
 import { ToastProvider } from './ui/Toast';
 
+const ErrorDetailPage = lazy(() => import('./pages/errors/ErrorCatalogPage'));
+const ErrorIndexPage = lazy(() =>
+  import('./pages/errors/ErrorCatalogPage').then((module) => ({
+    default: module.ErrorIndexPage,
+  })),
+);
 const RoutesPage = lazy(() => import('./pages/RoutesPage'));
 const RouteDetailPage = lazy(() => import('./pages/RouteDetailPage'));
 const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'));
@@ -104,6 +110,8 @@ export default function App() {
                   path="/verificar-correo"
                   element={<ConfirmEmailPage />}
                 />
+                <Route path="/errores" element={<ErrorIndexPage />} />
+                <Route path="/errores/:slug" element={<ErrorDetailPage />} />
                 <Route path="/rutas" element={<RoutesPage />} />
                 <Route path="/rutas/:slug" element={<RouteDetailPage />} />
 

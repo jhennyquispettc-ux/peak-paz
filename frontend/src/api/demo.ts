@@ -36,7 +36,7 @@ function itinerary(route: DemoRoute, startTime: string): Itinerary {
   ) {
     throw new ApiError(
       400,
-      "START_TIME_OUTSIDE_WINDOW",
+      "start-time-outside-window",
       "Elige una hora dentro del horario sugerido.",
     );
   }
@@ -88,7 +88,7 @@ export async function demoApi<T>(
   if ((init.method ?? "GET").toUpperCase() !== "GET") {
     throw new ApiError(
       403,
-      "DEMO_READ_ONLY",
+      "demo-read-only",
       "Esta demostración permite consultar rutas. Las cuentas, reservas y pagos no están habilitados.",
     );
   }
@@ -120,7 +120,7 @@ export async function demoApi<T>(
       (entry) => entry.slug === decodeURIComponent(match[1]),
     );
     if (!route)
-      throw new ApiError(404, "ROUTE_NOT_FOUND", "No encontramos esa ruta.");
+      throw new ApiError(404, "route-not-found", "No encontramos esa ruta.");
     if (!match[2]) return route as T;
     if (match[2] === "guides") return [] as T;
     if (match[2] === "itinerary")
@@ -130,13 +130,13 @@ export async function demoApi<T>(
       ) as T;
     throw new ApiError(
       503,
-      "WEATHER_UNAVAILABLE",
+      "weather-unavailable",
       "La demostración no incluye pronósticos en tiempo real.",
     );
   }
   throw new ApiError(
     403,
-    "DEMO_READ_ONLY",
+    "demo-read-only",
     "Esta función requiere el backend del proyecto. Consulta el catálogo de demostración.",
   );
 }

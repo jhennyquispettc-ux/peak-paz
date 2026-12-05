@@ -1,8 +1,18 @@
 import { STATIC_DEMO } from '../deployment';
+import { findCatalogEntry } from './errorCatalog';
 
 const TOKEN_KEY = 'peakpaz.token';
 
-const MESSAGES: Record<string, string> = {
+function bySlug(messages: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(messages).map(([code, message]) => [
+      code.toLowerCase().replace(/_/g, '-'),
+      message,
+    ]),
+  );
+}
+
+const MESSAGES = bySlug({
   EMAIL_NOT_VERIFIED:
     'Confirma tu correo desde Mi verificación antes de continuar.',
   INVALID_VERIFICATION_TOKEN:
@@ -96,9 +106,9 @@ const MESSAGES: Record<string, string> = {
   INVALID_ITINERARY_STOP: 'Completa el orden y el día de la parada.',
   INVALID_START_WINDOW:
     'El inicio más temprano debe ser antes que el más tarde.',
-};
+});
 
-const MESSAGES_EN: Record<string, string> = {
+const MESSAGES_EN = bySlug({
   EMAIL_NOT_VERIFIED:
     'Confirm your email in My verification before continuing.',
   INVALID_VERIFICATION_TOKEN:
@@ -144,29 +154,110 @@ const MESSAGES_EN: Record<string, string> = {
   REVIEW_WINDOW_CLOSED: 'The time to rate this tour has ended.',
   RESCHEDULE_CLOSED: 'This date change is no longer available.',
   DISPUTE_ALREADY_OPEN: 'You already reported this case.',
-};
+});
 
 function isEnglish() {
   return document.documentElement.lang === 'en';
 }
 
-function messageFor(code: string) {
-  if (isEnglish()) {
-    return (
-      MESSAGES_EN[code] ?? 'Something went wrong. Please try again in a moment.'
-    );
-  }
-  return MESSAGES[code] ?? 'Algo salió mal. Intenta de nuevo en un momento.';
+export interface FieldError {
+  field: string;
+  messages: string[];
+}
+
+interface ProblemBody {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  errors?: FieldError[];
+}
+
+export interface ApiErrorDetails {
+  type?: string;
+  title?: string;
+  detail?: string;
+  errors?: FieldError[];
+  retryAfter?: number;
 }
 
 export class ApiError extends Error {
+  readonly type: string;
+  readonly title: string;
+  readonly detail: string;
+  readonly errors: FieldError[];
+  readonly retryAfter?: number;
+
   constructor(
     readonly status: number,
-    readonly code: string,
+    readonly slug: string,
     message: string,
+    details: ApiErrorDetails = {},
   ) {
     super(message);
+    this.type = details.type ?? '';
+    this.title = details.title ?? message;
+    this.detail = details.detail ?? '';
+    this.errors = details.errors ?? [];
+    this.retryAfter = details.retryAfter;
   }
+}
+
+function slugOf(type: string | undefined): string {
+  if (!type) return 'http-error';
+  const segments = type.split('/').filter(Boolean);
+  return segments[segments.length - 1] ?? 'http-error';
+}
+
+function waitText(seconds: number | undefined): string {
+  const english = isEnglish();
+  if (!seconds || seconds <= 0) {
+    return english ? 'a few moments' : 'unos momentos';
+  }
+  if (seconds < 90) {
+    return english
+      ? `${seconds} second${seconds === 1 ? '' : 's'}`
+      : `${seconds} segundo${seconds === 1 ? '' : 's'}`;
+  }
+  const minutes = Math.ceil(seconds / 60);
+  return english
+    ? `${minutes} minute${minutes === 1 ? '' : 's'}`
+    : `${minutes} minuto${minutes === 1 ? '' : 's'}`;
+}
+
+function validationText(errors: FieldError[]): string | null {
+  const messages = errors.flatMap((entry) => entry.messages);
+  return messages.length ? messages.join('. ') : null;
+}
+
+async function messageFor(
+  slug: string,
+  body: ProblemBody,
+  retryAfter: number | undefined,
+): Promise<string> {
+  const english = isEnglish();
+  if (slug === 'validation-failed') {
+    const text = validationText(body.errors ?? []);
+    if (text) return text;
+  }
+  if (slug === 'too-many-requests') {
+    return english
+      ? `Too many requests. Try again in ${waitText(retryAfter)}.`
+      : `Hay demasiadas solicitudes. Intenta de nuevo en ${waitText(retryAfter)}.`;
+  }
+  if (slug === 'account-locked') {
+    return english
+      ? `This account is temporarily locked. Try again in ${waitText(retryAfter)}.`
+      : `Esta cuenta está bloqueada temporalmente. Intenta de nuevo en ${waitText(retryAfter)}.`;
+  }
+  const mapped = (english ? MESSAGES_EN : MESSAGES)[slug];
+  if (mapped) return mapped;
+  const entry = await findCatalogEntry(slug);
+  if (entry) return english ? entry.title.en : entry.title.es;
+  if (body.title) return body.title;
+  return english
+    ? 'Something went wrong. Please try again in a moment.'
+    : 'Algo salió mal. Intenta de nuevo en un momento.';
 }
 
 export function readToken(): string | null {
@@ -204,7 +295,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     throw new ApiError(
       0,
-      'NETWORK',
+      'network',
       isEnglish()
         ? 'We could not reach the server.'
         : 'No pudimos conectar con el servidor.',
@@ -217,18 +308,21 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       : ((await response.json()) as T);
   }
 
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    message?: string | string[];
-  };
-  const code = body.error ?? 'HTTP_ERROR';
+  const body = (await response.json().catch(() => ({}))) as ProblemBody;
+  const slug = slugOf(body.type);
+  const parsedRetry = Number(response.headers.get('Retry-After'));
+  const retryAfter =
+    Number.isFinite(parsedRetry) && parsedRetry > 0 ? parsedRetry : undefined;
   throw new ApiError(
     response.status,
-    code,
-    code === 'BAD_REQUEST' && body.message
-      ? Array.isArray(body.message)
-        ? body.message.join('. ')
-        : body.message
-      : messageFor(code),
+    slug,
+    await messageFor(slug, body, retryAfter),
+    {
+      type: body.type,
+      title: body.title,
+      detail: body.detail,
+      errors: body.errors,
+      retryAfter,
+    },
   );
 }

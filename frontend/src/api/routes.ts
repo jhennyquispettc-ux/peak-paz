@@ -39,7 +39,7 @@ export async function getWeather(slug: string): Promise<WeatherForecast> {
     return await api(`/routes/${encodeURIComponent(slug)}/weather`);
   } catch (error) {
     const unavailable =
-      error instanceof ApiError && error.code === 'WEATHER_UNAVAILABLE';
+      error instanceof ApiError && error.slug === 'weather-unavailable';
     if (STATIC_DEMO || !unavailable) throw error;
     const route = await getRoute(slug);
     return fetchForecast(route.startLatitude, route.startLongitude);
