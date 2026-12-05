@@ -1,4 +1,4 @@
-import type { Position } from '../../modules/routes/types/line-string.js';
+import type { Position } from '../../modules/routes/domain/line-string.js';
 
 export function positions(values: number[]): Position[] {
   const result: Position[] = [];

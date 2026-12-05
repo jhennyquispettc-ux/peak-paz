@@ -10,8 +10,8 @@ import {
   type GuideRepository,
 } from '../../guides/application/ports/guide.repository.js';
 import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
-import { SettingsService } from '../../settings/services/settings.service.js';
-import { SettingKey } from '../../settings/setting-keys.js';
+import { SettingsService } from '../../settings/application/settings.service.js';
+import { SettingKey } from '../../settings/domain/setting-keys.js';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
 import { UserStatus } from '../../users/users.enums.js';
 import { StrikesRepository } from '../repositories/strikes.repository.js';

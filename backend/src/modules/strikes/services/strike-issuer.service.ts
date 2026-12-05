@@ -2,8 +2,8 @@ import { NotificationsService } from '../../notifications/services/notifications
 import { NotificationType } from '../../notifications/notifications.enums.js';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
-import { SettingsService } from '../../settings/services/settings.service.js';
-import { SettingKey } from '../../settings/setting-keys.js';
+import { SettingsService } from '../../settings/application/settings.service.js';
+import { SettingKey } from '../../settings/domain/setting-keys.js';
 import { StrikeDto } from '../dto/strike.dto.js';
 import { StrikesRepository } from '../repositories/strikes.repository.js';
 import { addMonths, ProviderKind, SanctionedProvider } from '../sanctions.js';

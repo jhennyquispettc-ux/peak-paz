@@ -25,7 +25,7 @@ import { BookingCompletionService } from '../../modules/payments/application/boo
 import { BookingPaymentsService } from '../../modules/payments/application/booking-payments.service.js';
 import { ComplaintsService } from '../../modules/payments/application/complaints.service.js';
 import { ReviewsService } from '../../modules/reviews/services/reviews.service.js';
-import { Route } from '../../modules/routes/entities/route.entity.js';
+import { Route } from '../../modules/routes/infrastructure/persistence/route.entity.js';
 import { CancellationReviewsService } from '../../modules/strikes/services/cancellation-reviews.service.js';
 import { CancellationDecision } from '../../modules/strikes/strikes.enums.js';
 import { User } from '../../modules/users/entities/user.entity.js';

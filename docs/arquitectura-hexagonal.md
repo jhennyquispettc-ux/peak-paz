@@ -1,6 +1,6 @@
 # Arquitectura hexagonal del backend de Peak Paz
 
-Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los primeros contextos migrados son pagos (`payments`), reservas (`bookings`) y salidas grupales (`group-departures`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
+Este documento describe la arquitectura hexagonal (puertos y adaptadores) que sigue el backend y que se aplica de forma progresiva a cada contexto del sistema. Los contextos migrados son pagos (`payments`), reservas (`bookings`), salidas grupales (`group-departures`), guías (`guides`), agencias (`agencies`), verificación (`verification`), rutas (`routes`) y configuración (`settings`). Los demás contextos se incorporan en las etapas siguientes y deben seguir las mismas convenciones.
 
 ## 1. Objetivo
 
@@ -88,7 +88,7 @@ Puertos creados en esta etapa:
 | --- | --- | --- |
 | reservas | `BookingRepository`, `DisputeRepository`, `RescheduleRepository`, `TourHelpRepository` | repositorios TypeORM en `infrastructure/persistence` |
 | reservas | `GuideDirectory` | `GuideDirectoryAdapter` (envuelve guías) |
-| reservas | `RouteCatalog` | `RouteCatalogAdapter` (envuelve rutas y duración del tour) |
+| reservas | `RouteCatalog` | `RouteCatalogAdapter` (usa el caso de uso `RouteCatalogService` de rutas, que lee dentro de la transacción recibida) |
 | reservas | `GuideAgendaSource` | `GuideAgendaAdapter` (envuelve disponibilidad del guía) |
 | salidas grupales | `GroupDepartureRepository` | `TypeOrmGroupDepartureRepository` |
 | salidas grupales | `AgencyDirectory` | `AgencyDirectoryAdapter` (envuelve agencias) |
@@ -97,13 +97,17 @@ Puertos creados en esta etapa:
 | pagos | `ComplaintRepository` | `ComplaintRepositoryAdapter` (envuelve reclamos) |
 | pagos | `StrikeIssuer`, `PenaltySettlement`, `CancellationCases` | adaptadores sobre sanciones |
 | pagos | `ProviderDirectory`, `PaymentTerms` | adaptador sobre guías y agencias, y valor de configuración |
-| guías | `GuideRepository`, `GuideDocumentRepository`, `GuideRouteRepository`, `GuideScheduleRepository`, `GuideRouteCatalog` | repositorios TypeORM y `RouteCatalogAdapter` (envuelve rutas) |
+| guías | `GuideRepository`, `GuideDocumentRepository`, `GuideRouteRepository`, `GuideScheduleRepository`, `GuideRouteCatalog` | repositorios TypeORM y `GuideRouteCatalogAdapter` (usa `RouteCatalogService` de rutas) |
 | agencias | `AgencyRepository`, `AgencyDocumentRepository` | repositorios TypeORM |
 | verificación | `EmailVerificationRepository`, `DocumentReviewRepository`, `InterviewRepository` | repositorios TypeORM |
 | verificación | `ProviderSubjects`, `UserAccounts`, `VerificationSettings` | adaptadores sobre guías y agencias, usuarios y configuración |
 | verificación | `OutboxPublisher`, `VerificationMessaging` | `OutboxPublisherAdapter` (buzón de salida) y `ProviderMessagingAdapter` (RabbitMQ) |
+| rutas | `RouteRepository`, `PointOfInterestRepository`, `GearRecommendationRepository`, `RoutePhotoRepository`, `SpeciesRepository` | repositorios TypeORM en `infrastructure/persistence` |
+| rutas | `TrackParser` | `FastXmlGpxParser` (lee GPX con `fast-xml-parser`) |
+| rutas | `WeatherProvider` (principal y de respaldo) y `WeatherCacheOptions` | `OpenMeteoProvider`, `MetNorwayProvider` y un valor tomado de `AppConfig` |
+| configuración | `SettingRepository` | `TypeOrmSettingRepository` |
 | común | `FileStorage` | `StorageService` (Cloudinary o disco local), enlazado con `useExisting` |
-| común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsAdapter`, `NotificationsAdapter` |
+| común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsService` (enlazado con `useExisting` desde `SettingsModule`), `NotificationsAdapter` |
 
 Los puertos que dependen de contextos pendientes de migrar están pensados para que la etapa correspondiente solo reescriba el adaptador y no los casos de uso.
 
@@ -112,6 +116,14 @@ Los puertos que dependen de contextos pendientes de migrar están pensados para 
 * `FileStorage` (`common/application/ports/file-storage.port.ts`) expone guardar, abrir y borrar archivos. Los casos de uso no conocen Cloudinary ni el disco.
 * El buzón de salida y RabbitMQ se ocultan tras puertos (`OutboxPublisher`, `VerificationMessaging`). Los consumidores decorados con `@OnOutboxMessage` y los oyentes de mensajes viven en `infrastructure/messaging` y solo llaman a casos de uso.
 * `AppLogger` recibe el contexto en cada llamada, por ejemplo `log(mensaje, ServicioX.name)`, de modo que cada registro muestra el caso de uso que lo emitió.
+
+### 4.2 Rutas y configuración
+
+* `RouteCatalogService` (`routes/application`) es el caso de uso que exporta `RoutesModule` para los demás contextos. Ofrece `findById`, `getById`, `findPublishedBySlug` y `tourInterval`, y todos aceptan un `TransactionContext` opcional.
+* `TourIntervalService.forTour(route, fecha, hora, tx?)` pasa la transacción a `PointOfInterestRepository.findItineraryStops`, de modo que la lectura de las paradas usa la conexión del llamador. Una prueba unitaria comprueba que se entrega la misma transacción.
+* El itinerario (`itinerary.ts`), el intervalo del tour (`tour-interval.ts`), el resumen del trazado (`track.ts`) y las reglas de la ruta (`route-rules.ts`) son funciones puras del dominio.
+* El pronóstico del clima se obtiene con dos `WeatherProvider`. `WeatherService` guarda el resultado en memoria según `WeatherCacheOptions`, usa el reloj del puerto `Clock` y recurre al proveedor de respaldo si el principal falla.
+* `SettingsService` implementa el puerto común `PlatformSettings` y mantiene su caché de un minuto con `Clock`. `PlatformAdaptersModule` reexporta `SettingsModule`, por lo que `PLATFORM_SETTINGS` sigue disponible de forma global.
 
 ## 5. Transacciones y bloqueos
 
@@ -142,7 +154,7 @@ export class NotEnoughSeatsError extends DomainError {
 
 * El filtro global `HttpExceptionFilter` reconoce `DomainError`, busca el código en `problem-catalog.ts` y responde con el estado, el `type` y el `title` del catálogo. El `detail` es el mensaje del error. Las respuestas HTTP son idénticas a las que producían las excepciones de Nest.
 * Un código que no existe en el catálogo produce una respuesta 500 genérica. La prueba `problem-catalog.spec.ts` impide que ocurra porque busca también el patrón `super('CODIGO'` en el código fuente.
-* Los errores de guías, agencias y verificación viven en el `domain` de su contexto. `common/domain/catalog-errors.ts` conserva solo los de rutas, que aún no se migran.
+* Los errores de guías, agencias, verificación, rutas y configuración viven en el `domain` de su contexto (`routes.errors.ts`, `settings.errors.ts`). Ya no existe `common/domain/catalog-errors.ts`.
 * `DomainError` acepta un tercer argumento opcional `status`, que el filtro prefiere al del catálogo. Se usa donde el estado histórico difiere del catálogo (`DOCUMENTS_INCOMPLETE` con 400 en guías y agencias, y `EMAIL_NOT_VERIFIED` con 400 al aprobar una guía) para no cambiar las respuestas.
 
 ## 7. Cómo se verifica la arquitectura
@@ -227,8 +239,8 @@ Pasos de negocio, en orden:
 | --- | --- | --- |
 | `GroupDepartureRepository` | `TypeOrmGroupDepartureRepository` | `lockById` ejecuta `SELECT ... FOR UPDATE` con el `EntityManager` de la transacción y luego carga la salida con ruta y agencia, convertida a dominio por `toDomainDeparture` |
 | `BookingRepository` | `TypeOrmBookingRepository` | `existsSeatHolding`, `seatsTakenByDeparture` e `insert` usan el mismo `EntityManager`. `insert` guarda la entidad `Booking` del ORM y devuelve el objeto de dominio |
-| `RouteCatalog` | `RouteCatalogAdapter` | Carga la ruta con la conexión de la transacción y calcula el intervalo con el servicio de rutas, que aún no es hexagonal |
-| `PlatformSettings` | `SettingsAdapter` | Traduce la clave al servicio de configuración existente |
+| `RouteCatalog` | `RouteCatalogAdapter` | Carga la ruta y las paradas con la conexión de la transacción mediante `RouteCatalogService` |
+| `PlatformSettings` | `SettingsService` | Lee el valor numérico de la configuración, con caché de un minuto |
 | `UnitOfWork` y `Clock` | `TypeOrmUnitOfWork` y `SystemClock` | Transacción y hora actual |
 
 ### 9.4 Persistencia (`infrastructure/persistence`)

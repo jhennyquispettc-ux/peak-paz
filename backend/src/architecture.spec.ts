@@ -10,6 +10,8 @@ export const HEXAGONAL_CONTEXTS = [
   'group-departures',
   'guides',
   'payments',
+  'routes',
+  'settings',
   'verification',
 ] as const;
 
@@ -264,7 +266,7 @@ describe('hexagonal architecture', () => {
       const found = check(
         applicationFile,
         'application',
-        "import { RoutesService } from '../../routes/services/routes.service.js';",
+        "import { ReviewsService } from '../../reviews/services/reviews.service.js';",
       );
       expect(found).toHaveLength(1);
     });

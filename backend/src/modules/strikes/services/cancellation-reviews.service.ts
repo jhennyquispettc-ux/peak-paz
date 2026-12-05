@@ -11,8 +11,8 @@ import {
   StorageService,
   StoredFile,
 } from '../../../storage/storage.service.js';
-import { SettingsService } from '../../settings/services/settings.service.js';
-import { SettingKey } from '../../settings/setting-keys.js';
+import { SettingsService } from '../../settings/application/settings.service.js';
+import { SettingKey } from '../../settings/domain/setting-keys.js';
 import {
   CancellationResolutionDto,
   CancellationReviewDetailDto,

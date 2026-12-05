@@ -8,7 +8,7 @@ import type {
 } from '../domain/references.js';
 import type { Agency } from '../../modules/agencies/infrastructure/persistence/agency.entity.js';
 import type { GuideProfile } from '../../modules/guides/infrastructure/persistence/guide-profile.entity.js';
-import type { Route } from '../../modules/routes/entities/route.entity.js';
+import type { Route } from '../../modules/routes/domain/route.js';
 import type { User } from '../../modules/users/entities/user.entity.js';
 
 export function mapRelation<S, T>(

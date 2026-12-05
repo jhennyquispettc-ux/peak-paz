@@ -3,7 +3,7 @@ import {
   PLATFORM_SETTINGS,
   type PlatformSettings,
 } from '../../../common/application/ports/platform-settings.port.js';
-import { RouteNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { RouteNotFoundError } from '../../routes/domain/routes.errors.js';
 import { weekdayOf } from '../../../common/time/la-paz-time.js';
 import { busyWindow } from '../domain/availability-rules.js';
 import type {

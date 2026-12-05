@@ -8,7 +8,7 @@ import {
   type Relation,
 } from 'typeorm';
 import { VerificationStatus } from '../../../../common/enums/verification-status.enum.js';
-import { Route } from '../../../routes/entities/route.entity.js';
+import { Route } from '../../../routes/infrastructure/persistence/route.entity.js';
 import { User } from '../../../users/entities/user.entity.js';
 import { GuideProfile } from './guide-profile.entity.js';
 

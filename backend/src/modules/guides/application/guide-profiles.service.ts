@@ -9,7 +9,7 @@ import {
   type TransactionContext,
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
-import { RouteNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { RouteNotFoundError } from '../../routes/domain/routes.errors.js';
 import { VerificationStatus } from '../../../common/enums/verification-status.enum.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import { AccountVerificationService } from '../../verification/application/account-verification.service.js';

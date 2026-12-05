@@ -19,7 +19,7 @@ import { ADMIN_ROLE, type Viewer } from '../../../common/application/viewer.js';
 import {
   RouteNotFoundError,
   StartTimeOutsideWindowError,
-} from '../../../common/domain/catalog-errors.js';
+} from '../../routes/domain/routes.errors.js';
 import type { Page } from '../../../common/domain/page.js';
 import type { RouteRules } from '../../../common/domain/references.js';
 import {

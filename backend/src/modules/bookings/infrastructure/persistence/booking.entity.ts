@@ -13,7 +13,7 @@ import {
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
 import { GroupDeparture } from '../../../group-departures/infrastructure/persistence/group-departure.entity.js';
 import { GuideProfile } from '../../../guides/infrastructure/persistence/guide-profile.entity.js';
-import { Route } from '../../../routes/entities/route.entity.js';
+import { Route } from '../../../routes/infrastructure/persistence/route.entity.js';
 import { User } from '../../../users/entities/user.entity.js';
 import {
   BookingSource,

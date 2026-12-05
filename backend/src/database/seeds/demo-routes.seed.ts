@@ -1,9 +1,9 @@
 import { DataSource, EntityManager } from 'typeorm';
-import { GearRecommendation } from '../../modules/routes/entities/gear-recommendation.entity.js';
-import { PointOfInterest } from '../../modules/routes/entities/point-of-interest.entity.js';
-import { RoutePhoto } from '../../modules/routes/entities/route-photo.entity.js';
-import { Route } from '../../modules/routes/entities/route.entity.js';
-import { AutonomyLevel } from '../../modules/routes/routes.enums.js';
+import { GearRecommendation } from '../../modules/routes/infrastructure/persistence/gear-recommendation.entity.js';
+import { PointOfInterest } from '../../modules/routes/infrastructure/persistence/point-of-interest.entity.js';
+import { RoutePhoto } from '../../modules/routes/infrastructure/persistence/route-photo.entity.js';
+import { Route } from '../../modules/routes/infrastructure/persistence/route.entity.js';
+import { AutonomyLevel } from '../../modules/routes/domain/routes.enums.js';
 import { GEAR, ROUTES, routeTrack, type DemoRoute } from './demo-route-data.js';
 
 function photoRows(manager: EntityManager, routeId: string, demo: DemoRoute) {

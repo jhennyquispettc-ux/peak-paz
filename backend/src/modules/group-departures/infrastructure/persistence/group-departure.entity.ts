@@ -12,7 +12,7 @@ import {
 } from 'typeorm';
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
 import { Agency } from '../../../agencies/infrastructure/persistence/agency.entity.js';
-import { Route } from '../../../routes/entities/route.entity.js';
+import { Route } from '../../../routes/infrastructure/persistence/route.entity.js';
 import { GroupDepartureStatus } from '../../domain/group-departures.enums.js';
 
 @Entity('group_departures')

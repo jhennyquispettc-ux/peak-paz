@@ -14,7 +14,7 @@ import {
 } from 'class-validator';
 import { PaginationMetaDto } from '../../../../../common/dto/pagination-meta.dto.js';
 import { PaginationQueryDto } from '../../../../../common/dto/pagination-query.dto.js';
-import { Difficulty } from '../../../../routes/routes.enums.js';
+import { Difficulty } from '../../../../routes/domain/routes.enums.js';
 import type { DepartureView } from '../../../domain/group-departure.js';
 import type { AgencyDepartureView } from '../../../domain/participants.js';
 import { GroupDepartureStatus } from '../../../domain/group-departures.enums.js';

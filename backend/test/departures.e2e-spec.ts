@@ -21,7 +21,7 @@ import { Refund } from '../src/modules/payments/infrastructure/persistence/refun
 import { BookingCompletionService } from '../src/modules/payments/application/booking-completion.service.js';
 import { DepartureLifecycleService } from '../src/modules/payments/application/departure-lifecycle.service.js';
 import { Review } from './../src/modules/reviews/entities/review.entity.js';
-import { Route } from './../src/modules/routes/entities/route.entity.js';
+import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
 import { CancellationReview } from './../src/modules/strikes/entities/cancellation-review.entity.js';
 import { Strike } from './../src/modules/strikes/entities/strike.entity.js';
 import { User } from './../src/modules/users/entities/user.entity.js';

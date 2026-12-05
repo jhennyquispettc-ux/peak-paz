@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { Setting } from '../../modules/settings/entities/setting.entity.js';
+import { Setting } from '../../modules/settings/infrastructure/persistence/setting.entity.js';
 
 const DEFAULT_SETTINGS: Pick<Setting, 'key' | 'value' | 'description'>[] = [
   {

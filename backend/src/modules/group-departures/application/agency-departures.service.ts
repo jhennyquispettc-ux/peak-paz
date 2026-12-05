@@ -15,7 +15,7 @@ import {
 import {
   RouteNotFoundError,
   StartTimeOutsideWindowError,
-} from '../../../common/domain/catalog-errors.js';
+} from '../../routes/domain/routes.errors.js';
 import type { RouteRules } from '../../../common/domain/references.js';
 import {
   addMinutes,

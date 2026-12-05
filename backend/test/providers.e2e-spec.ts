@@ -13,7 +13,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
 import { Agency } from './../src/modules/agencies/infrastructure/persistence/agency.entity.js';
 import { GuideProfile } from './../src/modules/guides/infrastructure/persistence/guide-profile.entity.js';
-import { Route } from './../src/modules/routes/entities/route.entity.js';
+import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
 import { User } from './../src/modules/users/entities/user.entity.js';
 
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\n%%EOF');

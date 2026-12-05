@@ -2,8 +2,8 @@ import {
   Difficulty,
   GearCategory,
   PointOfInterestType,
-} from '../../modules/routes/routes.enums.js';
-import type { Position } from '../../modules/routes/types/line-string.js';
+} from '../../modules/routes/domain/routes.enums.js';
+import type { Position } from '../../modules/routes/domain/line-string.js';
 import {
   CHORO_PHOTOS,
   TAKESI_PHOTOS,

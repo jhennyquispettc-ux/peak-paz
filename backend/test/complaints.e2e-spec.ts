@@ -19,7 +19,7 @@ import { Payment } from '../src/modules/payments/infrastructure/persistence/paym
 import { Payout } from '../src/modules/payments/infrastructure/persistence/payout.entity.js';
 import { Refund } from '../src/modules/payments/infrastructure/persistence/refund.entity.js';
 import { BookingCompletionService } from '../src/modules/payments/application/booking-completion.service.js';
-import { Route } from './../src/modules/routes/entities/route.entity.js';
+import { Route } from './../src/modules/routes/infrastructure/persistence/route.entity.js';
 import { CancellationReview } from './../src/modules/strikes/entities/cancellation-review.entity.js';
 import { Complaint } from './../src/modules/strikes/entities/complaint.entity.js';
 import { Strike } from './../src/modules/strikes/entities/strike.entity.js';

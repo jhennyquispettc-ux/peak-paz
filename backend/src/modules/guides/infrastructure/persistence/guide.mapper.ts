@@ -21,7 +21,7 @@ import { GuideCommitment as GuideCommitmentOrm } from './guide-commitment.entity
 import { GuideDocument as GuideDocumentOrm } from './guide-document.entity.js';
 import { GuideProfile as GuideProfileOrm } from './guide-profile.entity.js';
 import { GuideRoute as GuideRouteOrm } from './guide-route.entity.js';
-import type { Route } from '../../../routes/entities/route.entity.js';
+import type { Route } from '../../../routes/domain/route.js';
 
 export function toDomainGuide(orm: GuideProfileOrm): GuideProfile {
   return omit(orm, [
