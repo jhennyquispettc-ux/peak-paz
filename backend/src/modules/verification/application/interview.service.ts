@@ -135,6 +135,7 @@ export class InterviewService {
       const owner = await this.subjectOrFail(
         interview.subjectType,
         interview.subjectId,
+        tx,
       );
       if (input.result === 'PASSED') {
         if (owner.subject === 'AGENCY' && input.premisesVisited !== true) {
@@ -167,6 +168,7 @@ export class InterviewService {
       const owner = await this.subjectOrFail(
         interview.subjectType,
         interview.subjectId,
+        tx,
       );
       interview.status = 'CANCELLED';
       interview.recordedById = adminId;
@@ -178,11 +180,16 @@ export class InterviewService {
     return toInterviewView(saved);
   }
 
-  async assertCanApprove(subject: ReviewSubject, id: string): Promise<void> {
-    const owner = await this.subjectOrFail(subject, id);
+  async assertCanApprove(
+    subject: ReviewSubject,
+    id: string,
+    tx?: TransactionContext,
+  ): Promise<void> {
+    const owner = await this.subjectOrFail(subject, id, tx);
     const state = await this.approval(
       owner,
-      await this.records.history(subject, id),
+      await this.records.history(subject, id, tx),
+      tx,
     );
     assertCanApprove(state);
   }
@@ -190,16 +197,22 @@ export class InterviewService {
   private async approval(
     owner: InterviewSubject,
     history: ProviderInterview[],
+    tx?: TransactionContext,
   ): Promise<ApprovalState> {
-    const review = await this.documentReviews.latest(owner.subject, owner.id);
+    const review = await this.documentReviews.latest(
+      owner.subject,
+      owner.id,
+      tx,
+    );
     return evaluateApproval(owner, history, review);
   }
 
   private async subjectOrFail(
     subject: ReviewSubject,
     id: string,
+    tx?: TransactionContext,
   ): Promise<InterviewSubject> {
-    const owner = await this.subjects.findInterviewSubject(subject, id);
+    const owner = await this.subjects.findInterviewSubject(subject, id, tx);
     if (!owner) throw new NotFoundError();
     return owner;
   }

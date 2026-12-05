@@ -24,8 +24,12 @@ export class TypeOrmInterviewRepository implements InterviewRepository {
   async history(
     subjectType: ReviewSubject,
     subjectId: string,
+    tx?: TransactionContext,
   ): Promise<ProviderInterview[]> {
-    const found = await this.interviews.find({
+    const repository = tx
+      ? (tx as EntityManager).getRepository(ProviderInterviewOrm)
+      : this.interviews;
+    const found = await repository.find({
       where: { subjectType, subjectId },
       order: { createdAt: 'DESC', id: 'DESC' },
     });

@@ -144,6 +144,32 @@ Se ejecuta a mano desde **Actions > Load test > Run workflow** y lanza k6 1.3.0 
 
 La API limita a 100 peticiones por minuto por IP y todas las peticiones salen de un solo ejecutor de GitHub. Por eso la tasa máxima aceptada es 1.4 peticiones por segundo, 84 por minuto, y el valor por defecto es 1. El flujo rechaza valores mayores y duraciones fuera del rango de 10 a 300 segundos. Superar ese límite solo produciría respuestas 429 y no mediría la capacidad real de la API.
 
+### Variables de seguridad y monitoreo
+
+| Variable | Dónde | Significado | Valor por defecto | Valor en producción |
+| --- | --- | --- | --- | --- |
+| `CORS_ORIGINS` | API | Lista de orígenes permitidos separados por coma | Vacío, equivale a `PUBLIC_WEB_URL` | Vacío |
+| `RATE_LIMIT_ENABLED` | API | Activa los límites de solicitudes por IP | `true` | `true` |
+| `TRUST_PROXY_HOPS` | API | Cantidad de proxies confiables delante de la API para leer la IP real del cliente | `0` | `2` (Vercel y Render) |
+| `SENTRY_DSN` | API | Dirección del proyecto de Sentry para los errores del servidor | Vacío, Sentry desactivado | El DSN del proyecto de Sentry de la API |
+| `SENTRY_ENVIRONMENT` | API | Nombre del entorno que se muestra en Sentry | Vacío, usa el entorno de ejecución | `production` |
+| `VITE_SENTRY_DSN` | Web, en Vercel | Dirección del proyecto de Sentry para los errores del navegador | Vacío, Sentry desactivado | El DSN del proyecto de Sentry de la web |
+| `VITE_SENTRY_ENVIRONMENT` | Web, en Vercel | Nombre del entorno que se muestra en Sentry | Vacío, usa el modo de Vite | `production` |
+
+Los límites son compartidos por IP. Hay un cupo general de 100 solicitudes por minuto para toda la API, uno de 5 por minuto compartido entre inicio de sesión, registros, reenvío de correo y recuperación, y uno de 10 por minuto compartido entre pagos y subida de documentos. La ruta `/health` no se limita.
+
+#### Verificación de `TRUST_PROXY_HOPS` después del despliegue
+
+1. Intentar un inicio de sesión con credenciales incorrectas desde `https://peak-paz.vercel.app`.
+2. En los registros de Render, buscar la línea JSON con el evento `login_failed` y leer el campo `ip`.
+3. El valor debe ser la IP pública de quien hizo la prueba. Se puede consultar en un sitio como `https://api.ipify.org`.
+4. Si aparece una IP interna de Vercel o de Render, ajustar `TRUST_PROXY_HOPS` y repetir la prueba. Con un valor demasiado alto la IP puede ser falsificable y con uno demasiado bajo todos los usuarios comparten el mismo cupo.
+5. Si los límites bloquearan a usuarios legítimos mientras se ajusta, definir `RATE_LIMIT_ENABLED=false` en Render como interruptor de emergencia y volver a `true` al terminar.
+
+#### Limitación conocida
+
+Con `TRUST_PROXY_HOPS=2`, quien llama directamente a la dirección de Render, sin pasar por Vercel, puede enviar un encabezado `X-Forwarded-For` falso y aparentar otra IP para eludir los límites por IP. El bloqueo por cuenta, de 15 minutos tras 5 intentos fallidos de inicio de sesión, sigue acotando los intentos de adivinar una contraseña aunque la IP cambie.
+
 ## Límites del plan gratuito
 
 - Render apaga los servicios sin uso y la primera visita tarda. Conviene abrir la web unos minutos antes de presentar.

@@ -9,6 +9,7 @@ export interface InterviewRepository {
   history(
     subjectType: ReviewSubject,
     subjectId: string,
+    tx?: TransactionContext,
   ): Promise<ProviderInterview[]>;
   findForUpdate(
     id: string,

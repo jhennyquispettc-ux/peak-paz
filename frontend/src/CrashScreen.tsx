@@ -1,5 +1,6 @@
 export default function CrashScreen() {
   const english = document.documentElement.lang === 'en';
+  const reported = Boolean(import.meta.env.VITE_SENTRY_DSN);
   return (
     <div className="pp crash-screen" role="alert">
       <h1 className="page-title">
@@ -7,8 +8,12 @@ export default function CrashScreen() {
       </h1>
       <p className="muted">
         {english
-          ? 'We already received the report. Reload the page to continue.'
-          : 'Ya recibimos el reporte. Recarga la página para continuar.'}
+          ? reported
+            ? 'We already received the report. Reload the page to continue.'
+            : 'Reload the page to continue.'
+          : reported
+            ? 'Ya recibimos el reporte. Recarga la página para continuar.'
+            : 'Recarga la página para continuar.'}
       </p>
       <button
         type="button"

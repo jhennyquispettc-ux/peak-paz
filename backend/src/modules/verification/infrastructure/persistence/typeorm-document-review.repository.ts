@@ -28,8 +28,12 @@ export class TypeOrmDocumentReviewRepository implements DocumentReviewRepository
   async latest(
     subjectType: ReviewSubject,
     subjectId: string,
+    tx?: TransactionContext,
   ): Promise<DocumentReview | null> {
-    const found = await this.reviews.findOne({
+    const repository = tx
+      ? (tx as EntityManager).getRepository(DocumentReviewOrm)
+      : this.reviews;
+    const found = await repository.findOne({
       where: { subjectType, subjectId },
       order: { createdAt: 'DESC', id: 'DESC' },
     });

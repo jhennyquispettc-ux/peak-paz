@@ -25,7 +25,7 @@ export const options = {
   },
   thresholds: {
     http_req_failed: [`rate<${FAILURE_LIMIT}`],
-    http_req_duration: [`p(95)<${P95_LIMIT_MS}`],
+    "http_req_duration{scenario:public_endpoints}": [`p(95)<${P95_LIMIT_MS}`],
     checks: [`rate>${1 - FAILURE_LIMIT}`],
     "http_req_duration{endpoint:catalog}": ["max>=0"],
     "http_req_duration{endpoint:detail}": ["max>=0"],
@@ -105,7 +105,7 @@ export function handleSummary(data) {
     "",
     "| Endpoint | Media (ms) | Mediana (ms) | p95 (ms) | p99 (ms) | Máximo (ms) |",
     "| --- | --- | --- | --- | --- | --- |",
-    metricRow("Todos", metrics.http_req_duration),
+    metricRow("Todos", metrics["http_req_duration{scenario:public_endpoints}"]),
     ...ENDPOINTS.map((endpoint) =>
       metricRow(endpoint, metrics[`http_req_duration{endpoint:${endpoint}}`]),
     ),

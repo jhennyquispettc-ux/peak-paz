@@ -12,6 +12,7 @@ export interface DocumentReviewRepository {
   latest(
     subjectType: ReviewSubject,
     subjectId: string,
+    tx?: TransactionContext,
   ): Promise<DocumentReview | null>;
   create(
     subjectType: ReviewSubject,

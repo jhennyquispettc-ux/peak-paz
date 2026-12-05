@@ -4,7 +4,11 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppConfig } from '../../config/app.config.js';
 import { Environment } from '../enums/environment.enum.js';
 import { ErrorReporter } from './error-reporter.js';
-import { GENERAL_LIMIT } from './rate-limits.js';
+import {
+  GENERAL_LIMIT,
+  generalBucketKey,
+  rateLimitMessage,
+} from './rate-limits.js';
 import { SecurityEvents } from './security-events.service.js';
 import {
   silentSink,
@@ -20,6 +24,8 @@ import {
       useFactory: (config: AppConfig) => ({
         throttlers: [GENERAL_LIMIT],
         skipIf: () => !config.security.rateLimitEnabled,
+        generateKey: generalBucketKey,
+        errorMessage: rateLimitMessage,
       }),
     }),
   ],

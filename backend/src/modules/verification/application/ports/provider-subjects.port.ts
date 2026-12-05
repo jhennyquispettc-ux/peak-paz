@@ -19,6 +19,7 @@ export interface ProviderSubjects {
   findInterviewSubject(
     subject: ReviewSubject,
     id: string,
+    tx?: TransactionContext,
   ): Promise<InterviewSubject | null>;
   findInterviewSubjectByUser(userId: string): Promise<InterviewSubject | null>;
   setGuideCredentialType(

@@ -68,12 +68,13 @@ export class ProviderSubjectsAdapter implements ProviderSubjects {
   async findInterviewSubject(
     subject: ReviewSubject,
     id: string,
+    tx?: TransactionContext,
   ): Promise<InterviewSubject | null> {
     if (subject === 'GUIDE') {
-      const guide = await this.guides.findPlainById(id);
+      const guide = await this.guides.findPlainById(id, tx);
       return guide && this.guideSubject(guide);
     }
-    const agency = await this.agencies.findPlainById(id);
+    const agency = await this.agencies.findPlainById(id, tx);
     return agency && this.agencySubject(agency);
   }
 

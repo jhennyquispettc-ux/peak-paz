@@ -94,7 +94,7 @@ export class GuideVerificationService {
         tx,
       );
       if (decision.status === VerificationStatus.APPROVED) {
-        await this.interviews.assertCanApprove('GUIDE', id);
+        await this.interviews.assertCanApprove('GUIDE', id, tx);
       }
       const verifiedAt = this.clock.now();
       await this.guides.save(
