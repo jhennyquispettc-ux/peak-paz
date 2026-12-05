@@ -1,0 +1,72 @@
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      rate:
+        description: Peticiones por segundo, máximo 1.4 por el límite de 100 por minuto por IP
+        required: true
+        default: "1"
+        type: string
+      duration:
+        description: Duración en segundos, entre 10 y 300
+        required: true
+        default: "60"
+        type: string
+      api_url:
+        description: URL base de la API
+        required: true
+        default: https://peak-paz-api.onrender.com/api
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test
+  cancel-in-progress: false
+
+jobs:
+  k6:
+    name: k6 contra la API publicada
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RATE: ${{ inputs.rate }}
+      DURATION: ${{ inputs.duration }}
+      API_URL: ${{ inputs.api_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validar parámetros
+        run: |
+          awk -v rate="$RATE" -v duration="$DURATION" 'BEGIN {
+            if (rate !~ /^[0-9]+([.][0-9]+)?$/ || rate <= 0 || rate > 1.4) { print "rate debe estar entre 0 y 1.4 para no superar 100 peticiones por minuto desde una sola IP"; exit 1 }
+            if (duration !~ /^[0-9]+$/ || duration < 10 || duration > 300) { print "duration debe estar entre 10 y 300"; exit 1 }
+          }'
+          case "$API_URL" in
+            https://peak-paz-api.onrender.com/api) ;;
+            *) echo "api_url debe ser https://peak-paz-api.onrender.com/api"; exit 1 ;;
+          esac
+      - name: Ejecutar k6
+        run: |
+          mkdir -p load-results
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD:/work" -w /work \
+            -e BASE_URL="$API_URL" -e RATE="$RATE" -e DURATION="$DURATION" \
+            -e SUMMARY_DIR=/work/load-results \
+            grafana/k6:1.3.0 run load/k6-production.js
+      - name: Publicar resumen
+        if: always()
+        run: |
+          if [ -f load-results/k6-summary.md ]; then
+            cat load-results/k6-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "k6 no produjo resumen. Revise el registro del paso anterior." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary
+          path: load-results/
+          if-no-files-found: warn

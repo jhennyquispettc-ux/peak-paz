@@ -100,6 +100,50 @@ Ambas mediciones usan la misma lista de archivos, definida en `backend/coverage.
 
 Si una prueba falla no se publica nada. Si falla después de publicar, el flujo lo avisa pero no revierte solo: la versión anterior se restaura desde Render o Vercel. Las migraciones no se revierten al restaurar.
 
+## Evidencia en producción
+
+Dos herramientas permiten demostrar el sistema publicado. Se ejecutan solo después de que el propietario configure las claves de PayPal sandbox en Render (`PAYMENT_DRIVER=paypal`, `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET`) y cree las cuentas de prueba descritas más abajo.
+
+### Flujo completo con `scripts/production-flow.mjs`
+
+El script recorre dos reservas con cuentas de prueba y registra cada paso (hora, método, ruta, estado HTTP, identificadores y milisegundos) en la consola, en `flow-evidence.json` y en `flow-evidence.md`.
+
+1. Flujo A: el turista solicita la reserva, el guía la acepta, el turista paga, se adelanta la fecha, ambos marcan el inicio del tour, el sistema lo completa y el administrador marca la liquidación como pagada.
+2. Flujo B: el turista solicita otra reserva, el guía la acepta, el turista paga y luego cancela con más de 7 días de anticipación, lo que genera el reembolso completo.
+
+La finalización del tour la realiza la tarea programada `booking-completion` de la API, que corre cada 5 minutos y no tiene un endpoint que la dispare. El script espera hasta el siguiente ciclo, por lo que esa fase tarda como máximo 5 minutos. Con la API dormida en el plan gratuito, la tarea no corre hasta que el servicio despierte.
+
+Las únicas escrituras directas en la base son dos sentencias `UPDATE` sobre la tabla `bookings` que adelantan `tour_date`, `start_time` y `ends_at`. Cada una filtra por el identificador exacto de una reserva creada por el mismo script y exige el estado esperado, y el script se detiene si no afecta exactamente una fila.
+
+| Variable | Uso |
+| --- | --- |
+| `FLOW_API_URL` | Dirección base de la API, por ejemplo `https://peak-paz-api.onrender.com/api` |
+| `FLOW_CONFIRM` | Debe valer `yes` cuando la API no es local. Sin ella el script se niega a ejecutarse |
+| `FLOW_TOURIST_EMAIL`, `FLOW_TOURIST_PASSWORD` | Turista de prueba con el correo confirmado |
+| `FLOW_GUIDE_EMAIL`, `FLOW_GUIDE_PASSWORD` | Guía de prueba aprobado, con una ruta aprobada y horario semanal que incluya la hora de inicio |
+| `FLOW_ADMIN_EMAIL`, `FLOW_ADMIN_PASSWORD` | Administrador de la plataforma |
+| `FLOW_DATABASE_URL` | Cadena de conexión de la base. En Supabase se usa el Session pooler |
+| `FLOW_DATABASE_SSL`, `FLOW_DATABASE_CA` | `true` y el certificado de Supabase para conectar con TLS verificado |
+| `FLOW_START_TIME`, `FLOW_ROUTE_SLUG`, `FLOW_PEOPLE_COUNT` | Opcionales. Hora de inicio (por defecto `07:00`), ruta a reservar y personas |
+| `FLOW_APPROVAL_TIMEOUT_MIN`, `FLOW_COMPLETION_TIMEOUT_MIN` | Opcionales. Minutos de espera de la aprobación de PayPal (15) y de la finalización (12) |
+
+Las credenciales se leen solo del entorno y nunca se escriben en los archivos de evidencia.
+
+```
+node scripts/production-flow.mjs --out=evidencia
+node scripts/production-flow.mjs --out=evidencia --resume=evidencia/flow-state.json
+```
+
+Con PayPal sandbox, el script imprime la dirección de aprobación de cada pago. El propietario la abre en el navegador, inicia sesión con la cuenta compradora de prueba y aprueba. El script reintenta el cobro cada 15 segundos hasta recibir la confirmación. Si el proceso se interrumpe, `--resume` retoma desde la última fase con el archivo `flow-state.json`. Con la pasarela simulada, que se usa en local, no hace falta ninguna aprobación.
+
+Las pausas entre peticiones respetan el límite de 5 por minuto en el inicio de sesión y de 10 por minuto en pagos. Una respuesta 429 hace que el script espere el tiempo indicado en `Retry-After`.
+
+### Prueba de carga con `.github/workflows/load-test.yml`
+
+Se ejecuta a mano desde **Actions > Load test > Run workflow** y lanza k6 1.3.0 con `load/k6-production.js` contra los endpoints públicos: catálogo (`/routes?limit=100`), detalle de ruta, itinerario y `/departures?routeSlug=...`. Antes de medir, una fase de calentamiento llama a `/health` hasta que la API despierte. Los umbrales son p95 menor a 1500 ms y menos de 1 % de fallos. Al terminar sube `k6-summary.json` y `k6-summary.md` como artefacto y escribe la tabla en el resumen del trabajo.
+
+La API limita a 100 peticiones por minuto por IP y todas las peticiones salen de un solo ejecutor de GitHub. Por eso la tasa máxima aceptada es 1.4 peticiones por segundo, 84 por minuto, y el valor por defecto es 1. El flujo rechaza valores mayores y duraciones fuera del rango de 10 a 300 segundos. Superar ese límite solo produciría respuestas 429 y no mediría la capacidad real de la API.
+
 ## Límites del plan gratuito
 
 - Render apaga los servicios sin uso y la primera visita tarda. Conviene abrir la web unos minutos antes de presentar.
