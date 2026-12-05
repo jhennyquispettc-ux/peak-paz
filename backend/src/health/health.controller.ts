@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   HealthCheck,
   HealthCheckService,
@@ -9,6 +10,7 @@ import { Public } from '../modules/auth/decorators/public.decorator.js';
 
 @ApiTags('Health')
 @Public()
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
   constructor(

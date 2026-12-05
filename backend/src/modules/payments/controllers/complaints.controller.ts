@@ -22,7 +22,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -39,9 +39,9 @@ import { ComplaintsService } from '../services/complaints.service.js';
 
 @ApiTags('Complaints')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
-@ApiNotFoundResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
 @Controller()
 export class ComplaintsController {
   constructor(private readonly complaints: ComplaintsService) {}
@@ -53,8 +53,8 @@ export class ComplaintsController {
       'Reclamar desde el inicio del tour hasta 72 horas después del final, una vez. La liquidación del proveedor queda retenida',
   })
   @ApiCreatedResponse({ type: ComplaintDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   open(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -98,9 +98,9 @@ export class ComplaintsController {
       'Resolver el reclamo: rechazarlo, o aceptarlo con un reembolso del 0 al 100% descontado al proveedor y un strike opcional',
   })
   @ApiOkResponse({ type: ComplaintResolutionDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
-  @ApiBadGatewayResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
+  @ApiBadGatewayResponse({ type: ProblemDetailsDto })
   resolve(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

@@ -22,7 +22,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -40,8 +40,8 @@ import { StrikesService } from '../services/strikes.service.js';
 
 @ApiTags('Admin / Sanctions')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin')
 export class AdminSanctionsController {
@@ -67,7 +67,7 @@ export class AdminSanctionsController {
     summary: 'Ver una cancelación con los strikes activos que ya tiene el guía',
   })
   @ApiOkResponse({ type: CancellationReviewDetailDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getReview(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<CancellationReviewDetailDto> {
@@ -77,7 +77,7 @@ export class AdminSanctionsController {
   @Get('cancellation-reviews/:id/evidence')
   @ApiOperation({ summary: 'Ver el justificante que adjuntó el guía' })
   @ApiFileResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   async downloadEvidence(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<StreamableFile> {
@@ -92,9 +92,9 @@ export class AdminSanctionsController {
       'Decidir la sanción: sin sanción, strike, o strike con multa descontada de la próxima liquidación',
   })
   @ApiOkResponse({ type: CancellationResolutionDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   resolve(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -117,8 +117,8 @@ export class AdminSanctionsController {
       'Anular un strike activo. No levanta el ocultamiento ni la suspensión ya aplicados',
   })
   @ApiOkResponse({ type: StrikeDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   revert(@Param('id', ParseUUIDPipe) id: string): Promise<StrikeDto> {
     return this.strikes.revert(id);
   }

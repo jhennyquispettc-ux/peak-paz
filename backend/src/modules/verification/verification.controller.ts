@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Matches } from 'class-validator';
+import { StrictRateLimit } from '../../common/security/rate-limits.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -46,6 +47,7 @@ export class AccountVerificationController {
   status(@CurrentUser() user: AuthenticatedUser) {
     return this.verification.status(user.id);
   }
+  @StrictRateLimit()
   @Post('email/resend')
   @HttpCode(200)
   resend(@CurrentUser() user: AuthenticatedUser) {

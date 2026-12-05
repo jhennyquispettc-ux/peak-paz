@@ -19,7 +19,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { VerificationDecisionDto } from '../../../common/dto/verification-decision.dto.js';
 import { VerificationQueryDto } from '../../../common/dto/verification-query.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
@@ -31,8 +31,8 @@ import { AgencyVerificationService } from '../services/agency-verification.servi
 
 @ApiTags('Admin / Agencies')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/agencies')
 export class AdminAgenciesController {
@@ -48,7 +48,7 @@ export class AdminAgenciesController {
   @Get(':id')
   @ApiOperation({ summary: 'Ver los datos completos de una agencia' })
   @ApiOkResponse({ type: AgencyDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('id', ParseUUIDPipe) id: string): Promise<AgencyDto> {
     return this.verification.getById(id);
   }
@@ -56,7 +56,7 @@ export class AdminAgenciesController {
   @Get(':id/documents/:documentId/file')
   @ApiOperation({ summary: 'Ver un documento de la agencia' })
   @ApiFileResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   async downloadDocument(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -68,8 +68,8 @@ export class AdminAgenciesController {
   @Patch(':id/verification')
   @ApiOperation({ summary: 'Aprobar o rechazar a una agencia' })
   @ApiOkResponse({ type: AgencyDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   decide(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: VerificationDecisionDto,

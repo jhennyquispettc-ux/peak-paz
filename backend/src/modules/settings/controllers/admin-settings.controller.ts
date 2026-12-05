@@ -9,7 +9,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { UserRole } from '../../users/users.enums.js';
 import { SettingDto } from '../dto/setting.dto.js';
@@ -18,8 +18,8 @@ import { SettingsService } from '../services/settings.service.js';
 
 @ApiTags('Admin / Settings')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/settings')
 export class AdminSettingsController {
@@ -35,8 +35,8 @@ export class AdminSettingsController {
   @Patch(':key')
   @ApiOperation({ summary: 'Cambiar el valor de una regla' })
   @ApiOkResponse({ type: SettingDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   update(
     @Param('key') key: string,
     @Body() dto: UpdateSettingDto,

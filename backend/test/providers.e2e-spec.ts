@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -181,7 +182,7 @@ describe('Provider verification (e2e)', () => {
         .get('/api/guides/me')
         .set(auth(adminToken))
         .expect(403);
-      expect(response.body.error).toBe('INSUFFICIENT_ROLE');
+      expectProblem(response, 'insufficient-role');
     });
 
     it('rejects files that are not PDF, JPG or PNG and expired documents', async () => {
@@ -191,7 +192,7 @@ describe('Provider verification (e2e)', () => {
         'NATIONAL_ID',
         Buffer.from('MZ fake executable'),
       ).expect(400);
-      expect(fake.body.error).toBe('INVALID_DOCUMENT_FILE');
+      expectProblem(fake, 'invalid-document-file');
 
       const expired = await uploadDocument(
         '/api/guides/me/documents',
@@ -200,7 +201,7 @@ describe('Provider verification (e2e)', () => {
         PDF,
         '2020-01-01',
       ).expect(400);
-      expect(expired.body.error).toBe('DOCUMENT_EXPIRED');
+      expectProblem(expired, 'document-expired');
     });
 
     it('does not let the admin approve a guide with missing documents', async () => {
@@ -209,7 +210,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(adminToken))
         .send({ status: 'APPROVED' })
         .expect(400);
-      expect(response.body.error).toBe('DOCUMENTS_INCOMPLETE');
+      expectProblem(response, 'documents-incomplete');
     });
 
     it('stores the documents and replaces one of the same type', async () => {
@@ -254,7 +255,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(adminToken))
         .send({ status: 'REJECTED' })
         .expect(400);
-      expect(noReason.body.error).toBe('BAD_REQUEST');
+      expectProblem(noReason, 'validation-failed');
 
       const rejected = await request(server)
         .patch(`/api/admin/guides/${guideId}/verification`)
@@ -271,7 +272,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(guideToken))
         .send({ routeId })
         .expect(403);
-      expect(blocked.body.error).toBe('PROVIDER_NOT_APPROVED');
+      expectProblem(blocked, 'provider-not-approved');
 
       const review = await request(server)
         .post('/api/guides/me/verification-request')
@@ -312,7 +313,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(guideToken))
         .send({ nationalId: '7654321' })
         .expect(400);
-      expect(locked.body.error).toBe('PROFILE_LOCKED');
+      expectProblem(locked, 'profile-locked');
 
       await request(server)
         .patch('/api/guides/me')
@@ -335,7 +336,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(guideToken))
         .send({ routeId })
         .expect(409);
-      expect(again.body.error).toBe('GUIDE_ROUTE_ALREADY_REQUESTED');
+      expectProblem(again, 'guide-route-already-requested');
 
       const decided = await request(server)
         .patch(`/api/admin/guide-routes/${guideRouteId}`)
@@ -379,7 +380,7 @@ describe('Provider verification (e2e)', () => {
         .post('/api/auth/register/agency')
         .send({ ...agency, email: `other.${agencyEmail}` })
         .expect(409);
-      expect(repeated.body.error).toBe('TAX_ID_ALREADY_REGISTERED');
+      expectProblem(repeated, 'tax-id-already-registered');
 
       const me = await request(server)
         .get('/api/agencies/me')
@@ -419,7 +420,7 @@ describe('Provider verification (e2e)', () => {
         .set(auth(agencyToken))
         .send({ legalName: 'Otra Razón Social S.A.' })
         .expect(400);
-      expect(locked.body.error).toBe('PROFILE_LOCKED');
+      expectProblem(locked, 'profile-locked');
 
       const updated = await request(server)
         .patch('/api/agencies/me')

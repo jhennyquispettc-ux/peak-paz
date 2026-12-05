@@ -1,4 +1,5 @@
 import { ApiFileResponse } from '../../../common/swagger/api-file-response.decorator.js';
+import { SensitiveRateLimit } from '../../../common/security/rate-limits.js';
 import { AllowUnverifiedEmail } from '../../auth/decorators/allow-unverified-email.decorator.js';
 import {
   Body,
@@ -31,7 +32,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { VerificationDocumentDto } from '../../../common/dto/verification-document.dto.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import {
@@ -52,8 +53,8 @@ import { GuideProfilesService } from '../services/guide-profiles.service.js';
 
 @ApiTags('Guides / Own profile')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.GUIDE)
 @AllowUnverifiedEmail()
 @Controller('guides/me')
@@ -70,7 +71,7 @@ export class GuideProfileController {
   @Patch()
   @ApiOperation({ summary: 'Editar el perfil del guía' })
   @ApiOkResponse({ type: GuideProfileDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   updateMine(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: UpdateGuideProfileDto,
@@ -78,6 +79,7 @@ export class GuideProfileController {
     return this.profiles.updateMine(user.id, dto);
   }
 
+  @SensitiveRateLimit()
   @Post('documents')
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: MAX_DOCUMENT_BYTES } }),
@@ -88,7 +90,7 @@ export class GuideProfileController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: documentUploadSchema(Object.values(GuideDocumentType)) })
   @ApiCreatedResponse({ type: VerificationDocumentDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   uploadDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: UploadGuideDocumentDto,
@@ -100,7 +102,7 @@ export class GuideProfileController {
   @Get('documents/:documentId/file')
   @ApiOperation({ summary: 'Descargar un documento propio' })
   @ApiFileResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   async downloadDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -113,7 +115,7 @@ export class GuideProfileController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar un documento propio' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   removeDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -125,7 +127,7 @@ export class GuideProfileController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Pedir una nueva revisión después de un rechazo' })
   @ApiOkResponse({ type: GuideProfileDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   requestReview(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<GuideProfileDto> {
@@ -135,8 +137,8 @@ export class GuideProfileController {
   @Post('routes')
   @ApiOperation({ summary: 'Pedir autorización para guiar una ruta' })
   @ApiCreatedResponse({ type: GuideRouteDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   requestRoute(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RequestGuideRouteDto,
@@ -148,7 +150,7 @@ export class GuideProfileController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Retirar una ruta de las que ofrece el guía' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   withdrawRoute(
     @CurrentUser() user: AuthenticatedUser,
     @Param('routeId', ParseUUIDPipe) routeId: string,

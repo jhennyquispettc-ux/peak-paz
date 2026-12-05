@@ -6,7 +6,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Public } from '../../auth/decorators/public.decorator.js';
 import { AvailableGuidesQueryDto } from '../dto/available-guides-query.dto.js';
 import { PublicGuideDto } from '../dto/public-guide.dto.js';
@@ -24,8 +24,8 @@ export class PublicGuidesController {
       'Guías autorizados para una ruta, opcionalmente libres en una fecha',
   })
   @ApiOkResponse({ type: [PublicGuideDto] })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   listForRoute(
     @Param('slug') slug: string,
     @Query() query: AvailableGuidesQueryDto,
@@ -36,7 +36,7 @@ export class PublicGuidesController {
   @Get('guides/:id')
   @ApiOperation({ summary: 'Perfil público de un guía aprobado' })
   @ApiOkResponse({ type: PublicGuideDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('id', ParseUUIDPipe) id: string): Promise<PublicGuideDto> {
     return this.publicGuides.getById(id);
   }

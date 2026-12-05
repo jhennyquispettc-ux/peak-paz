@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -351,19 +352,19 @@ describe('Guide cancellations, strikes and fines (e2e)', () => {
     const missing = await resolve(reviewId, {
       decision: 'STRIKE_AND_FINE',
     }).expect(400);
-    expect(missing.body.error).toBe('FINE_PERCENT_REQUIRED');
+    expectProblem(missing, 'fine-percent-required');
 
     const tooHigh = await resolve(reviewId, {
       decision: 'STRIKE_AND_FINE',
       finePercent: 30,
     }).expect(400);
-    expect(tooHigh.body.error).toBe('FINE_TOO_HIGH');
+    expectProblem(tooHigh, 'fine-too-high');
 
     const notAllowed = await resolve(reviewId, {
       decision: 'STRIKE',
       finePercent: 10,
     }).expect(400);
-    expect(notAllowed.body.error).toBe('FINE_NOT_ALLOWED');
+    expectProblem(notAllowed, 'fine-not-allowed');
   });
 
   it('gives a strike with a fine and shows it to the guide', async () => {
@@ -394,7 +395,7 @@ describe('Guide cancellations, strikes and fines (e2e)', () => {
     const twice = await resolve(reviewId, { decision: 'NO_SANCTION' }).expect(
       409,
     );
-    expect(twice.body.error).toBe('CANCELLATION_REVIEW_RESOLVED');
+    expectProblem(twice, 'cancellation-review-resolved');
 
     const sanctions = await request(server)
       .get('/api/guides/me/sanctions')
@@ -470,7 +471,7 @@ describe('Guide cancellations, strikes and fines (e2e)', () => {
       )
       .set(auth(adminToken))
       .expect(404);
-    expect(noEvidence.body.error).toBe('EVIDENCE_NOT_FOUND');
+    expectProblem(noEvidence, 'evidence-not-found');
 
     const resolved = await resolve(cancelled.body.reviewId, {
       decision: 'STRIKE',
@@ -511,7 +512,7 @@ describe('Guide cancellations, strikes and fines (e2e)', () => {
       .post('/api/auth/login')
       .send({ email: guideEmail, password: guidePassword })
       .expect(403);
-    expect(login.body.error).toBe('USER_SUSPENDED');
+    expectProblem(login, 'user-suspended');
 
     const cancelledByJob = await app
       .get(SuspendedGuideBookingsService)
@@ -550,6 +551,6 @@ describe('Guide cancellations, strikes and fines (e2e)', () => {
       .post(`/api/admin/strikes/${firstStrikeId}/revert`)
       .set(auth(adminToken))
       .expect(409);
-    expect(twice.body.error).toBe('STRIKE_NOT_ACTIVE');
+    expectProblem(twice, 'strike-not-active');
   });
 });

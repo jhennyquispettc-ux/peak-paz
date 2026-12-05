@@ -23,7 +23,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { UserRole } from '../../users/users.enums.js';
 import { CreateGearRecommendationDto } from '../dto/create-gear-recommendation.dto.js';
@@ -40,9 +40,9 @@ import { RouteContentService } from '../services/route-content.service.js';
 
 @ApiTags('Admin / Route content')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
-@ApiNotFoundResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/routes/:routeId')
 export class AdminRouteContentController {
@@ -51,8 +51,8 @@ export class AdminRouteContentController {
   @Post('points')
   @ApiOperation({ summary: 'Agregar un punto de interés o parada' })
   @ApiCreatedResponse({ type: PointOfInterestDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   addPoint(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Body() dto: CreatePointOfInterestDto,
@@ -63,8 +63,8 @@ export class AdminRouteContentController {
   @Patch('points/:pointId')
   @ApiOperation({ summary: 'Editar un punto de interés' })
   @ApiOkResponse({ type: PointOfInterestDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   updatePoint(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Param('pointId', ParseUUIDPipe) pointId: string,
@@ -87,7 +87,7 @@ export class AdminRouteContentController {
   @Post('gear')
   @ApiOperation({ summary: 'Agregar un elemento a la lista de equipo' })
   @ApiCreatedResponse({ type: GearRecommendationDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   addGear(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Body() dto: CreateGearRecommendationDto,
@@ -98,7 +98,7 @@ export class AdminRouteContentController {
   @Patch('gear/:gearId')
   @ApiOperation({ summary: 'Editar un elemento de la lista de equipo' })
   @ApiOkResponse({ type: GearRecommendationDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   updateGear(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Param('gearId', ParseUUIDPipe) gearId: string,
@@ -121,7 +121,7 @@ export class AdminRouteContentController {
   @Post('photos')
   @ApiOperation({ summary: 'Registrar una foto ya subida al almacenamiento' })
   @ApiCreatedResponse({ type: RoutePhotoDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   addPhoto(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Body() dto: CreateRoutePhotoDto,
@@ -143,7 +143,7 @@ export class AdminRouteContentController {
   @Put('species')
   @ApiOperation({ summary: 'Definir la flora y fauna de la ruta' })
   @ApiOkResponse({ type: [SpeciesDto] })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   setSpecies(
     @Param('routeId', ParseUUIDPipe) routeId: string,
     @Body() dto: SetRouteSpeciesDto,

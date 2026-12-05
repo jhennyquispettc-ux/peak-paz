@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -97,7 +98,7 @@ describe('Routes (e2e)', () => {
       .set('Authorization', `Bearer ${touristToken}`)
       .send(newRoute)
       .expect(403);
-    expect(response.body.error).toBe('INSUFFICIENT_ROLE');
+    expectProblem(response, 'insufficient-role');
   });
 
   it('rejects a start window that ends before it begins', async () => {
@@ -106,7 +107,7 @@ describe('Routes (e2e)', () => {
       .set(admin())
       .send({ ...newRoute, startTimeFrom: '09:00', startTimeTo: '07:00' })
       .expect(400);
-    expect(response.body.error).toBe('INVALID_START_WINDOW');
+    expectProblem(response, 'invalid-start-window');
   });
 
   it('creates the route as an unpublished draft', async () => {
@@ -129,7 +130,7 @@ describe('Routes (e2e)', () => {
       .set(admin())
       .send(newRoute)
       .expect(409);
-    expect(response.body.error).toBe('ALREADY_EXISTS');
+    expectProblem(response, 'already-exists');
   });
 
   it('does not publish a route without itinerary stops', async () => {
@@ -138,7 +139,7 @@ describe('Routes (e2e)', () => {
       .set(admin())
       .send({ isPublished: true })
       .expect(400);
-    expect(response.body.error).toBe('ROUTE_NOT_READY');
+    expectProblem(response, 'route-not-ready');
   });
 
   it('validates the itinerary fields of a point', async () => {
@@ -154,7 +155,7 @@ describe('Routes (e2e)', () => {
         isItineraryStop: true,
       })
       .expect(400);
-    expect(response.body.error).toBe('INVALID_ITINERARY_STOP');
+    expectProblem(response, 'invalid-itinerary-stop');
   });
 
   it('adds stops, gear and species to the route', async () => {
@@ -214,7 +215,7 @@ describe('Routes (e2e)', () => {
         isItineraryStop: true,
       })
       .expect(409);
-    expect(duplicated.body.error).toBe('ALREADY_EXISTS');
+    expectProblem(duplicated, 'already-exists');
 
     await request(server)
       .post(`/api/admin/routes/${routeId}/gear`)
@@ -283,7 +284,7 @@ describe('Routes (e2e)', () => {
       .get(`/api/routes/${slug}/itinerary`)
       .query({ startTime: '10:00' })
       .expect(400);
-    expect(outside.body.error).toBe('START_TIME_OUTSIDE_WINDOW');
+    expectProblem(outside, 'start-time-outside-window');
   });
 
   it('imports a GPX track and updates the route figures', async () => {
@@ -315,7 +316,7 @@ describe('Routes (e2e)', () => {
       .post(`/api/admin/routes/${routeId}/track`)
       .set(admin())
       .expect(400);
-    expect(missing.body.error).toBe('GPX_FILE_REQUIRED');
+    expectProblem(missing, 'gpx-file-required');
   });
 
   it('hides the route again after a soft delete', async () => {

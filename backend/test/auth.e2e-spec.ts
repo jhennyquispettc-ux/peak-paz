@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -63,7 +64,7 @@ describe('Auth and users (e2e)', () => {
       .send({ ...tourist, email: tourist.email.toUpperCase() })
       .expect(409);
 
-    expect(response.body.error).toBe('EMAIL_ALREADY_REGISTERED');
+    expectProblem(response, 'email-already-registered');
   });
 
   it('rejects a weak password with a validation error', async () => {
@@ -72,7 +73,7 @@ describe('Auth and users (e2e)', () => {
       .send({ ...tourist, email: 'weak@example.com', password: 'onlyletters' })
       .expect(400);
 
-    expect(response.body.error).toBe('BAD_REQUEST');
+    expectProblem(response, 'validation-failed');
   });
 
   it('rejects a wrong password', async () => {
@@ -81,7 +82,7 @@ describe('Auth and users (e2e)', () => {
       .send({ email: tourist.email, password: 'Wrong2026' })
       .expect(401);
 
-    expect(response.body.error).toBe('INVALID_CREDENTIALS');
+    expectProblem(response, 'invalid-credentials');
   });
 
   it('logs in with the right password', async () => {
@@ -96,7 +97,7 @@ describe('Auth and users (e2e)', () => {
   it('requires a token for protected routes', async () => {
     const response = await request(server).get('/api/users/me').expect(401);
 
-    expect(response.body.error).toBe('INVALID_TOKEN');
+    expectProblem(response, 'invalid-token');
   });
 
   it('returns and updates the own profile', async () => {
@@ -123,7 +124,7 @@ describe('Auth and users (e2e)', () => {
       .set('Authorization', `Bearer ${touristToken}`)
       .expect(403);
 
-    expect(response.body.error).toBe('INSUFFICIENT_ROLE');
+    expectProblem(response, 'insufficient-role');
   });
 
   it('lets the admin list users', async () => {
@@ -157,12 +158,12 @@ describe('Auth and users (e2e)', () => {
       .get('/api/users/me')
       .set('Authorization', `Bearer ${touristToken}`)
       .expect(403);
-    expect(me.body.error).toBe('USER_SUSPENDED');
+    expectProblem(me, 'user-suspended');
 
     const login = await request(server)
       .post('/api/auth/login')
       .send({ email: tourist.email, password: tourist.password })
       .expect(403);
-    expect(login.body.error).toBe('USER_SUSPENDED');
+    expectProblem(login, 'user-suspended');
   });
 });

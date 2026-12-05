@@ -1,3 +1,4 @@
+import { SecurityModule } from './common/security/security.module.js';
 import { VerificationModule } from './modules/verification/verification.module.js';
 import { MessagingModule } from './modules/messaging/messaging.module.js';
 import { Module } from '@nestjs/common';
@@ -22,6 +23,7 @@ import { UsersModule } from './modules/users/users.module.js';
 @Module({
   imports: [
     AppConfigModule,
+    SecurityModule,
     DatabaseModule,
     VerificationModule,
     MessagingModule,

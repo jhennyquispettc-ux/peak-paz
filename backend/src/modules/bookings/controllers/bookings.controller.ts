@@ -19,7 +19,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -31,8 +31,8 @@ import { BookingRequestsService } from '../services/booking-requests.service.js'
 
 @ApiTags('Bookings')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Controller('bookings')
 export class BookingsController {
   constructor(private readonly requests: BookingRequestsService) {}
@@ -41,9 +41,9 @@ export class BookingsController {
   @Roles(UserRole.TOURIST)
   @ApiOperation({ summary: 'Solicitar un guía particular para una ruta' })
   @ApiCreatedResponse({ type: BookingDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateBookingDto,
@@ -67,7 +67,7 @@ export class BookingsController {
     summary: 'Ver una reserva (turista dueño, guía asignado o admin)',
   })
   @ApiOkResponse({ type: BookingDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

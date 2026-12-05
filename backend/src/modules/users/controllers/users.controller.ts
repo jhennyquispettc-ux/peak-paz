@@ -17,7 +17,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -31,7 +31,7 @@ import { UserRole } from '../users.enums.js';
 
 @ApiTags('Users')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
 @AllowUnverifiedEmail()
 @Controller('users')
 export class UsersController {
@@ -58,7 +58,7 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Listar usuarios (solo admin)' })
   @ApiOkResponse({ type: UserPageDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   list(@Query() query: UserQueryDto): Promise<UserPageDto> {
     return this.usersService.list(query);
   }
@@ -67,8 +67,8 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Ver un usuario (solo admin)' })
   @ApiOkResponse({ type: UserDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('id', ParseUUIDPipe) id: string): Promise<UserDto> {
     return this.usersService.getById(id);
   }
@@ -77,8 +77,8 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Suspender o reactivar un usuario (solo admin)' })
   @ApiOkResponse({ type: UserDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   updateStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserStatusDto,

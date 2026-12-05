@@ -175,7 +175,7 @@ export class MessagingService
   }
 
   private failPending(): void {
-    for (const id of [...this.pending.keys()]) {
+    for (const id of this.pending.keys()) {
       this.settle(id)?.reject(new MessagingUnavailableException());
     }
   }

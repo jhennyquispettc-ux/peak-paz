@@ -22,7 +22,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { UserRole } from '../../users/users.enums.js';
 import { CreateSpeciesDto } from '../dto/create-species.dto.js';
@@ -32,8 +32,8 @@ import { SpeciesService } from '../services/species.service.js';
 
 @ApiTags('Admin / Species')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/species')
 export class AdminSpeciesController {
@@ -49,7 +49,7 @@ export class AdminSpeciesController {
   @Post()
   @ApiOperation({ summary: 'Agregar una especie' })
   @ApiCreatedResponse({ type: SpeciesDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   create(@Body() dto: CreateSpeciesDto): Promise<SpeciesDto> {
     return this.speciesService.create(dto);
   }
@@ -57,8 +57,8 @@ export class AdminSpeciesController {
   @Patch(':id')
   @ApiOperation({ summary: 'Editar una especie' })
   @ApiOkResponse({ type: SpeciesDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateSpeciesDto,
@@ -70,7 +70,7 @@ export class AdminSpeciesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar una especie y sus vínculos con rutas' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.speciesService.remove(id);
   }

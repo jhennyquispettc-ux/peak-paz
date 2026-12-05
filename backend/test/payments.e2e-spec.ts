@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -275,7 +276,7 @@ describe('Payments, refunds and payouts (e2e)', () => {
     const bookingId = await acceptedBooking(10);
 
     const noTerms = await startPayment(bookingId, false).expect(400);
-    expect(noTerms.body.error).toBe('BAD_REQUEST');
+    expectProblem(noTerms, 'validation-failed');
 
     const started = await startPayment(bookingId).expect(201);
     expect(started.body).toMatchObject({
@@ -416,7 +417,7 @@ describe('Payments, refunds and payouts (e2e)', () => {
       .update({ id: bookingId }, { payBy: new Date(Date.now() - 60_000) });
 
     const late = await capture(bookingId, started.body.id).expect(409);
-    expect(late.body.error).toBe('PAYMENT_WINDOW_CLOSED');
+    expectProblem(late, 'payment-window-closed');
 
     const payments = await request(server)
       .get(`/api/bookings/${bookingId}/payments`)
@@ -487,7 +488,7 @@ describe('Payments, refunds and payouts (e2e)', () => {
       .patch(`/api/admin/payouts/${payout.id}/paid`)
       .set(auth(adminToken))
       .expect(409);
-    expect(early.body.error).toBe('PAYOUT_NOT_READY');
+    expectProblem(early, 'payout-not-ready');
 
     await dataSource
       .getRepository(Booking)
@@ -517,13 +518,13 @@ describe('Payments, refunds and payouts (e2e)', () => {
       .patch(`/api/admin/payouts/${payout.id}/paid`)
       .set(auth(adminToken))
       .expect(409);
-    expect(twice.body.error).toBe('PAYOUT_ALREADY_PAID');
+    expectProblem(twice, 'payout-already-paid');
 
     const tooLate = await request(server)
       .post(`/api/bookings/${bookingId}/cancel`)
       .set(auth(touristToken))
       .send({})
       .expect(409);
-    expect(tooLate.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(tooLate, 'invalid-booking-status');
   });
 });

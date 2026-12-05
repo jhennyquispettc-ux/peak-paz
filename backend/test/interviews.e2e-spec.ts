@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -87,7 +88,7 @@ describe('Provider interviews', () => {
 
   it('does not approve a provider without an interview', async () => {
     const response = await approve().expect(409);
-    expect(response.body.error).toBe('INTERVIEW_REQUIRED');
+    expectProblem(response, 'interview-required');
   });
 
   it('validates the date and the meeting link', async () => {
@@ -101,7 +102,7 @@ describe('Provider interviews', () => {
       modality: 'VIRTUAL',
       location: 'javascript:alert(1)',
     }).expect(400);
-    expect(invalid.body.error).toBe('INVALID_MEETING_LINK');
+    expectProblem(invalid, 'invalid-meeting-link');
   });
 
   it('schedules one interview and tells the provider', async () => {
@@ -116,7 +117,7 @@ describe('Provider interviews', () => {
       modality: 'IN_PERSON',
       location: 'Calle Sagárnaga 213',
     }).expect(409);
-    expect(repeated.body.error).toBe('INTERVIEW_ALREADY_SCHEDULED');
+    expectProblem(repeated, 'interview-already-scheduled');
     const mine = await request(server)
       .get('/api/interviews/me')
       .set(auth(agencyToken))
@@ -133,7 +134,7 @@ describe('Provider interviews', () => {
       ).toBe(true);
     }
     const blocked = await approve().expect(409);
-    expect(blocked.body.error).toBe('INTERVIEW_PENDING');
+    expectProblem(blocked, 'interview-pending');
   });
 
   it('only lets the administrator manage interviews', async () => {
@@ -150,7 +151,7 @@ describe('Provider interviews', () => {
       result: 'PASSED',
       notes: 'No se visitó el local.',
     }).expect(400);
-    expect(response.body.error).toBe('PREMISES_NOT_VISITED');
+    expectProblem(response, 'premises-not-visited');
   });
 
   it('blocks approval after a failed interview', async () => {
@@ -159,7 +160,7 @@ describe('Provider interviews', () => {
       notes: 'El local no corresponde a la dirección.',
     }).expect(200);
     const blocked = await approve().expect(409);
-    expect(blocked.body.error).toBe('INTERVIEW_FAILED');
+    expectProblem(blocked, 'interview-failed');
     await result(interviewId, {
       result: 'PASSED',
       notes: 'Intento de corregir el resultado.',

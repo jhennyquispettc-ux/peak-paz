@@ -7,7 +7,7 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Public } from '../../auth/decorators/public.decorator.js';
 import { ItineraryQueryDto } from '../dto/itinerary-query.dto.js';
 import { ItineraryDto } from '../dto/itinerary.dto.js';
@@ -33,7 +33,7 @@ export class RoutesController {
   @Get(':slug')
   @ApiOperation({ summary: 'Ficha completa de una ruta publicada' })
   @ApiOkResponse({ type: RouteDetailDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('slug') slug: string): Promise<RouteDetailDto> {
     return this.routesService.getPublishedBySlug(slug);
   }
@@ -41,8 +41,8 @@ export class RoutesController {
   @Get(':slug/itinerary')
   @ApiOperation({ summary: 'Itinerario con horas según la hora de inicio' })
   @ApiOkResponse({ type: ItineraryDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   itinerary(
     @Param('slug') slug: string,
     @Query() query: ItineraryQueryDto,
@@ -53,8 +53,8 @@ export class RoutesController {
   @Get(':slug/weather')
   @ApiOperation({ summary: 'Pronóstico de 7 días en el punto de inicio' })
   @ApiOkResponse({ type: WeatherForecastDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiServiceUnavailableResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiServiceUnavailableResponse({ type: ProblemDetailsDto })
   weather(@Param('slug') slug: string): Promise<WeatherForecastDto> {
     return this.routesService.getWeather(slug);
   }

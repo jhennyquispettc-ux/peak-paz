@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -301,7 +302,7 @@ describe('Reviews of guides (e2e)', () => {
 
   it('accepts a review only once and only for a completed tour', async () => {
     const early = await review(booking.first, 5).expect(409);
-    expect(early.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(early, 'invalid-booking-status');
 
     await complete(booking.first, HOUR);
     const created = await review(
@@ -317,7 +318,7 @@ describe('Reviews of guides (e2e)', () => {
     });
 
     const twice = await review(booking.first, 4).expect(409);
-    expect(twice.body.error).toBe('REVIEW_ALREADY_EXISTS');
+    expectProblem(twice, 'review-already-exists');
 
     const mine = await request(server)
       .get(`/api/bookings/${booking.first}/review`)
@@ -326,7 +327,7 @@ describe('Reviews of guides (e2e)', () => {
     expect(mine.body.rating).toBe(5);
 
     const invalid = await review(booking.second, 6).expect(400);
-    expect(invalid.body.error).toBeDefined();
+    expect(invalid.body.type).toBeDefined();
   });
 
   it('updates the average of the guide and lists the reviews publicly', async () => {
@@ -347,7 +348,7 @@ describe('Reviews of guides (e2e)', () => {
   it('closes the review window 30 days after the tour', async () => {
     await complete(booking.late, 31 * 24 * HOUR);
     const late = await review(booking.late, 4).expect(409);
-    expect(late.body.error).toBe('REVIEW_WINDOW_CLOSED');
+    expectProblem(late, 'review-window-closed');
   });
 
   it('lets the admin hide a review and recalculates the average', async () => {
@@ -370,7 +371,7 @@ describe('Reviews of guides (e2e)', () => {
       .set(auth(adminToken))
       .send({ hidden: true })
       .expect(400);
-    expect(noReason.body.error).toBe('HIDDEN_REASON_REQUIRED');
+    expectProblem(noReason, 'hidden-reason-required');
 
     const hidden = await request(server)
       .patch(`/api/admin/reviews/${low.id}/visibility`)

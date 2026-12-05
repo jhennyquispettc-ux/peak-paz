@@ -1,8 +1,11 @@
 import {
   ConflictException,
   ForbiddenException,
+  HttpException,
   UnauthorizedException,
 } from '@nestjs/common';
+
+const LOCKED_STATUS = 423;
 
 export class EmailAlreadyRegisteredException extends ConflictException {
   constructor() {
@@ -55,5 +58,24 @@ export class TaxIdAlreadyRegisteredException extends ConflictException {
       error: 'TAX_ID_ALREADY_REGISTERED',
       message: 'That tax id is already registered by another agency.',
     });
+  }
+}
+
+export class AccountLockedException extends HttpException {
+  readonly retryAfterSeconds: number;
+
+  constructor(lockedUntil: Date, now: Date = new Date()) {
+    const seconds = Math.max(
+      1,
+      Math.ceil((lockedUntil.getTime() - now.getTime()) / 1000),
+    );
+    super(
+      {
+        error: 'ACCOUNT_LOCKED',
+        message: `La cuenta está bloqueada temporalmente por intentos fallidos. Intente de nuevo en ${Math.ceil(seconds / 60)} minutos.`,
+      },
+      LOCKED_STATUS,
+    );
+    this.retryAfterSeconds = seconds;
   }
 }

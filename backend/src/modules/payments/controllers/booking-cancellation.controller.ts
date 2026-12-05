@@ -25,7 +25,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import { MAX_DOCUMENT_BYTES } from '../../../common/verification/verification-documents.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
@@ -42,11 +42,11 @@ import { BookingCancellationService } from '../services/booking-cancellation.ser
 
 @ApiTags('Bookings')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
-@ApiNotFoundResponse({ type: ErrorResponseDto })
-@ApiConflictResponse({ type: ErrorResponseDto })
-@ApiBadGatewayResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
+@ApiConflictResponse({ type: ProblemDetailsDto })
+@ApiBadGatewayResponse({ type: ProblemDetailsDto })
 @Controller()
 export class BookingCancellationController {
   constructor(private readonly cancellations: BookingCancellationService) {}
@@ -107,7 +107,7 @@ export class BookingCancellationController {
     },
   })
   @ApiOkResponse({ type: CancellationResultDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   cancelByGuide(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

@@ -19,7 +19,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -34,10 +34,10 @@ import { TourChecksService } from '../services/tour-checks.service.js';
 
 @ApiTags('Tour checks')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
-@ApiNotFoundResponse({ type: ErrorResponseDto })
-@ApiConflictResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
+@ApiConflictResponse({ type: ProblemDetailsDto })
 @Controller()
 export class TourChecksController {
   constructor(private readonly checks: TourChecksService) {}
@@ -65,7 +65,7 @@ export class TourChecksController {
       'El guía confirma el tour, con ubicación opcional, desde una hora antes hasta 24 horas después del final',
   })
   @ApiOkResponse({ type: BookingDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   startByGuide(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -96,7 +96,7 @@ export class TourChecksController {
       'Reportar que el guía no llegó. Se puede después de 30 minutos de espera y abre una disputa',
   })
   @ApiCreatedResponse({ type: DisputeDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   reportNoShow(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

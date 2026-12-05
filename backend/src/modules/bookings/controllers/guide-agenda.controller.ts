@@ -8,7 +8,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -21,8 +21,8 @@ import { GuideAgendaService } from '../services/guide-agenda.service.js';
 
 @ApiTags('Guides / Schedule')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.GUIDE)
 @Controller('guides/me/agenda')
 export class GuideAgendaController {
@@ -34,7 +34,7 @@ export class GuideAgendaController {
       'Agenda del guía: horarios disponibles, compromisos y reservas de Peak Paz',
   })
   @ApiOkResponse({ type: GuideAgendaDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   get(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: GuideAgendaQueryDto,

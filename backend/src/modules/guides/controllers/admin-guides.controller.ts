@@ -19,7 +19,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { VerificationDecisionDto } from '../../../common/dto/verification-decision.dto.js';
 import { VerificationQueryDto } from '../../../common/dto/verification-query.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
@@ -38,8 +38,8 @@ import { GuideVerificationService } from '../services/guide-verification.service
 
 @ApiTags('Admin / Guides')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin')
 export class AdminGuidesController {
@@ -55,7 +55,7 @@ export class AdminGuidesController {
   @Get('guides/:id')
   @ApiOperation({ summary: 'Ver el perfil completo de un guía' })
   @ApiOkResponse({ type: GuideProfileDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('id', ParseUUIDPipe) id: string): Promise<GuideProfileDto> {
     return this.verification.getById(id);
   }
@@ -63,7 +63,7 @@ export class AdminGuidesController {
   @Get('guides/:id/documents/:documentId/file')
   @ApiOperation({ summary: 'Ver un documento del guía' })
   @ApiFileResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   async downloadDocument(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -75,8 +75,8 @@ export class AdminGuidesController {
   @Patch('guides/:id/verification')
   @ApiOperation({ summary: 'Aprobar o rechazar a un guía' })
   @ApiOkResponse({ type: GuideProfileDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   decide(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: VerificationDecisionDto,
@@ -97,7 +97,7 @@ export class AdminGuidesController {
   @Patch('guide-routes/:id')
   @ApiOperation({ summary: 'Aprobar o rechazar a un guía para una ruta' })
   @ApiOkResponse({ type: GuideRouteRequestDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   decideRoute(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: GuideRouteDecisionDto,

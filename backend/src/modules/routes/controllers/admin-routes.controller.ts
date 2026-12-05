@@ -29,7 +29,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { UserRole } from '../../users/users.enums.js';
 import { AdminRouteQueryDto } from '../dto/admin-route-query.dto.js';
@@ -46,8 +46,8 @@ const MAX_GPX_BYTES = 5 * 1024 * 1024;
 
 @ApiTags('Admin / Routes')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/routes')
 export class AdminRoutesController {
@@ -63,7 +63,7 @@ export class AdminRoutesController {
   @Get(':id')
   @ApiOperation({ summary: 'Ver una ruta con todo su contenido' })
   @ApiOkResponse({ type: RouteDetailDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(@Param('id', ParseUUIDPipe) id: string): Promise<RouteDetailDto> {
     return this.routesService.getById(id);
   }
@@ -71,8 +71,8 @@ export class AdminRoutesController {
   @Post()
   @ApiOperation({ summary: 'Crear una ruta como borrador' })
   @ApiCreatedResponse({ type: RouteDetailDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   create(@Body() dto: CreateRouteDto): Promise<RouteDetailDto> {
     return this.routesService.create(dto);
   }
@@ -80,8 +80,8 @@ export class AdminRoutesController {
   @Patch(':id')
   @ApiOperation({ summary: 'Editar los datos de una ruta' })
   @ApiOkResponse({ type: RouteDetailDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateRouteDto,
@@ -92,8 +92,8 @@ export class AdminRoutesController {
   @Patch(':id/publication')
   @ApiOperation({ summary: 'Publicar u ocultar una ruta' })
   @ApiOkResponse({ type: RouteDetailDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   setPublication(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdatePublicationDto,
@@ -105,7 +105,7 @@ export class AdminRoutesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Dar de baja una ruta (borrado lógico)' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.routesService.remove(id);
   }
@@ -126,8 +126,8 @@ export class AdminRoutesController {
     },
   })
   @ApiCreatedResponse({ type: TrackSummaryDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   importTrack(
     @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: UploadedFileData | undefined,

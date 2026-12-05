@@ -1,0 +1,1634 @@
+[
+  {
+    "slug": "bad-request",
+    "status": 400,
+    "title": {
+      "es": "Solicitud incorrecta",
+      "en": "Bad request"
+    },
+    "explanation": {
+      "es": "La solicitud no tiene el formato esperado por el servidor. Revise los datos enviados e intente de nuevo.",
+      "en": "The request does not have the format the server expects. Review the submitted data and try again."
+    }
+  },
+  {
+    "slug": "validation-failed",
+    "status": 400,
+    "title": {
+      "es": "Datos no válidos",
+      "en": "Invalid data"
+    },
+    "explanation": {
+      "es": "Uno o más campos no cumplen las reglas de validación. Corrija los campos indicados en la lista de errores y envíe el formulario otra vez.",
+      "en": "One or more fields do not meet the validation rules. Correct the fields listed in the errors and submit the form again."
+    }
+  },
+  {
+    "slug": "unauthorized",
+    "status": 401,
+    "title": {
+      "es": "No autenticado",
+      "en": "Not authenticated"
+    },
+    "explanation": {
+      "es": "La solicitud requiere una sesión activa. Inicie sesión e intente de nuevo.",
+      "en": "The request requires an active session. Sign in and try again."
+    }
+  },
+  {
+    "slug": "forbidden",
+    "status": 403,
+    "title": {
+      "es": "Acceso denegado",
+      "en": "Access denied"
+    },
+    "explanation": {
+      "es": "Su cuenta no tiene permiso para realizar esta acción. Si considera que es un error, contacte a soporte.",
+      "en": "Your account is not allowed to perform this action. If you think this is a mistake, contact support."
+    }
+  },
+  {
+    "slug": "not-found",
+    "status": 404,
+    "title": {
+      "es": "Recurso no encontrado",
+      "en": "Resource not found"
+    },
+    "explanation": {
+      "es": "El recurso solicitado no existe o ya no está disponible. Verifique la dirección o regrese a la página anterior.",
+      "en": "The requested resource does not exist or is no longer available. Check the address or go back to the previous page."
+    }
+  },
+  {
+    "slug": "conflict",
+    "status": 409,
+    "title": {
+      "es": "Conflicto con el estado actual",
+      "en": "Conflict with the current state"
+    },
+    "explanation": {
+      "es": "La acción no es posible por el estado actual del recurso. Actualice la información e intente de nuevo.",
+      "en": "The action is not possible because of the current state of the resource. Refresh the information and try again."
+    }
+  },
+  {
+    "slug": "payload-too-large",
+    "status": 413,
+    "title": {
+      "es": "Archivo demasiado grande",
+      "en": "Payload too large"
+    },
+    "explanation": {
+      "es": "El archivo o los datos enviados superan el tamaño permitido. Reduzca el tamaño y envíelo de nuevo.",
+      "en": "The file or data sent exceeds the allowed size. Reduce its size and send it again."
+    }
+  },
+  {
+    "slug": "unprocessable-entity",
+    "status": 422,
+    "title": {
+      "es": "Entidad no procesable",
+      "en": "Unprocessable entity"
+    },
+    "explanation": {
+      "es": "Los datos son correctos en su forma pero no se pueden procesar. Revise su contenido e intente de nuevo.",
+      "en": "The data is well formed but cannot be processed. Review its content and try again."
+    }
+  },
+  {
+    "slug": "account-locked",
+    "status": 423,
+    "title": {
+      "es": "Cuenta bloqueada temporalmente",
+      "en": "Account temporarily locked"
+    },
+    "explanation": {
+      "es": "Se registraron demasiados intentos fallidos de inicio de sesión. Espere el tiempo indicado en el encabezado Retry-After antes de intentarlo otra vez.",
+      "en": "Too many failed sign-in attempts were recorded. Wait for the time given in the Retry-After header before trying again."
+    }
+  },
+  {
+    "slug": "too-many-requests",
+    "status": 429,
+    "title": {
+      "es": "Demasiadas solicitudes",
+      "en": "Too many requests"
+    },
+    "explanation": {
+      "es": "Se superó el límite de solicitudes permitido en un periodo corto. Espere el tiempo indicado en el encabezado Retry-After e intente de nuevo.",
+      "en": "The allowed request limit for a short period was exceeded. Wait for the time given in the Retry-After header and try again."
+    }
+  },
+  {
+    "slug": "verification-rate-limited",
+    "status": 429,
+    "title": {
+      "es": "Reenvío de verificación demasiado frecuente",
+      "en": "Verification resend too frequent"
+    },
+    "explanation": {
+      "es": "Ya se envió un correo de verificación hace pocos instantes. Espere un minuto y solicite el reenvío de nuevo.",
+      "en": "A verification email was sent a moment ago. Wait a minute and request another one."
+    }
+  },
+  {
+    "slug": "internal-server-error",
+    "status": 500,
+    "title": {
+      "es": "Error interno del servidor",
+      "en": "Internal server error"
+    },
+    "explanation": {
+      "es": "Ocurrió un fallo inesperado en el servidor. Intente de nuevo en unos minutos. Si persiste, contacte a soporte.",
+      "en": "An unexpected failure occurred on the server. Try again in a few minutes. If it persists, contact support."
+    }
+  },
+  {
+    "slug": "bad-gateway",
+    "status": 502,
+    "title": {
+      "es": "Respuesta no válida de un servicio externo",
+      "en": "Bad gateway"
+    },
+    "explanation": {
+      "es": "Un servicio externo respondió de forma incorrecta. Intente de nuevo en unos minutos.",
+      "en": "An external service answered incorrectly. Try again in a few minutes."
+    }
+  },
+  {
+    "slug": "service-unavailable",
+    "status": 503,
+    "title": {
+      "es": "Servicio no disponible",
+      "en": "Service unavailable"
+    },
+    "explanation": {
+      "es": "El servicio no puede atender la solicitud en este momento. Intente de nuevo en unos minutos.",
+      "en": "The service cannot handle the request right now. Try again in a few minutes."
+    }
+  },
+  {
+    "slug": "already-exists",
+    "status": 409,
+    "title": {
+      "es": "El registro ya existe",
+      "en": "Record already exists"
+    },
+    "explanation": {
+      "es": "Ya existe un registro con el mismo valor único. Use un valor distinto o modifique el registro existente.",
+      "en": "A record with the same unique value already exists. Use a different value or edit the existing record."
+    }
+  },
+  {
+    "slug": "invalid-reference",
+    "status": 400,
+    "title": {
+      "es": "Referencia no válida",
+      "en": "Invalid reference"
+    },
+    "explanation": {
+      "es": "Uno de los registros referenciados no existe. Verifique los identificadores enviados.",
+      "en": "One of the referenced records does not exist. Check the identifiers sent."
+    }
+  },
+  {
+    "slug": "business-rule-violation",
+    "status": 400,
+    "title": {
+      "es": "Regla del modelo incumplida",
+      "en": "Business rule violated"
+    },
+    "explanation": {
+      "es": "Los datos incumplen una regla del modelo, por ejemplo un rango o un valor permitido. Revise los valores y corríjalos.",
+      "en": "The data breaks a model rule, for example an allowed range or value. Review the values and correct them."
+    }
+  },
+  {
+    "slug": "invalid-credentials",
+    "status": 401,
+    "title": {
+      "es": "Credenciales incorrectas",
+      "en": "Incorrect credentials"
+    },
+    "explanation": {
+      "es": "El correo o la contraseña no coinciden con una cuenta. Verifique los datos e intente de nuevo.",
+      "en": "The email or password does not match an account. Check the data and try again."
+    }
+  },
+  {
+    "slug": "invalid-token",
+    "status": 401,
+    "title": {
+      "es": "Sesión no válida o vencida",
+      "en": "Invalid or expired session"
+    },
+    "explanation": {
+      "es": "El token de sesión falta, es inválido o ya venció. Inicie sesión de nuevo.",
+      "en": "The session token is missing, invalid or expired. Sign in again."
+    }
+  },
+  {
+    "slug": "email-already-registered",
+    "status": 409,
+    "title": {
+      "es": "Correo ya registrado",
+      "en": "Email already registered"
+    },
+    "explanation": {
+      "es": "Existe una cuenta con ese correo electrónico. Inicie sesión o use otro correo.",
+      "en": "An account with that email already exists. Sign in or use another email."
+    }
+  },
+  {
+    "slug": "tax-id-already-registered",
+    "status": 409,
+    "title": {
+      "es": "NIT ya registrado",
+      "en": "Tax ID already registered"
+    },
+    "explanation": {
+      "es": "Otra agencia ya registró ese NIT. Verifique el número o contacte a soporte si es el suyo.",
+      "en": "Another agency has already registered that tax ID. Check the number or contact support if it is yours."
+    }
+  },
+  {
+    "slug": "user-suspended",
+    "status": 403,
+    "title": {
+      "es": "Cuenta suspendida",
+      "en": "Account suspended"
+    },
+    "explanation": {
+      "es": "La cuenta fue suspendida por la administración. Contacte a soporte para conocer el motivo y las opciones.",
+      "en": "The account was suspended by the administration. Contact support to learn the reason and the options."
+    }
+  },
+  {
+    "slug": "insufficient-role",
+    "status": 403,
+    "title": {
+      "es": "Rol insuficiente",
+      "en": "Insufficient role"
+    },
+    "explanation": {
+      "es": "El rol de su cuenta no permite esta acción. Use una cuenta con el rol adecuado.",
+      "en": "Your account role does not allow this action. Use an account with the right role."
+    }
+  },
+  {
+    "slug": "email-not-verified",
+    "status": 403,
+    "title": {
+      "es": "Correo sin confirmar",
+      "en": "Email not confirmed"
+    },
+    "explanation": {
+      "es": "Debe confirmar su correo electrónico antes de continuar. Abra el enlace del mensaje de verificación o solicite uno nuevo.",
+      "en": "You must confirm your email before continuing. Open the link in the verification message or request a new one."
+    }
+  },
+  {
+    "slug": "invalid-verification-token",
+    "status": 400,
+    "title": {
+      "es": "Enlace de verificación no válido",
+      "en": "Invalid verification link"
+    },
+    "explanation": {
+      "es": "El enlace de verificación es incorrecto, ya se usó o venció. Solicite un correo de verificación nuevo.",
+      "en": "The verification link is wrong, was already used or has expired. Request a new verification email."
+    }
+  },
+  {
+    "slug": "user-not-found",
+    "status": 404,
+    "title": {
+      "es": "Usuario no encontrado",
+      "en": "User not found"
+    },
+    "explanation": {
+      "es": "No existe un usuario con el identificador indicado. Verifique el dato e intente de nuevo.",
+      "en": "There is no user with the given identifier. Check the value and try again."
+    }
+  },
+  {
+    "slug": "cannot-change-own-status",
+    "status": 400,
+    "title": {
+      "es": "No puede cambiar su propio estado",
+      "en": "Cannot change your own status"
+    },
+    "explanation": {
+      "es": "Un administrador no puede suspender ni reactivar su propia cuenta. Pida a otro administrador que lo haga.",
+      "en": "An administrator cannot suspend or reactivate their own account. Ask another administrator to do it."
+    }
+  },
+  {
+    "slug": "profile-locked",
+    "status": 400,
+    "title": {
+      "es": "Perfil bloqueado para edición",
+      "en": "Profile locked for editing"
+    },
+    "explanation": {
+      "es": "El perfil está en revisión o aprobado y esos datos ya no se pueden editar. Contacte a soporte si necesita un cambio.",
+      "en": "The profile is under review or approved and that data can no longer be edited. Contact support if you need a change."
+    }
+  },
+  {
+    "slug": "provider-not-approved",
+    "status": 403,
+    "title": {
+      "es": "Proveedor sin aprobación",
+      "en": "Provider not approved"
+    },
+    "explanation": {
+      "es": "La cuenta de guía o agencia aún no completó la revisión de documentos. Complete la verificación para ofrecer servicios.",
+      "en": "The guide or agency account has not completed the document review yet. Complete verification to offer services."
+    }
+  },
+  {
+    "slug": "documents-in-review",
+    "status": 403,
+    "title": {
+      "es": "Documentos en revisión",
+      "en": "Documents under review"
+    },
+    "explanation": {
+      "es": "Sus documentos están en revisión y aún no se pueden aceptar solicitudes. Espere el resultado de la revisión.",
+      "en": "Your documents are under review and requests cannot be accepted yet. Wait for the review result."
+    }
+  },
+  {
+    "slug": "documents-expired",
+    "status": 403,
+    "title": {
+      "es": "Documentos vencidos",
+      "en": "Expired documents"
+    },
+    "explanation": {
+      "es": "Uno o más documentos requeridos están vencidos. Suba versiones vigentes para aceptar nuevas solicitudes.",
+      "en": "One or more required documents have expired. Upload current versions to accept new requests."
+    }
+  },
+  {
+    "slug": "agency-documents-expired",
+    "status": 403,
+    "title": {
+      "es": "Documentos de la agencia vencidos",
+      "en": "Agency documents expired"
+    },
+    "explanation": {
+      "es": "La agencia tiene documentos vencidos y no puede publicar salidas. Renueve los documentos y solicite la revisión.",
+      "en": "The agency has expired documents and cannot publish departures. Renew the documents and request a review."
+    }
+  },
+  {
+    "slug": "documents-incomplete",
+    "status": 409,
+    "title": {
+      "es": "Documentos incompletos",
+      "en": "Incomplete documents"
+    },
+    "explanation": {
+      "es": "Faltan documentos obligatorios o están vencidos. Suba los documentos faltantes antes de continuar.",
+      "en": "Required documents are missing or expired. Upload the missing documents before continuing."
+    }
+  },
+  {
+    "slug": "document-file-required",
+    "status": 400,
+    "title": {
+      "es": "Archivo del documento requerido",
+      "en": "Document file required"
+    },
+    "explanation": {
+      "es": "La solicitud no incluyó el archivo en el campo file. Adjunte el documento y envíelo de nuevo.",
+      "en": "The request did not include the file in the file field. Attach the document and send it again."
+    }
+  },
+  {
+    "slug": "invalid-document-file",
+    "status": 400,
+    "title": {
+      "es": "Archivo de documento no válido",
+      "en": "Invalid document file"
+    },
+    "explanation": {
+      "es": "Solo se aceptan archivos PDF, JPG o PNG con contenido válido. Convierta el archivo a uno de esos formatos.",
+      "en": "Only PDF, JPG or PNG files with valid content are accepted. Convert the file to one of those formats."
+    }
+  },
+  {
+    "slug": "document-expired",
+    "status": 400,
+    "title": {
+      "es": "Documento vencido",
+      "en": "Document expired"
+    },
+    "explanation": {
+      "es": "La fecha de vencimiento indicada ya pasó. Suba un documento vigente.",
+      "en": "The expiry date given has already passed. Upload a current document."
+    }
+  },
+  {
+    "slug": "document-not-found",
+    "status": 404,
+    "title": {
+      "es": "Documento no encontrado",
+      "en": "Document not found"
+    },
+    "explanation": {
+      "es": "No existe el documento solicitado. Verifique el identificador.",
+      "en": "The requested document does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "file-not-found",
+    "status": 404,
+    "title": {
+      "es": "Archivo no encontrado",
+      "en": "File not found"
+    },
+    "explanation": {
+      "es": "El archivo ya no está almacenado o nunca existió. Suba el archivo de nuevo si es necesario.",
+      "en": "The file is no longer stored or never existed. Upload the file again if needed."
+    }
+  },
+  {
+    "slug": "review-already-decided",
+    "status": 400,
+    "title": {
+      "es": "Revisión ya decidida",
+      "en": "Review already decided"
+    },
+    "explanation": {
+      "es": "La revisión de documentos ya tiene una decisión final. Actualice la pantalla para ver el estado actual.",
+      "en": "The document review already has a final decision. Refresh the screen to see the current status."
+    }
+  },
+  {
+    "slug": "review-not-available",
+    "status": 400,
+    "title": {
+      "es": "Revisión no disponible",
+      "en": "Review not available"
+    },
+    "explanation": {
+      "es": "No hay una revisión abierta para este perfil. Verifique que el proveedor haya enviado su solicitud.",
+      "en": "There is no open review for this profile. Check that the provider has submitted the request."
+    }
+  },
+  {
+    "slug": "credential-type-required",
+    "status": 400,
+    "title": {
+      "es": "Tipo de credencial requerido",
+      "en": "Credential type required"
+    },
+    "explanation": {
+      "es": "El guía debe indicar su credencial profesional antes de continuar. Seleccione SIRETUR o FEBOGUIT.",
+      "en": "The guide must state their professional credential before continuing. Select SIRETUR or FEBOGUIT."
+    }
+  },
+  {
+    "slug": "interview-already-scheduled",
+    "status": 409,
+    "title": {
+      "es": "Entrevista ya agendada",
+      "en": "Interview already scheduled"
+    },
+    "explanation": {
+      "es": "Ya existe una entrevista pendiente para este proveedor. Registre su resultado o cancélela antes de agendar otra.",
+      "en": "A pending interview already exists for this provider. Record its result or cancel it before scheduling another."
+    }
+  },
+  {
+    "slug": "interview-already-closed",
+    "status": 409,
+    "title": {
+      "es": "Entrevista ya cerrada",
+      "en": "Interview already closed"
+    },
+    "explanation": {
+      "es": "La entrevista ya tiene resultado o fue cancelada. Actualice la pantalla para ver su estado.",
+      "en": "The interview already has a result or was cancelled. Refresh the screen to see its status."
+    }
+  },
+  {
+    "slug": "interview-date-in-past",
+    "status": 400,
+    "title": {
+      "es": "Fecha de entrevista en el pasado",
+      "en": "Interview date in the past"
+    },
+    "explanation": {
+      "es": "La fecha de la entrevista debe ser posterior al momento actual. Elija una fecha futura.",
+      "en": "The interview date must be later than the current moment. Choose a future date."
+    }
+  },
+  {
+    "slug": "invalid-meeting-link",
+    "status": 400,
+    "title": {
+      "es": "Enlace de reunión no válido",
+      "en": "Invalid meeting link"
+    },
+    "explanation": {
+      "es": "Una entrevista virtual requiere un enlace https válido. Revise la dirección ingresada.",
+      "en": "A virtual interview requires a valid https link. Check the address entered."
+    }
+  },
+  {
+    "slug": "premises-not-visited",
+    "status": 400,
+    "title": {
+      "es": "Local sin visitar",
+      "en": "Premises not visited"
+    },
+    "explanation": {
+      "es": "Para aprobar una agencia en entrevista presencial se debe confirmar la visita al local. Indique el resultado de la visita.",
+      "en": "To approve an agency after an in-person interview, the visit to its premises must be confirmed. Record the visit result."
+    }
+  },
+  {
+    "slug": "interview-required",
+    "status": 409,
+    "title": {
+      "es": "Entrevista requerida",
+      "en": "Interview required"
+    },
+    "explanation": {
+      "es": "No se puede aprobar sin una entrevista aprobada. Registre una entrevista satisfactoria primero.",
+      "en": "Approval is not possible without a passed interview. Record a satisfactory interview first."
+    }
+  },
+  {
+    "slug": "interview-pending",
+    "status": 409,
+    "title": {
+      "es": "Entrevista pendiente de resultado",
+      "en": "Interview awaiting result"
+    },
+    "explanation": {
+      "es": "Hay una entrevista agendada sin resultado. Registre el resultado antes de decidir.",
+      "en": "There is a scheduled interview without a result. Record the result before deciding."
+    }
+  },
+  {
+    "slug": "interview-failed",
+    "status": 409,
+    "title": {
+      "es": "Última entrevista no satisfactoria",
+      "en": "Last interview failed"
+    },
+    "explanation": {
+      "es": "La última entrevista no fue satisfactoria. Agende otra o rechace la solicitud.",
+      "en": "The last interview was not satisfactory. Schedule another one or reject the request."
+    }
+  },
+  {
+    "slug": "interview-after-alert",
+    "status": 409,
+    "title": {
+      "es": "Entrevista nueva requerida por alertas",
+      "en": "New interview required after alerts"
+    },
+    "explanation": {
+      "es": "El análisis de los documentos tiene alertas posteriores a la última entrevista. Registre una nueva entrevista antes de aprobar.",
+      "en": "The document analysis has alerts raised after the last interview. Record a new interview before approving."
+    }
+  },
+  {
+    "slug": "route-not-found",
+    "status": 404,
+    "title": {
+      "es": "Ruta no encontrada",
+      "en": "Route not found"
+    },
+    "explanation": {
+      "es": "La ruta solicitada no existe o no está publicada. Vuelva al catálogo de rutas.",
+      "en": "The requested route does not exist or is not published. Go back to the route catalog."
+    }
+  },
+  {
+    "slug": "route-photo-not-found",
+    "status": 404,
+    "title": {
+      "es": "Foto de ruta no encontrada",
+      "en": "Route photo not found"
+    },
+    "explanation": {
+      "es": "La foto indicada no pertenece a la ruta o ya fue eliminada. Actualice la galería.",
+      "en": "The given photo does not belong to the route or was already deleted. Refresh the gallery."
+    }
+  },
+  {
+    "slug": "point-of-interest-not-found",
+    "status": 404,
+    "title": {
+      "es": "Punto de interés no encontrado",
+      "en": "Point of interest not found"
+    },
+    "explanation": {
+      "es": "El punto de interés no existe en esta ruta. Verifique el identificador.",
+      "en": "The point of interest does not exist on this route. Check the identifier."
+    }
+  },
+  {
+    "slug": "species-not-found",
+    "status": 404,
+    "title": {
+      "es": "Especie no encontrada",
+      "en": "Species not found"
+    },
+    "explanation": {
+      "es": "La especie solicitada no existe. Verifique el identificador.",
+      "en": "The requested species does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "gear-recommendation-not-found",
+    "status": 404,
+    "title": {
+      "es": "Recomendación de equipo no encontrada",
+      "en": "Gear recommendation not found"
+    },
+    "explanation": {
+      "es": "La recomendación de equipo no existe. Verifique el identificador.",
+      "en": "The gear recommendation does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "route-not-ready",
+    "status": 400,
+    "title": {
+      "es": "Ruta incompleta",
+      "en": "Route not ready"
+    },
+    "explanation": {
+      "es": "La ruta aún no cumple los requisitos para publicarse, por ejemplo falta el trazado o las fotos. Complete la información pendiente.",
+      "en": "The route does not yet meet the requirements to be published, for example the track or photos are missing. Complete the pending information."
+    }
+  },
+  {
+    "slug": "invalid-start-window",
+    "status": 400,
+    "title": {
+      "es": "Ventana de inicio no válida",
+      "en": "Invalid start window"
+    },
+    "explanation": {
+      "es": "La hora inicial de la ventana de salida debe ser anterior a la final. Corrija los horarios.",
+      "en": "The start of the departure window must be earlier than its end. Correct the times."
+    }
+  },
+  {
+    "slug": "invalid-itinerary-stop",
+    "status": 400,
+    "title": {
+      "es": "Parada del itinerario no válida",
+      "en": "Invalid itinerary stop"
+    },
+    "explanation": {
+      "es": "La parada indicada no corresponde a la ruta o tiene un orden repetido. Revise el itinerario.",
+      "en": "The given stop does not belong to the route or has a repeated order. Review the itinerary."
+    }
+  },
+  {
+    "slug": "gpx-file-required",
+    "status": 400,
+    "title": {
+      "es": "Archivo GPX requerido",
+      "en": "GPX file required"
+    },
+    "explanation": {
+      "es": "La solicitud no incluyó el archivo GPX en el campo file. Adjunte el trazado y envíelo de nuevo.",
+      "en": "The request did not include the GPX file in the file field. Attach the track and send it again."
+    }
+  },
+  {
+    "slug": "invalid-gpx",
+    "status": 400,
+    "title": {
+      "es": "Archivo GPX no válido",
+      "en": "Invalid GPX file"
+    },
+    "explanation": {
+      "es": "El archivo no es un GPX válido o no contiene puntos de trazado. Exporte el trazado de nuevo desde su aplicación.",
+      "en": "The file is not a valid GPX or has no track points. Export the track again from your app."
+    }
+  },
+  {
+    "slug": "weather-unavailable",
+    "status": 503,
+    "title": {
+      "es": "Pronóstico del clima no disponible",
+      "en": "Weather forecast unavailable"
+    },
+    "explanation": {
+      "es": "El proveedor del clima no respondió y no hay datos guardados. Intente de nuevo más tarde.",
+      "en": "The weather provider did not answer and there is no cached data. Try again later."
+    }
+  },
+  {
+    "slug": "guide-not-found",
+    "status": 404,
+    "title": {
+      "es": "Guía no encontrado",
+      "en": "Guide not found"
+    },
+    "explanation": {
+      "es": "El guía solicitado no existe o no está habilitado. Elija otro guía.",
+      "en": "The requested guide does not exist or is not enabled. Choose another guide."
+    }
+  },
+  {
+    "slug": "guide-route-not-found",
+    "status": 404,
+    "title": {
+      "es": "Ruta del guía no encontrada",
+      "en": "Guide route not found"
+    },
+    "explanation": {
+      "es": "El guía no tiene registrada esa ruta. Verifique la solicitud.",
+      "en": "The guide has no such route registered. Check the request."
+    }
+  },
+  {
+    "slug": "guide-route-already-requested",
+    "status": 409,
+    "title": {
+      "es": "Ruta ya solicitada",
+      "en": "Route already requested"
+    },
+    "explanation": {
+      "es": "El guía ya pidió autorización para esa ruta. Espere la respuesta de la administración.",
+      "en": "The guide has already asked for authorization for that route. Wait for the administration response."
+    }
+  },
+  {
+    "slug": "guide-not-authorized-for-route",
+    "status": 400,
+    "title": {
+      "es": "Guía no autorizado para la ruta",
+      "en": "Guide not authorized for the route"
+    },
+    "explanation": {
+      "es": "El guía elegido no tiene autorización vigente para esa ruta. Elija otro guía o ruta.",
+      "en": "The chosen guide has no current authorization for that route. Choose another guide or route."
+    }
+  },
+  {
+    "slug": "available-date-not-found",
+    "status": 404,
+    "title": {
+      "es": "Fecha disponible no encontrada",
+      "en": "Available date not found"
+    },
+    "explanation": {
+      "es": "La fecha de disponibilidad no existe. Actualice su agenda.",
+      "en": "The availability date does not exist. Refresh your schedule."
+    }
+  },
+  {
+    "slug": "commitment-not-found",
+    "status": 404,
+    "title": {
+      "es": "Compromiso no encontrado",
+      "en": "Commitment not found"
+    },
+    "explanation": {
+      "es": "El compromiso de agenda no existe. Actualice su agenda.",
+      "en": "The schedule commitment does not exist. Refresh your schedule."
+    }
+  },
+  {
+    "slug": "commitment-overlaps-booking",
+    "status": 409,
+    "title": {
+      "es": "Compromiso cruzado con una reserva",
+      "en": "Commitment overlaps a booking"
+    },
+    "explanation": {
+      "es": "El periodo se cruza con una reserva existente. Elija fechas que no coincidan con reservas.",
+      "en": "The period overlaps an existing booking. Choose dates that do not coincide with bookings."
+    }
+  },
+  {
+    "slug": "date-in-past",
+    "status": 400,
+    "title": {
+      "es": "Fecha en el pasado",
+      "en": "Date in the past"
+    },
+    "explanation": {
+      "es": "La fecha indicada ya pasó. Elija una fecha futura.",
+      "en": "The given date has already passed. Choose a future date."
+    }
+  },
+  {
+    "slug": "invalid-date-range",
+    "status": 400,
+    "title": {
+      "es": "Rango de fechas no válido",
+      "en": "Invalid date range"
+    },
+    "explanation": {
+      "es": "La fecha inicial debe ser anterior o igual a la final. Corrija el rango.",
+      "en": "The start date must be earlier than or equal to the end date. Correct the range."
+    }
+  },
+  {
+    "slug": "invalid-time-range",
+    "status": 400,
+    "title": {
+      "es": "Rango de horas no válido",
+      "en": "Invalid time range"
+    },
+    "explanation": {
+      "es": "Cada ventana horaria debe comenzar antes de terminar. Corrija los horarios.",
+      "en": "Each time window must start before it ends. Correct the times."
+    }
+  },
+  {
+    "slug": "overlapping-slots",
+    "status": 400,
+    "title": {
+      "es": "Ventanas horarias cruzadas",
+      "en": "Overlapping time windows"
+    },
+    "explanation": {
+      "es": "Dos ventanas del mismo día se cruzan. Ajuste los horarios para que no coincidan.",
+      "en": "Two windows of the same day overlap. Adjust the times so they do not coincide."
+    }
+  },
+  {
+    "slug": "agency-not-found",
+    "status": 404,
+    "title": {
+      "es": "Agencia no encontrada",
+      "en": "Agency not found"
+    },
+    "explanation": {
+      "es": "La agencia solicitada no existe o no está habilitada. Verifique el identificador.",
+      "en": "The requested agency does not exist or is not enabled. Check the identifier."
+    }
+  },
+  {
+    "slug": "booking-not-found",
+    "status": 404,
+    "title": {
+      "es": "Reserva no encontrada",
+      "en": "Booking not found"
+    },
+    "explanation": {
+      "es": "La reserva no existe o no pertenece a su cuenta. Revise su lista de reservas.",
+      "en": "The booking does not exist or does not belong to your account. Check your booking list."
+    }
+  },
+  {
+    "slug": "booking-already-requested",
+    "status": 409,
+    "title": {
+      "es": "Reserva ya solicitada",
+      "en": "Booking already requested"
+    },
+    "explanation": {
+      "es": "Ya existe una solicitud suya para esa fecha con el mismo guía. Espere la respuesta o cancele la anterior.",
+      "en": "You already have a request for that date with the same guide. Wait for the answer or cancel the previous one."
+    }
+  },
+  {
+    "slug": "invalid-booking-status",
+    "status": 409,
+    "title": {
+      "es": "Estado de reserva no permite la acción",
+      "en": "Booking status does not allow the action"
+    },
+    "explanation": {
+      "es": "La reserva está en un estado que no admite esta operación. Actualice la pantalla para ver su estado actual.",
+      "en": "The booking is in a state that does not support this operation. Refresh the screen to see its current status."
+    }
+  },
+  {
+    "slug": "guide-not-available",
+    "status": 409,
+    "title": {
+      "es": "Guía no disponible",
+      "en": "Guide not available"
+    },
+    "explanation": {
+      "es": "El guía no está disponible en esa fecha u horario. Elija otra fecha u otro guía.",
+      "en": "The guide is not available on that date or time. Choose another date or guide."
+    }
+  },
+  {
+    "slug": "too-many-people",
+    "status": 400,
+    "title": {
+      "es": "Demasiadas personas",
+      "en": "Too many people"
+    },
+    "explanation": {
+      "es": "El grupo supera el máximo permitido para una reserva con guía. Reduzca el número de personas.",
+      "en": "The group exceeds the maximum allowed for a guided booking. Reduce the number of people."
+    }
+  },
+  {
+    "slug": "start-time-outside-window",
+    "status": 400,
+    "title": {
+      "es": "Hora de inicio fuera de la ventana",
+      "en": "Start time outside the window"
+    },
+    "explanation": {
+      "es": "La hora elegida está fuera de la ventana de salida de la ruta. Elija una hora dentro del rango permitido.",
+      "en": "The chosen time is outside the route departure window. Choose a time within the allowed range."
+    }
+  },
+  {
+    "slug": "insufficient-advance",
+    "status": 400,
+    "title": {
+      "es": "Anticipación insuficiente",
+      "en": "Insufficient advance notice"
+    },
+    "explanation": {
+      "es": "La reserva requiere más anticipación mínima. Elija una fecha más lejana.",
+      "en": "The booking requires a longer minimum advance notice. Choose a later date."
+    }
+  },
+  {
+    "slug": "response-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Plazo de respuesta cerrado",
+      "en": "Response window closed"
+    },
+    "explanation": {
+      "es": "El plazo para responder la solicitud terminó. Genere una nueva solicitud si todavía es necesario.",
+      "en": "The deadline to answer the request has ended. Create a new request if it is still needed."
+    }
+  },
+  {
+    "slug": "reschedule-already-pending",
+    "status": 409,
+    "title": {
+      "es": "Reprogramación ya pendiente",
+      "en": "Reschedule already pending"
+    },
+    "explanation": {
+      "es": "Ya existe una reprogramación sin respuesta para esta reserva. Espere la decisión antes de pedir otra.",
+      "en": "A reschedule without an answer already exists for this booking. Wait for the decision before asking for another."
+    }
+  },
+  {
+    "slug": "reschedule-not-found",
+    "status": 404,
+    "title": {
+      "es": "Reprogramación no encontrada",
+      "en": "Reschedule not found"
+    },
+    "explanation": {
+      "es": "La solicitud de reprogramación no existe. Actualice la pantalla.",
+      "en": "The reschedule request does not exist. Refresh the screen."
+    }
+  },
+  {
+    "slug": "reschedule-closed",
+    "status": 409,
+    "title": {
+      "es": "Reprogramación ya resuelta",
+      "en": "Reschedule already resolved"
+    },
+    "explanation": {
+      "es": "La reprogramación ya fue aceptada, rechazada o venció. Actualice la pantalla para ver el resultado.",
+      "en": "The reschedule was already accepted, rejected or has expired. Refresh the screen to see the outcome."
+    }
+  },
+  {
+    "slug": "reschedule-too-late",
+    "status": 409,
+    "title": {
+      "es": "Reprogramación fuera de plazo",
+      "en": "Reschedule too late"
+    },
+    "explanation": {
+      "es": "Ya pasó el plazo para pedir una reprogramación de esta reserva. Considere cancelar según la política vigente.",
+      "en": "The deadline to ask for a reschedule of this booking has passed. Consider cancelling under the current policy."
+    }
+  },
+  {
+    "slug": "same-date",
+    "status": 400,
+    "title": {
+      "es": "Misma fecha de la reserva",
+      "en": "Same booking date"
+    },
+    "explanation": {
+      "es": "La nueva fecha es igual a la actual. Elija una fecha distinta.",
+      "en": "The new date is the same as the current one. Choose a different date."
+    }
+  },
+  {
+    "slug": "reconfirmation-not-open",
+    "status": 409,
+    "title": {
+      "es": "Reconfirmación aún no abierta",
+      "en": "Reconfirmation not open yet"
+    },
+    "explanation": {
+      "es": "La reconfirmación del tour solo se abre cerca de la fecha de salida. Vuelva a intentarlo dentro del plazo.",
+      "en": "Tour reconfirmation only opens close to the departure date. Try again within the allowed period."
+    }
+  },
+  {
+    "slug": "already-reconfirmed",
+    "status": 409,
+    "title": {
+      "es": "Tour ya reconfirmado",
+      "en": "Tour already reconfirmed"
+    },
+    "explanation": {
+      "es": "La reserva ya fue reconfirmada. No necesita repetir la acción.",
+      "en": "The booking was already reconfirmed. You do not need to repeat the action."
+    }
+  },
+  {
+    "slug": "start-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Ventana de inicio cerrada",
+      "en": "Start window closed"
+    },
+    "explanation": {
+      "es": "Aún no es momento de iniciar el tour o el plazo ya terminó. Intente dentro de la ventana permitida.",
+      "en": "It is not yet time to start the tour or the period has ended. Try within the allowed window."
+    }
+  },
+  {
+    "slug": "already-started",
+    "status": 409,
+    "title": {
+      "es": "Tour ya iniciado",
+      "en": "Tour already started"
+    },
+    "explanation": {
+      "es": "El tour ya fue marcado como iniciado. Actualice la pantalla para ver su estado.",
+      "en": "The tour was already marked as started. Refresh the screen to see its status."
+    }
+  },
+  {
+    "slug": "tour-already-started",
+    "status": 409,
+    "title": {
+      "es": "El tour ya comenzó",
+      "en": "The tour has already started"
+    },
+    "explanation": {
+      "es": "Esta acción no se permite una vez iniciado el tour. Contacte a soporte si necesita ayuda.",
+      "en": "This action is not allowed once the tour has started. Contact support if you need help."
+    }
+  },
+  {
+    "slug": "no-show-report-not-allowed",
+    "status": 409,
+    "title": {
+      "es": "Reporte de ausencia no permitido",
+      "en": "No-show report not allowed"
+    },
+    "explanation": {
+      "es": "Todavía no se puede reportar la ausencia o la reserva no está en el estado requerido. Intente cuando corresponda.",
+      "en": "The no-show cannot be reported yet or the booking is not in the required status. Try when it applies."
+    }
+  },
+  {
+    "slug": "dispute-not-found",
+    "status": 404,
+    "title": {
+      "es": "Disputa no encontrada",
+      "en": "Dispute not found"
+    },
+    "explanation": {
+      "es": "La disputa solicitada no existe. Verifique el identificador.",
+      "en": "The requested dispute does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "dispute-already-open",
+    "status": 409,
+    "title": {
+      "es": "Disputa ya abierta",
+      "en": "Dispute already open"
+    },
+    "explanation": {
+      "es": "Ya existe una disputa abierta para esta reserva. Espere la decisión de la administración.",
+      "en": "A dispute is already open for this booking. Wait for the administration decision."
+    }
+  },
+  {
+    "slug": "dispute-resolved",
+    "status": 409,
+    "title": {
+      "es": "Disputa ya resuelta",
+      "en": "Dispute already resolved"
+    },
+    "explanation": {
+      "es": "La disputa ya tiene una decisión. Actualice la pantalla para ver el resultado.",
+      "en": "The dispute already has a decision. Refresh the screen to see the outcome."
+    }
+  },
+  {
+    "slug": "help-not-found",
+    "status": 404,
+    "title": {
+      "es": "Solicitud de ayuda no encontrada",
+      "en": "Help request not found"
+    },
+    "explanation": {
+      "es": "La solicitud de ayuda no existe. Verifique el identificador.",
+      "en": "The help request does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "help-already-open",
+    "status": 409,
+    "title": {
+      "es": "Ayuda ya solicitada",
+      "en": "Help already requested"
+    },
+    "explanation": {
+      "es": "Ya hay una solicitud de ayuda abierta para este tour. Espere la atención de soporte.",
+      "en": "A help request is already open for this tour. Wait for support to attend it."
+    }
+  },
+  {
+    "slug": "help-already-attended",
+    "status": 409,
+    "title": {
+      "es": "Ayuda ya atendida",
+      "en": "Help already attended"
+    },
+    "explanation": {
+      "es": "La solicitud de ayuda ya fue atendida. Actualice la pantalla para ver el estado.",
+      "en": "The help request was already attended. Refresh the screen to see the status."
+    }
+  },
+  {
+    "slug": "help-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Ayuda fuera de horario",
+      "en": "Help window closed"
+    },
+    "explanation": {
+      "es": "La ayuda solo puede pedirse mientras el tour está en curso. Intente dentro del periodo permitido.",
+      "en": "Help can only be requested while the tour is in progress. Try within the allowed period."
+    }
+  },
+  {
+    "slug": "departure-not-found",
+    "status": 404,
+    "title": {
+      "es": "Salida grupal no encontrada",
+      "en": "Departure not found"
+    },
+    "explanation": {
+      "es": "La salida grupal no existe o no está publicada. Vuelva al listado de salidas.",
+      "en": "The group departure does not exist or is not published. Go back to the departure list."
+    }
+  },
+  {
+    "slug": "departure-closed",
+    "status": 409,
+    "title": {
+      "es": "Salida cerrada a inscripciones",
+      "en": "Departure closed to enrollment"
+    },
+    "explanation": {
+      "es": "La salida ya no admite inscripciones. Elija otra salida disponible.",
+      "en": "The departure no longer accepts enrollments. Choose another available departure."
+    }
+  },
+  {
+    "slug": "departure-too-soon",
+    "status": 400,
+    "title": {
+      "es": "Salida demasiado próxima",
+      "en": "Departure too soon"
+    },
+    "explanation": {
+      "es": "La fecha de salida no deja el tiempo mínimo para cerrar inscripciones. Elija una fecha más lejana.",
+      "en": "The departure date does not leave the minimum time to close enrollment. Choose a later date."
+    }
+  },
+  {
+    "slug": "already-joined",
+    "status": 409,
+    "title": {
+      "es": "Ya inscrito en la salida",
+      "en": "Already joined"
+    },
+    "explanation": {
+      "es": "Su cuenta ya está inscrita en esta salida. Revise sus reservas.",
+      "en": "Your account is already enrolled in this departure. Check your bookings."
+    }
+  },
+  {
+    "slug": "not-enough-seats",
+    "status": 409,
+    "title": {
+      "es": "Cupos insuficientes",
+      "en": "Not enough seats"
+    },
+    "explanation": {
+      "es": "La salida no tiene cupos para el número de personas solicitado. Reduzca el grupo o elija otra salida.",
+      "en": "The departure does not have seats for the requested number of people. Reduce the group or choose another departure."
+    }
+  },
+  {
+    "slug": "price-below-minimum",
+    "status": 400,
+    "title": {
+      "es": "Precio por debajo del mínimo",
+      "en": "Price below the minimum"
+    },
+    "explanation": {
+      "es": "El precio por persona es menor al mínimo definido para la ruta. Suba el precio al menos hasta el mínimo.",
+      "en": "The price per person is lower than the minimum set for the route. Raise the price to at least the minimum."
+    }
+  },
+  {
+    "slug": "invalid-group-size",
+    "status": 400,
+    "title": {
+      "es": "Tamaño de grupo no válido",
+      "en": "Invalid group size"
+    },
+    "explanation": {
+      "es": "El cupo mínimo o máximo está fuera del rango permitido para la ruta. Ajuste el tamaño del grupo.",
+      "en": "The minimum or maximum capacity is outside the allowed range for the route. Adjust the group size."
+    }
+  },
+  {
+    "slug": "payment-not-found",
+    "status": 404,
+    "title": {
+      "es": "Pago no encontrado",
+      "en": "Payment not found"
+    },
+    "explanation": {
+      "es": "El pago no existe o no corresponde a la reserva. Verifique el identificador.",
+      "en": "The payment does not exist or does not belong to the booking. Check the identifier."
+    }
+  },
+  {
+    "slug": "payment-not-completed",
+    "status": 409,
+    "title": {
+      "es": "Pago no completado",
+      "en": "Payment not completed"
+    },
+    "explanation": {
+      "es": "El proveedor de pagos aún no confirma el cobro. Complete la aprobación en la ventana de pago e intente de nuevo.",
+      "en": "The payment provider has not confirmed the charge yet. Complete the approval in the payment window and try again."
+    }
+  },
+  {
+    "slug": "payment-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Plazo de pago vencido",
+      "en": "Payment window closed"
+    },
+    "explanation": {
+      "es": "El plazo para pagar la reserva terminó. Genere una nueva solicitud.",
+      "en": "The deadline to pay for the booking has ended. Create a new request."
+    }
+  },
+  {
+    "slug": "payment-provider-error",
+    "status": 502,
+    "title": {
+      "es": "Error del proveedor de pagos",
+      "en": "Payment provider error"
+    },
+    "explanation": {
+      "es": "El proveedor de pagos rechazó o no pudo procesar la operación. No se realizó ningún cobro. Intente de nuevo más tarde.",
+      "en": "The payment provider rejected or could not process the operation. No charge was made. Try again later."
+    }
+  },
+  {
+    "slug": "payout-not-found",
+    "status": 404,
+    "title": {
+      "es": "Liquidación no encontrada",
+      "en": "Payout not found"
+    },
+    "explanation": {
+      "es": "La liquidación no existe. Verifique el identificador.",
+      "en": "The payout does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "payout-not-ready",
+    "status": 409,
+    "title": {
+      "es": "Liquidación aún no disponible",
+      "en": "Payout not ready"
+    },
+    "explanation": {
+      "es": "La liquidación todavía no cumple el plazo para pagarse. Intente cuando termine el periodo de retención.",
+      "en": "The payout does not yet meet the period to be paid. Try when the holding period ends."
+    }
+  },
+  {
+    "slug": "payout-already-paid",
+    "status": 409,
+    "title": {
+      "es": "Liquidación ya pagada",
+      "en": "Payout already paid"
+    },
+    "explanation": {
+      "es": "La liquidación ya fue marcada como pagada. Actualice la pantalla.",
+      "en": "The payout was already marked as paid. Refresh the screen."
+    }
+  },
+  {
+    "slug": "payout-on-hold",
+    "status": 409,
+    "title": {
+      "es": "Liquidación retenida",
+      "en": "Payout on hold"
+    },
+    "explanation": {
+      "es": "Un reclamo abierto retiene la liquidación. Resuelva el reclamo para liberarla.",
+      "en": "An open complaint is holding the payout. Resolve the complaint to release it."
+    }
+  },
+  {
+    "slug": "complaint-not-found",
+    "status": 404,
+    "title": {
+      "es": "Reclamo no encontrado",
+      "en": "Complaint not found"
+    },
+    "explanation": {
+      "es": "El reclamo no existe. Verifique el identificador.",
+      "en": "The complaint does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "complaint-already-exists",
+    "status": 409,
+    "title": {
+      "es": "Reclamo ya registrado",
+      "en": "Complaint already exists"
+    },
+    "explanation": {
+      "es": "Ya existe un reclamo para esta reserva. Revise su estado.",
+      "en": "A complaint already exists for this booking. Check its status."
+    }
+  },
+  {
+    "slug": "complaint-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Plazo de reclamo cerrado",
+      "en": "Complaint window closed"
+    },
+    "explanation": {
+      "es": "Aún no se puede reclamar o el plazo ya terminó. Intente dentro del periodo permitido.",
+      "en": "A complaint cannot be filed yet or the period has ended. Try within the allowed period."
+    }
+  },
+  {
+    "slug": "complaint-tour-running",
+    "status": 409,
+    "title": {
+      "es": "Tour todavía en curso",
+      "en": "Tour still running"
+    },
+    "explanation": {
+      "es": "No se puede reclamar mientras el tour sigue en curso. Espere a que termine.",
+      "en": "A complaint cannot be filed while the tour is still running. Wait until it ends."
+    }
+  },
+  {
+    "slug": "complaint-resolved",
+    "status": 409,
+    "title": {
+      "es": "Reclamo ya resuelto",
+      "en": "Complaint already resolved"
+    },
+    "explanation": {
+      "es": "El reclamo ya tiene una decisión. Actualice la pantalla para ver el resultado.",
+      "en": "The complaint already has a decision. Refresh the screen to see the outcome."
+    }
+  },
+  {
+    "slug": "complaint-options-not-allowed",
+    "status": 400,
+    "title": {
+      "es": "Opciones de resolución no permitidas",
+      "en": "Resolution options not allowed"
+    },
+    "explanation": {
+      "es": "Las opciones indicadas no se pueden usar con esta decisión del reclamo. Quite las opciones sobrantes.",
+      "en": "The given options cannot be used with this complaint decision. Remove the extra options."
+    }
+  },
+  {
+    "slug": "refund-percent-required",
+    "status": 400,
+    "title": {
+      "es": "Porcentaje de reembolso requerido",
+      "en": "Refund percentage required"
+    },
+    "explanation": {
+      "es": "La decisión elegida requiere indicar el porcentaje de reembolso. Ingrese un valor entre 0 y 100.",
+      "en": "The chosen decision requires a refund percentage. Enter a value between 0 and 100."
+    }
+  },
+  {
+    "slug": "strike-not-found",
+    "status": 404,
+    "title": {
+      "es": "Sanción no encontrada",
+      "en": "Strike not found"
+    },
+    "explanation": {
+      "es": "La sanción solicitada no existe. Verifique el identificador.",
+      "en": "The requested strike does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "strike-not-active",
+    "status": 409,
+    "title": {
+      "es": "Sanción no activa",
+      "en": "Strike not active"
+    },
+    "explanation": {
+      "es": "La sanción ya no está activa y no se puede modificar. Actualice la pantalla.",
+      "en": "The strike is no longer active and cannot be changed. Refresh the screen."
+    }
+  },
+  {
+    "slug": "cancellation-review-not-found",
+    "status": 404,
+    "title": {
+      "es": "Revisión de cancelación no encontrada",
+      "en": "Cancellation review not found"
+    },
+    "explanation": {
+      "es": "La revisión de cancelación no existe. Verifique el identificador.",
+      "en": "The cancellation review does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "cancellation-review-resolved",
+    "status": 409,
+    "title": {
+      "es": "Revisión de cancelación ya resuelta",
+      "en": "Cancellation review already resolved"
+    },
+    "explanation": {
+      "es": "La revisión ya fue resuelta. Actualice la pantalla para ver el resultado.",
+      "en": "The review was already resolved. Refresh the screen to see the outcome."
+    }
+  },
+  {
+    "slug": "evidence-not-found",
+    "status": 404,
+    "title": {
+      "es": "Evidencia no encontrada",
+      "en": "Evidence not found"
+    },
+    "explanation": {
+      "es": "La cancelación requiere evidencia y no se encontró ninguna. Adjunte el archivo de evidencia.",
+      "en": "The cancellation requires evidence and none was found. Attach the evidence file."
+    }
+  },
+  {
+    "slug": "fine-percent-required",
+    "status": 400,
+    "title": {
+      "es": "Porcentaje de multa requerido",
+      "en": "Fine percentage required"
+    },
+    "explanation": {
+      "es": "La decisión requiere indicar el porcentaje de multa. Ingrese un valor válido.",
+      "en": "The decision requires a fine percentage. Enter a valid value."
+    }
+  },
+  {
+    "slug": "fine-too-high",
+    "status": 400,
+    "title": {
+      "es": "Multa demasiado alta",
+      "en": "Fine too high"
+    },
+    "explanation": {
+      "es": "El porcentaje de multa supera el máximo configurado. Ingrese un porcentaje menor.",
+      "en": "The fine percentage exceeds the configured maximum. Enter a lower percentage."
+    }
+  },
+  {
+    "slug": "fine-not-allowed",
+    "status": 400,
+    "title": {
+      "es": "Multa no permitida",
+      "en": "Fine not allowed"
+    },
+    "explanation": {
+      "es": "Esta decisión no admite multa. Quite el porcentaje de multa.",
+      "en": "This decision does not allow a fine. Remove the fine percentage."
+    }
+  },
+  {
+    "slug": "review-not-found",
+    "status": 404,
+    "title": {
+      "es": "Reseña no encontrada",
+      "en": "Review not found"
+    },
+    "explanation": {
+      "es": "La reseña no existe. Verifique el identificador.",
+      "en": "The review does not exist. Check the identifier."
+    }
+  },
+  {
+    "slug": "review-already-exists",
+    "status": 409,
+    "title": {
+      "es": "Reseña ya registrada",
+      "en": "Review already exists"
+    },
+    "explanation": {
+      "es": "Ya dejó una reseña para esta reserva. Solo se permite una por reserva.",
+      "en": "You already left a review for this booking. Only one per booking is allowed."
+    }
+  },
+  {
+    "slug": "review-window-closed",
+    "status": 409,
+    "title": {
+      "es": "Plazo de reseña cerrado",
+      "en": "Review window closed"
+    },
+    "explanation": {
+      "es": "El plazo para reseñar la reserva terminó. Ya no es posible agregar una reseña.",
+      "en": "The deadline to review the booking has ended. Adding a review is no longer possible."
+    }
+  },
+  {
+    "slug": "hidden-reason-required",
+    "status": 400,
+    "title": {
+      "es": "Motivo de ocultamiento requerido",
+      "en": "Hidden reason required"
+    },
+    "explanation": {
+      "es": "Ocultar una reseña requiere indicar un motivo. Escriba el motivo y envíe de nuevo.",
+      "en": "Hiding a review requires a reason. Write the reason and submit again."
+    }
+  },
+  {
+    "slug": "notification-not-found",
+    "status": 404,
+    "title": {
+      "es": "Aviso no encontrado",
+      "en": "Notification not found"
+    },
+    "explanation": {
+      "es": "El aviso no existe o no pertenece a su cuenta. Actualice la bandeja.",
+      "en": "The notification does not exist or does not belong to your account. Refresh the inbox."
+    }
+  },
+  {
+    "slug": "setting-not-found",
+    "status": 404,
+    "title": {
+      "es": "Parámetro no encontrado",
+      "en": "Setting not found"
+    },
+    "explanation": {
+      "es": "El parámetro de configuración no existe. Verifique la clave indicada.",
+      "en": "The configuration setting does not exist. Check the given key."
+    }
+  },
+  {
+    "slug": "messaging-unavailable",
+    "status": 503,
+    "title": {
+      "es": "Mensajería no disponible",
+      "en": "Messaging unavailable"
+    },
+    "explanation": {
+      "es": "La cola de mensajes no responde en este momento. Intente de nuevo en unos minutos.",
+      "en": "The message queue is not responding right now. Try again in a few minutes."
+    }
+  }
+]

@@ -18,7 +18,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -33,8 +33,8 @@ import { AgencyDeparturesService } from '../services/agency-departures.service.j
 
 @ApiTags('Agencies / Departures')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.AGENCY)
 @Controller('agencies/me/departures')
 export class AgencyDeparturesController {
@@ -43,8 +43,8 @@ export class AgencyDeparturesController {
   @Post()
   @ApiOperation({ summary: 'Publicar una salida grupal' })
   @ApiCreatedResponse({ type: DepartureDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateDepartureDto,
@@ -62,7 +62,7 @@ export class AgencyDeparturesController {
   @Get(':id')
   @ApiOperation({ summary: 'Salida con la lista de inscritos' })
   @ApiOkResponse({ type: AgencyDepartureDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   getOne(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -76,8 +76,8 @@ export class AgencyDeparturesController {
       'Registrar personas que la agencia inscribió fuera de la plataforma',
   })
   @ApiCreatedResponse({ type: AgencyDepartureDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   addManual(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

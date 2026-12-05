@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -289,22 +290,22 @@ describe('Group departures (e2e)', () => {
 
   it('validates price, group size and closing time before publishing', async () => {
     const cheap = await publish({ pricePerPerson: 50 }).expect(400);
-    expect(cheap.body.error).toBe('PRICE_BELOW_MINIMUM');
+    expectProblem(cheap, 'price-below-minimum');
 
     const small = await publish({ minPeople: 2 }).expect(400);
-    expect(small.body.error).toBe('INVALID_GROUP_SIZE');
+    expectProblem(small, 'invalid-group-size');
 
     const soon = await publish({ departureDate: addDays(today, 1) }).expect(
       400,
     );
-    expect(soon.body.error).toBe('DEPARTURE_TOO_SOON');
+    expectProblem(soon, 'departure-too-soon');
 
     const tourist = await request(server)
       .post('/api/agencies/me/departures')
       .set(auth(tokens.a))
       .send({})
       .expect(403);
-    expect(tourist.body.error).toBe('INSUFFICIENT_ROLE');
+    expectProblem(tourist, 'insufficient-role');
   });
 
   it('blocks new departures while an agency document is expired', async () => {
@@ -314,7 +315,7 @@ describe('Group departures (e2e)', () => {
     );
     try {
       const blocked = await publish().expect(403);
-      expect(blocked.body.error).toBe('AGENCY_DOCUMENTS_EXPIRED');
+      expectProblem(blocked, 'agency-documents-expired');
       await request(server)
         .get('/api/agencies/me/departures')
         .set(auth(agencyToken))
@@ -366,10 +367,10 @@ describe('Group departures (e2e)', () => {
     expect(joined.body.agency.legalName).toContain('Andes Grupos');
 
     const twice = await joinDeparture('a', departureId, 1).expect(409);
-    expect(twice.body.error).toBe('ALREADY_JOINED');
+    expectProblem(twice, 'already-joined');
 
     const full = await joinDeparture('b', departureId, 3).expect(409);
-    expect(full.body.error).toBe('NOT_ENOUGH_SEATS');
+    expectProblem(full, 'not-enough-seats');
 
     await pay('a', joined.body.id);
     expect(await bookingStatus('a', joined.body.id)).toBe('CONFIRMED');
@@ -401,7 +402,7 @@ describe('Group departures (e2e)', () => {
     expect(departure.body.status).toBe('CONFIRMED');
 
     const late = await joinDeparture('b', departureIds[0], 1).expect(409);
-    expect(late.body.error).toBe('DEPARTURE_CLOSED');
+    expectProblem(late, 'departure-closed');
   });
 
   it('cancels and refunds everyone when the minimum is not reached', async () => {
@@ -491,7 +492,7 @@ describe('Group departures (e2e)', () => {
       .set(auth(agencyToken))
       .send({ reason: 'Otra vez' })
       .expect(409);
-    expect(again.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(again, 'invalid-booking-status');
   });
 
   it('opens a review for the agency cancellation and fines the agency', async () => {
@@ -627,7 +628,7 @@ describe('Group departures (e2e)', () => {
       .post('/api/auth/login')
       .send({ email: agencyEmail, password: 'Agencia2026' })
       .expect(403);
-    expect(login.body.error).toBe('USER_SUSPENDED');
+    expectProblem(login, 'user-suspended');
 
     const cancelledByJob = await app
       .get(DepartureLifecycleService)

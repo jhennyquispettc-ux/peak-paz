@@ -27,6 +27,22 @@ export class User {
   @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
   emailVerifiedAt: Date | null;
 
+  @Column({
+    name: 'failed_login_count',
+    type: 'integer',
+    default: 0,
+    select: false,
+  })
+  failedLoginCount: number;
+
+  @Column({
+    name: 'locked_until',
+    type: 'timestamptz',
+    nullable: true,
+    select: false,
+  })
+  lockedUntil: Date | null;
+
   @Column({ name: 'first_name', type: 'varchar', length: 80 })
   firstName: string;
 

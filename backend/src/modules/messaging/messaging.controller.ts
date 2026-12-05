@@ -8,7 +8,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../common/dto/problem-details.dto.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../users/users.enums.js';
 import { MessagingPingDto, MessagingStatusDto } from './messaging.dto.js';
@@ -16,8 +16,8 @@ import { MessagingService } from './messaging.service.js';
 
 @ApiTags('Admin / Messaging')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/messaging')
 export class MessagingController {
@@ -36,7 +36,7 @@ export class MessagingController {
     summary: 'Probar la comunicación con el microservicio Python por RabbitMQ',
   })
   @ApiOkResponse({ type: MessagingPingDto })
-  @ApiServiceUnavailableResponse({ type: ErrorResponseDto })
+  @ApiServiceUnavailableResponse({ type: ProblemDetailsDto })
   ping(): Promise<MessagingPingDto> {
     return this.messaging.ping();
   }

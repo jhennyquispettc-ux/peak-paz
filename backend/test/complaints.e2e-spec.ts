@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -345,7 +346,7 @@ describe('Complaints after the tour (e2e)', () => {
       booking.accepted,
       'El guía nos dejó solos en el descenso.',
     ).expect(409);
-    expect(early.body.error).toBe('COMPLAINT_WINDOW_CLOSED');
+    expectProblem(early, 'complaint-window-closed');
 
     await finishTour(booking.accepted, 25 * HOUR);
     await complain(booking.accepted, 'Muy corto').expect(400);
@@ -364,14 +365,14 @@ describe('Complaints after the tour (e2e)', () => {
       booking.accepted,
       'Quiero agregar otro reclamo sobre el mismo tour.',
     ).expect(409);
-    expect(twice.body.error).toBe('COMPLAINT_ALREADY_EXISTS');
+    expectProblem(twice, 'complaint-already-exists');
 
     const payout = await payoutOf(booking.accepted);
     const held = await request(server)
       .patch(`/api/admin/payouts/${payout.id}/paid`)
       .set(auth(adminToken))
       .expect(409);
-    expect(held.body.error).toBe('PAYOUT_ON_HOLD');
+    expectProblem(held, 'payout-on-hold');
   });
 
   it('validates the resolution options', async () => {
@@ -382,12 +383,12 @@ describe('Complaints after the tour (e2e)', () => {
     const missing = await resolve(body.id, { decision: 'ACCEPTED' }).expect(
       400,
     );
-    expect(missing.body.error).toBe('REFUND_PERCENT_REQUIRED');
+    expectProblem(missing, 'refund-percent-required');
     const rejected = await resolve(body.id, {
       decision: 'REJECTED',
       strike: true,
     }).expect(400);
-    expect(rejected.body.error).toBe('COMPLAINT_OPTIONS_NOT_ALLOWED');
+    expectProblem(rejected, 'complaint-options-not-allowed');
   });
 
   it('refunds part of the payment, takes it from the payout and gives a strike', async () => {
@@ -414,7 +415,7 @@ describe('Complaints after the tour (e2e)', () => {
     });
 
     const twice = await resolve(body.id, { decision: 'REJECTED' }).expect(409);
-    expect(twice.body.error).toBe('COMPLAINT_RESOLVED');
+    expectProblem(twice, 'complaint-resolved');
 
     const payout = await payoutOf(booking.accepted);
     expect(payout).toMatchObject({ penaltyDeduction: 75, netAmount: 52.5 });
@@ -456,7 +457,7 @@ describe('Complaints after the tour (e2e)', () => {
       booking.late,
       'Recién ahora puedo escribir sobre el tour que hicimos.',
     ).expect(409);
-    expect(late.body.error).toBe('COMPLAINT_WINDOW_CLOSED');
+    expectProblem(late, 'complaint-window-closed');
   });
 
   it('lets the tourist ask for help during the tour without touching the money', async () => {
@@ -467,14 +468,14 @@ describe('Complaints after the tour (e2e)', () => {
         .set(auth(touristToken))
         .send({ description });
     const early = await ask().expect(409);
-    expect(early.body.error).toBe('HELP_WINDOW_CLOSED');
+    expectProblem(early, 'help-window-closed');
 
     const startsAt = new Date(Date.now() - HOUR);
     await moveTo(booking.during, startsAt, new Date(Date.now() + 4 * HOUR));
     const opened = await ask().expect(201);
     expect(opened.body.status).toBe('OPEN');
     const twice = await ask().expect(409);
-    expect(twice.body.error).toBe('HELP_ALREADY_OPEN');
+    expectProblem(twice, 'help-already-open');
 
     const list = await request(server)
       .get('/api/admin/help-requests')
@@ -515,7 +516,7 @@ describe('Complaints after the tour (e2e)', () => {
     const tooSoon = await resolve(opened.body.id, {
       decision: 'REJECTED',
     }).expect(409);
-    expect(tooSoon.body.error).toBe('COMPLAINT_TOUR_RUNNING');
+    expectProblem(tooSoon, 'complaint-tour-running');
     await finishTour(booking.during, 30 * HOUR);
     const payout = await payoutOf(booking.during);
     expect(payout.stage).toBe('ON_HOLD');
@@ -529,7 +530,7 @@ describe('Complaints after the tour (e2e)', () => {
     const early = await complain(booking.noShow, description, 'NO_SHOW').expect(
       409,
     );
-    expect(early.body.error).toBe('NO_SHOW_REPORT_NOT_ALLOWED');
+    expectProblem(early, 'no-show-report-not-allowed');
 
     const later = new Date(Date.now() - 40 * MINUTE);
     await moveTo(booking.noShow, later, new Date(Date.now() + 4 * HOUR));

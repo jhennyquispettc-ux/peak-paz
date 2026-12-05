@@ -23,7 +23,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import { MAX_DOCUMENT_BYTES } from '../../../common/verification/verification-documents.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
@@ -36,8 +36,8 @@ import { DepartureLifecycleService } from '../services/departure-lifecycle.servi
 
 @ApiTags('Agencies / Departures')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.AGENCY)
 @Controller('agencies/me/departures')
 export class DepartureCancellationController {
@@ -69,9 +69,9 @@ export class DepartureCancellationController {
     },
   })
   @ApiOkResponse({ type: AgencyDepartureDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
-  @ApiBadGatewayResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
+  @ApiBadGatewayResponse({ type: ProblemDetailsDto })
   cancel(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

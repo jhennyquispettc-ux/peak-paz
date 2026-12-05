@@ -20,7 +20,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Public } from '../../auth/decorators/public.decorator.js';
@@ -39,7 +39,7 @@ import {
 import { ReviewsService } from '../services/reviews.service.js';
 
 @ApiTags('Reviews')
-@ApiNotFoundResponse({ type: ErrorResponseDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
 @Controller()
 export class ReviewsController {
   constructor(private readonly reviews: ReviewsService) {}
@@ -52,10 +52,10 @@ export class ReviewsController {
       'Calificar un tour completado de 1 a 5, una sola vez y hasta 30 días después',
   })
   @ApiCreatedResponse({ type: ReviewDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
-  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -69,8 +69,8 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Ver mi reseña de un tour' })
   @ApiOkResponse({ type: ReviewDto })
-  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   getMine(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -109,8 +109,8 @@ export class ReviewsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Listar todas las reseñas, visibles u ocultas' })
   @ApiOkResponse({ type: AdminReviewPageDto })
-  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   listForAdmin(
     @Query() query: AdminReviewQueryDto,
   ): Promise<AdminReviewPageDto> {
@@ -125,9 +125,9 @@ export class ReviewsController {
       'Ocultar o volver a mostrar una reseña. El promedio del guía o la agencia se recalcula',
   })
   @ApiOkResponse({ type: AdminReviewDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
-  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   setVisibility(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

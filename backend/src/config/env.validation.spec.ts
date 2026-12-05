@@ -43,3 +43,37 @@ describe('envValidation', () => {
     expect(check({ ...production, [name]: '' }).error).toBeDefined();
   });
 });
+
+describe('envValidation security and monitoring', () => {
+  it('uses safe defaults in development', () => {
+    const { error, value } = check(base);
+    expect(error).toBeUndefined();
+    expect(value.RATE_LIMIT_ENABLED).toBe(true);
+    expect(value.TRUST_PROXY_HOPS).toBe(0);
+    expect(value.CORS_ORIGINS).toBe('');
+    expect(value.SENTRY_DSN).toBe('');
+  });
+
+  it('disables rate limiting by default in tests', () => {
+    expect(check({ ...base, NODE_ENV: 'test' }).value.RATE_LIMIT_ENABLED).toBe(
+      false,
+    );
+  });
+
+  it('allows enabling rate limiting explicitly in tests', () => {
+    const { value } = check({
+      ...base,
+      NODE_ENV: 'test',
+      RATE_LIMIT_ENABLED: 'true',
+    });
+    expect(value.RATE_LIMIT_ENABLED).toBe(true);
+  });
+
+  it('trusts two proxy hops in production by default', () => {
+    expect(check(production).value.TRUST_PROXY_HOPS).toBe(2);
+  });
+
+  it('rejects an invalid Sentry DSN', () => {
+    expect(check({ ...base, SENTRY_DSN: 'not a url' }).error).toBeDefined();
+  });
+});

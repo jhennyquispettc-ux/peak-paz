@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -223,7 +224,7 @@ describe('Guide bookings (e2e)', () => {
         ],
       })
       .expect(400);
-    expect(overlapping.body.error).toBe('OVERLAPPING_SLOTS');
+    expectProblem(overlapping, 'overlapping-slots');
 
     const schedule = await request(server)
       .put('/api/guides/me/schedule/slots')
@@ -277,32 +278,32 @@ describe('Guide bookings (e2e)', () => {
       .get(`/api/routes/${slug}/guides`)
       .query({ date: day, startTime: '10:00' })
       .expect(400);
-    expect(outsideWindow.body.error).toBe('START_TIME_OUTSIDE_WINDOW');
+    expectProblem(outsideWindow, 'start-time-outside-window');
 
     const booking = await requestBooking(touristAToken, {
       tourDate: blockedDay,
     }).expect(409);
-    expect(booking.body.error).toBe('GUIDE_NOT_AVAILABLE');
+    expectProblem(booking, 'guide-not-available');
   });
 
   it('validates people, start window, advance time and role', async () => {
     const tooMany = await requestBooking(touristAToken, {
       peopleCount: 5,
     }).expect(400);
-    expect(tooMany.body.error).toBe('TOO_MANY_PEOPLE');
+    expectProblem(tooMany, 'too-many-people');
 
     const outside = await requestBooking(touristAToken, {
       startTime: '08:30',
     }).expect(400);
-    expect(outside.body.error).toBe('START_TIME_OUTSIDE_WINDOW');
+    expectProblem(outside, 'start-time-outside-window');
 
     const tooSoon = await requestBooking(touristAToken, {
       tourDate: todayInLaPaz(),
     }).expect(400);
-    expect(tooSoon.body.error).toBe('INSUFFICIENT_ADVANCE');
+    expectProblem(tooSoon, 'insufficient-advance');
 
     const asGuide = await requestBooking(guideToken).expect(403);
-    expect(asGuide.body.error).toBe('INSUFFICIENT_ROLE');
+    expectProblem(asGuide, 'insufficient-role');
   });
 
   it('creates a request with the route price and a response deadline', async () => {
@@ -325,7 +326,7 @@ describe('Guide bookings (e2e)', () => {
     expect(minutes).toBeLessThan(121);
 
     const again = await requestBooking(touristAToken).expect(409);
-    expect(again.body.error).toBe('BOOKING_ALREADY_REQUESTED');
+    expectProblem(again, 'booking-already-requested');
   });
 
   it('lets a second tourist request overlapping dates while nothing is accepted', async () => {
@@ -339,7 +340,7 @@ describe('Guide bookings (e2e)', () => {
       .get(`/api/bookings/${bookingA}`)
       .set(auth(touristBToken))
       .expect(404);
-    expect(hidden.body.error).toBe('BOOKING_NOT_FOUND');
+    expectProblem(hidden, 'booking-not-found');
   });
 
   it('shows the guide the request without the tourist contact data', async () => {
@@ -382,10 +383,10 @@ describe('Guide bookings (e2e)', () => {
       .post(`/api/guides/me/bookings/${bookingA}/accept`)
       .set(auth(guideToken))
       .expect(409);
-    expect(again.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(again, 'invalid-booking-status');
 
     const busy = await requestBooking(touristBToken).expect(409);
-    expect(busy.body.error).toBe('GUIDE_NOT_AVAILABLE');
+    expectProblem(busy, 'guide-not-available');
 
     const listing = await request(server)
       .get(`/api/routes/${slug}/guides`)
@@ -414,7 +415,7 @@ describe('Guide bookings (e2e)', () => {
       .set(auth(touristAToken))
       .send({})
       .expect(409);
-    expect(twice.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(twice, 'invalid-booking-status');
   });
 
   it('lets the guide reject a request with a reason', async () => {
@@ -472,7 +473,7 @@ describe('Guide bookings (e2e)', () => {
       .post(`/api/guides/me/bookings/${unanswered.body.id}/accept`)
       .set(auth(guideToken))
       .expect(409);
-    expect(late.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(late, 'invalid-booking-status');
   });
 
   it('applies a new response window set by the admin', async () => {
@@ -554,7 +555,7 @@ describe('Guide bookings (e2e)', () => {
         .set(auth(guideToken))
         .send({ date: groupDay, timeFrom: '08:00', timeTo: '10:00' })
         .expect(400);
-      expect(overlapping.body.error).toBe('OVERLAPPING_SLOTS');
+      expectProblem(overlapping, 'overlapping-slots');
 
       expect((await guidesAt(groupDay, '07:00')).body).toHaveLength(1);
       expect((await guidesAt(addDays(groupDay, 1), '07:00')).body).toHaveLength(
@@ -582,7 +583,7 @@ describe('Guide bookings (e2e)', () => {
         tourDate: groupDay,
         startTime: '06:00',
       }).expect(409);
-      expect(tooClose.body.error).toBe('GUIDE_NOT_AVAILABLE');
+      expectProblem(tooClose, 'guide-not-available');
     });
 
     it('builds the agenda and protects accepted bookings from new commitments', async () => {
@@ -606,7 +607,7 @@ describe('Guide bookings (e2e)', () => {
           timeTo: '17:00',
         })
         .expect(409);
-      expect(clash.body.error).toBe('COMMITMENT_OVERLAPS_BOOKING');
+      expectProblem(clash, 'commitment-overlaps-booking');
 
       const agenda = await request(server)
         .get('/api/guides/me/agenda')
@@ -632,7 +633,7 @@ describe('Guide bookings (e2e)', () => {
         .query({ from: addDays(groupDay, 1), to: groupDay })
         .set(auth(guideToken))
         .expect(400);
-      expect(wrongRange.body.error).toBe('INVALID_DATE_RANGE');
+      expectProblem(wrongRange, 'invalid-date-range');
     });
   });
 });

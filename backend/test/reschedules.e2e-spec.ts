@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -331,10 +332,10 @@ describe('Date changes proposed by the guide (e2e)', () => {
     const twice = await propose(booking.accepted, addDays(today, 11)).expect(
       409,
     );
-    expect(twice.body.error).toBe('RESCHEDULE_ALREADY_PENDING');
+    expectProblem(twice, 'reschedule-already-pending');
 
     const same = await propose(booking.busy, addDays(today, 12)).expect(400);
-    expect(same.body.error).toBe('SAME_DATE');
+    expectProblem(same, 'same-date');
 
     const seen = await request(server)
       .get(`/api/bookings/${booking.accepted}/reschedules`)
@@ -368,12 +369,12 @@ describe('Date changes proposed by the guide (e2e)', () => {
       )
       .set(auth(touristToken))
       .expect(409);
-    expect(again.body.error).toBe('RESCHEDULE_CLOSED');
+    expectProblem(again, 'reschedule-closed');
   });
 
   it('does not propose a date when the guide is already busy', async () => {
     const busy = await propose(booking.busy, addDays(today, 10)).expect(409);
-    expect(busy.body.error).toBe('GUIDE_NOT_AVAILABLE');
+    expectProblem(busy, 'guide-not-available');
   });
 
   it('refunds the tourist and opens a review when the new date is rejected', async () => {
@@ -415,7 +416,7 @@ describe('Date changes proposed by the guide (e2e)', () => {
       new Date(startsAt.getTime() + 5 * HOUR),
     );
     const late = await propose(booking.late, addDays(today, 22)).expect(409);
-    expect(late.body.error).toBe('RESCHEDULE_TOO_LATE');
+    expectProblem(late, 'reschedule-too-late');
   });
 
   it('expires an unanswered proposal and keeps the original date', async () => {
@@ -437,7 +438,7 @@ describe('Date changes proposed by the guide (e2e)', () => {
       )
       .set(auth(touristToken))
       .expect(409);
-    expect(answer.body.error).toBe('RESCHEDULE_CLOSED');
+    expectProblem(answer, 'reschedule-closed');
 
     const current = await request(server)
       .get(`/api/bookings/${booking.expired}`)

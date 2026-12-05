@@ -2,6 +2,7 @@ import { AccountVerificationService } from '../../verification/verification.serv
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
+import { SecurityEvents } from '../../../common/security/security-events.service.js';
 import { AppConfig } from '../../../config/app.config.js';
 import { RegisterAgencyDto } from '../../agencies/dto/register-agency.dto.js';
 import { AgencyProfilesService } from '../../agencies/services/agency-profiles.service.js';
@@ -15,6 +16,7 @@ import { AuthResponseDto } from '../dto/auth-response.dto.js';
 import { LoginDto } from '../dto/login.dto.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import {
+  AccountLockedException,
   EmailAlreadyRegisteredException,
   InvalidCredentialsException,
   TaxIdAlreadyRegisteredException,
@@ -22,6 +24,9 @@ import {
 } from '../exceptions/auth.exceptions.js';
 import { JwtPayload } from '../types/authenticated-user.js';
 import { PasswordService } from './password.service.js';
+
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MILLISECONDS = 15 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -36,6 +41,7 @@ export class AuthService {
     private readonly dataSource: DataSource,
     private readonly guideProfiles: GuideProfilesService,
     private readonly agencyProfiles: AgencyProfilesService,
+    private readonly events: SecurityEvents,
   ) {
     this.dummyHash = this.passwords.hash('timing-equalizer-password');
   }
@@ -79,20 +85,50 @@ export class AuthService {
     return this.buildSession(saved);
   }
 
-  async login(dto: LoginDto): Promise<AuthResponseDto> {
+  async login(dto: LoginDto, ip: string): Promise<AuthResponseDto> {
     const user = await this.users.findByEmailWithPassword(dto.email);
+    if (user?.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+      this.events.loginFailed(dto.email, ip);
+      throw new AccountLockedException(user.lockedUntil);
+    }
+
     const storedHash = user?.passwordHash ?? (await this.dummyHash);
     const passwordMatches = await this.passwords.verify(
       dto.password,
       storedHash,
     );
 
-    if (!user || !passwordMatches) throw new InvalidCredentialsException();
+    if (!user || !passwordMatches) {
+      throw await this.failedLogin(dto.email, ip, user);
+    }
+    if (user.lockedUntil || user.failedLoginCount) {
+      await this.users.clearLoginFailures(user.id);
+    }
     if (user.status === UserStatus.SUSPENDED) {
       throw new UserSuspendedException();
     }
 
     return this.buildSession(user);
+  }
+
+  private async failedLogin(
+    email: string,
+    ip: string,
+    user: User | null,
+  ): Promise<Error> {
+    this.events.loginFailed(email, ip);
+    if (user) {
+      const lockedUntil = await this.users.recordFailedLogin(
+        user.id,
+        MAX_FAILED_LOGINS,
+        LOCK_MILLISECONDS,
+      );
+      if (lockedUntil) {
+        this.events.accountLocked(email, ip, lockedUntil);
+        return new AccountLockedException(lockedUntil);
+      }
+    }
+    return new InvalidCredentialsException();
   }
 
   private async assertEmailAvailable(email: string): Promise<void> {

@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
@@ -82,7 +83,7 @@ describe('Account verification through RabbitMQ and the Python service', () => {
       .set(auth(tourist.accessToken))
       .send({})
       .expect(403);
-    expect(blocked.body.error).toBe('EMAIL_NOT_VERIFIED');
+    expectProblem(blocked, 'email-not-verified');
     await request(server)
       .post(`/api/departures/${randomUUID()}/bookings`)
       .set(auth(tourist.accessToken))
@@ -188,9 +189,7 @@ describe('Account verification through RabbitMQ and the Python service', () => {
       .set(auth(adminToken))
       .send({ status: 'APPROVED' })
       .expect(400)
-      .expect((response) =>
-        expect(response.body.error).toBe('EMAIL_NOT_VERIFIED'),
-      );
+      .expect((response) => expectProblem(response, 'email-not-verified'));
   });
   it('still requires document approval after confirming the guide email', async () => {
     await request(server)
@@ -206,9 +205,7 @@ describe('Account verification through RabbitMQ and the Python service', () => {
       .get('/api/guides/me/bookings')
       .set(auth(guide.accessToken))
       .expect(403)
-      .expect((response) =>
-        expect(response.body.error).toBe('PROVIDER_NOT_APPROVED'),
-      );
+      .expect((response) => expectProblem(response, 'provider-not-approved'));
     await request(server)
       .post('/api/guides/me/verification-request')
       .set(auth(guide.accessToken))
@@ -297,9 +294,7 @@ describe('Account verification through RabbitMQ and the Python service', () => {
       )
       .set(auth(guide.accessToken))
       .expect(403)
-      .expect((response) =>
-        expect(response.body.error).toBe('DOCUMENTS_IN_REVIEW'),
-      );
+      .expect((response) => expectProblem(response, 'documents-in-review'));
   });
   it('keeps registration durable when RabbitMQ is unavailable', async () => {
     const unavailable = vi

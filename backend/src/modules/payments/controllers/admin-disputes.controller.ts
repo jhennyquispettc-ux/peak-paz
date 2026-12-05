@@ -20,7 +20,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -38,8 +38,8 @@ import { DisputeResolutionService } from '../services/dispute-resolution.service
 
 @ApiTags('Admin / Disputes')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.ADMIN)
 @Controller('admin/disputes')
 export class AdminDisputesController {
@@ -61,7 +61,7 @@ export class AdminDisputesController {
       'Ver una disputa con la reconfirmación, el inicio de cada parte y la distancia del guía al punto de partida',
   })
   @ApiOkResponse({ type: DisputeDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   get(@Param('id', ParseUUIDPipe) id: string): Promise<DisputeDto> {
     return this.disputes.get(id);
   }
@@ -73,9 +73,9 @@ export class AdminDisputesController {
       'Resolver la disputa: el tour se hizo y se paga al guía, o el guía no se presentó, se reembolsa al turista y el guía recibe un strike grave',
   })
   @ApiOkResponse({ type: DisputeResolutionDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   resolve(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

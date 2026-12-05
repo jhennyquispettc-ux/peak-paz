@@ -92,8 +92,7 @@ export class AdminTourHelpDto extends TourHelpDto {
     const departure = booking.groupDeparture;
     const guide = booking.guideProfile?.user;
     const tourist = booking.tourist;
-    return {
-      ...TourHelpDto.fromEntity(help),
+    return Object.assign({}, TourHelpDto.fromEntity(help), {
       tourDate: booking.tourDate ?? departure?.departureDate ?? null,
       routeNameEs: (booking.route ?? departure?.route)?.nameEs ?? null,
       touristName: tourist ? `${tourist.firstName} ${tourist.lastName}` : null,
@@ -103,7 +102,7 @@ export class AdminTourHelpDto extends TourHelpDto {
         departure?.agency?.legalName ??
         (guide ? `${guide.firstName} ${guide.lastName}` : null),
       providerPhone: guide?.phone ?? departure?.agency?.user?.phone ?? null,
-    };
+    });
   }
 }
 

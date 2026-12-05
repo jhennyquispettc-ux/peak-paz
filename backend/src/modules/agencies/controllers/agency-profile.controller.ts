@@ -1,4 +1,5 @@
 import { ApiFileResponse } from '../../../common/swagger/api-file-response.decorator.js';
+import { SensitiveRateLimit } from '../../../common/security/rate-limits.js';
 import {
   Body,
   Controller,
@@ -29,7 +30,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { VerificationDocumentDto } from '../../../common/dto/verification-document.dto.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import {
@@ -48,8 +49,8 @@ import { AgencyProfilesService } from '../services/agency-profiles.service.js';
 
 @ApiTags('Agencies / Own profile')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.AGENCY)
 @Controller('agencies/me')
 export class AgencyProfileController {
@@ -65,7 +66,7 @@ export class AgencyProfileController {
   @Patch()
   @ApiOperation({ summary: 'Editar los datos de la agencia' })
   @ApiOkResponse({ type: AgencyDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   updateMine(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: UpdateAgencyDto,
@@ -73,6 +74,7 @@ export class AgencyProfileController {
     return this.profiles.updateMine(user.id, dto);
   }
 
+  @SensitiveRateLimit()
   @Post('documents')
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: MAX_DOCUMENT_BYTES } }),
@@ -83,7 +85,7 @@ export class AgencyProfileController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ schema: documentUploadSchema(Object.values(AgencyDocumentType)) })
   @ApiCreatedResponse({ type: VerificationDocumentDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   uploadDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: UploadAgencyDocumentDto,
@@ -95,7 +97,7 @@ export class AgencyProfileController {
   @Get('documents/:documentId/file')
   @ApiOperation({ summary: 'Descargar un documento propio' })
   @ApiFileResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   async downloadDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -108,7 +110,7 @@ export class AgencyProfileController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar un documento propio' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   removeDocument(
     @CurrentUser() user: AuthenticatedUser,
     @Param('documentId', ParseUUIDPipe) documentId: string,
@@ -120,7 +122,7 @@ export class AgencyProfileController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Pedir una nueva revisión después de un rechazo' })
   @ApiOkResponse({ type: AgencyDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   requestReview(@CurrentUser() user: AuthenticatedUser): Promise<AgencyDto> {
     return this.profiles.requestReview(user.id);
   }

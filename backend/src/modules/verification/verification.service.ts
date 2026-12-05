@@ -256,13 +256,12 @@ export class AccountVerificationService implements OnModuleInit {
       });
     }
     return this.records.saveReview(
-      {
-        ...review,
+      Object.assign({}, review, {
         status,
         reason: reason ?? null,
         reviewerId: adminId,
         decidedAt: new Date(),
-      },
+      }),
       manager,
     );
   }

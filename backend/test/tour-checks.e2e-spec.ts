@@ -1,3 +1,4 @@
+import { expectProblem } from './helpers/problem.js';
 import { passInterview } from './helpers/pass-interview.js';
 import { confirmTestEmail } from './helpers/confirm-email.js';
 import { INestApplication } from '@nestjs/common';
@@ -323,7 +324,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .post(`/api/guides/me/bookings/${booking.reconfirm}/reconfirm`)
       .set(auth(guideToken))
       .expect(409);
-    expect(early.body.error).toBe('RECONFIRMATION_NOT_OPEN');
+    expectProblem(early, 'reconfirmation-not-open');
 
     const startsAt = new Date(Date.now() + 48 * HOUR);
     await moveTo(
@@ -342,10 +343,10 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .post(`/api/guides/me/bookings/${booking.reconfirm}/reconfirm`)
       .set(auth(guideToken))
       .expect(409);
-    expect(twice.body.error).toBe('ALREADY_RECONFIRMED');
+    expectProblem(twice, 'already-reconfirmed');
 
     const tooEarly = await guideStart(booking.reconfirm).expect(409);
-    expect(tooEarly.body.error).toBe('START_WINDOW_CLOSED');
+    expectProblem(tooEarly, 'start-window-closed');
   });
 
   it('refunds the tourist in full when the guide missed the reconfirmation', async () => {
@@ -380,7 +381,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
     expect(started.body.status).toBe('IN_PROGRESS');
     expect(started.body.guideStartedAt).not.toBeNull();
     const again = await guideStart(booking.happy).expect(409);
-    expect(again.body.error).toBe('ALREADY_STARTED');
+    expectProblem(again, 'already-started');
 
     const confirmed = await touristStart(booking.happy).expect(200);
     expect(confirmed.body.touristStartedAt).not.toBeNull();
@@ -390,7 +391,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .set(auth(touristToken))
       .send({})
       .expect(409);
-    expect(tooSoon.body.error).toBe('INVALID_BOOKING_STATUS');
+    expectProblem(tooSoon, 'invalid-booking-status');
 
     await dataSource
       .getRepository(Booking)
@@ -531,7 +532,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .set(auth(touristToken))
       .send({ description: 'El guía todavía no llega al punto de partida.' })
       .expect(409);
-    expect(notYet.body.error).toBe('NO_SHOW_REPORT_NOT_ALLOWED');
+    expectProblem(notYet, 'no-show-report-not-allowed');
 
     const late = new Date(Date.now() - 40 * MINUTE);
     await moveTo(booking.noShow, late, new Date(late.getTime() + 5 * HOUR));
@@ -550,7 +551,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .set(auth(touristToken))
       .send({ description: 'Sigo esperando al guía en el punto.' })
       .expect(409);
-    expect(twice.body.error).toBe('DISPUTE_ALREADY_OPEN');
+    expectProblem(twice, 'dispute-already-open');
 
     const lateGuide = await request(server)
       .post(`/api/guides/me/bookings/${booking.noShow}/start`)
@@ -591,7 +592,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .set(auth(adminToken))
       .send({ decision: 'TOUR_HAPPENED', resolution: 'Segundo intento.' })
       .expect(409);
-    expect(again.body.error).toBe('DISPUTE_RESOLVED');
+    expectProblem(again, 'dispute-resolved');
   });
 
   it('keeps limited access for an approved guide with an expired document', async () => {
@@ -611,7 +612,7 @@ describe('Reconfirmation, tour start and disputes (e2e)', () => {
       .post(`/api/guides/me/bookings/${booking.reconfirm}/accept`)
       .set(auth(guideToken))
       .expect(403);
-    expect(blocked.body.error).toBe('DOCUMENTS_EXPIRED');
+    expectProblem(blocked, 'documents-expired');
     await request(server).get(`/api/guides/${guideId}`).expect(404);
     await dataSource.query(
       'UPDATE guide_documents SET expires_at = $1 WHERE guide_profile_id = $2',

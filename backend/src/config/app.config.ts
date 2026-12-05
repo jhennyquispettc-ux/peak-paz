@@ -44,6 +44,15 @@ export class AppConfig {
     directory: string;
     publicWebUrl: string;
   };
+  readonly security: {
+    corsOrigins: string[];
+    rateLimitEnabled: boolean;
+    trustProxyHops: number;
+  };
+  readonly monitoring: {
+    sentryDsn: string;
+    sentryEnvironment: string;
+  };
   readonly payments: {
     driver: 'fake' | 'paypal';
     returnUrl: string;
@@ -96,6 +105,23 @@ export class AppConfig {
       from: config.getOrThrow<string>('MAIL_FROM'),
       directory: config.getOrThrow<string>('MAIL_DIRECTORY'),
       publicWebUrl: config.getOrThrow<string>('PUBLIC_WEB_URL'),
+    };
+    const publicWebUrl = config.getOrThrow<string>('PUBLIC_WEB_URL');
+    const configuredOrigins = (config.get<string>('CORS_ORIGINS') ?? '')
+      .split(',')
+      .map((origin) => origin.trim().replace(new RegExp('/+$'), ''))
+      .filter(Boolean);
+    this.security = {
+      corsOrigins: configuredOrigins.length
+        ? configuredOrigins
+        : [publicWebUrl.replace(new RegExp('/+$'), '')],
+      rateLimitEnabled: config.getOrThrow<boolean>('RATE_LIMIT_ENABLED'),
+      trustProxyHops: config.getOrThrow<number>('TRUST_PROXY_HOPS'),
+    };
+    this.monitoring = {
+      sentryDsn: config.get<string>('SENTRY_DSN') ?? '',
+      sentryEnvironment:
+        config.get<string>('SENTRY_ENVIRONMENT') || this.nodeEnv,
     };
     this.payments = {
       driver: config.getOrThrow<'fake' | 'paypal'>('PAYMENT_DRIVER'),

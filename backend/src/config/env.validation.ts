@@ -1,11 +1,24 @@
 import Joi from 'joi';
 import { Environment } from '../common/enums/environment.enum.js';
 
+const inEnvironment = (
+  environment: Environment,
+  matching: Joi.Schema,
+  otherwise?: Joi.Schema,
+) =>
+  Object.fromEntries(
+    [
+      ['is', environment],
+      ['then', matching],
+      ['otherwise', otherwise],
+    ].filter(([, value]) => value !== undefined),
+  );
+
 const requiredInProduction = (schema: Joi.StringSchema) =>
-  schema.when('NODE_ENV', {
-    is: Environment.PRODUCTION,
-    then: Joi.required().invalid(''),
-  });
+  schema.when(
+    'NODE_ENV',
+    inEnvironment(Environment.PRODUCTION, Joi.required().invalid('')),
+  );
 
 export const envValidation = Joi.object({
   NODE_ENV: Joi.string()
@@ -41,6 +54,29 @@ export const envValidation = Joi.object({
       .uri({ scheme: ['http', 'https'] })
       .default('http://localhost:5173'),
   ),
+  CORS_ORIGINS: Joi.string().allow('').default(''),
+  RATE_LIMIT_ENABLED: Joi.boolean().when(
+    'NODE_ENV',
+    inEnvironment(
+      Environment.TEST,
+      Joi.boolean().default(false),
+      Joi.boolean().default(true),
+    ),
+  ),
+  TRUST_PROXY_HOPS: Joi.number()
+    .integer()
+    .min(0)
+    .max(5)
+    .when(
+      'NODE_ENV',
+      inEnvironment(
+        Environment.PRODUCTION,
+        Joi.number().default(2),
+        Joi.number().default(0),
+      ),
+    ),
+  SENTRY_DSN: Joi.string().uri().allow('').default(''),
+  SENTRY_ENVIRONMENT: Joi.string().allow('').default(''),
   PORT: Joi.number().port().default(3010),
   API_PREFIX: Joi.string().default('api'),
 

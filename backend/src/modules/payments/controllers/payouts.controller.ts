@@ -16,7 +16,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -26,8 +26,8 @@ import { PayoutsService } from '../services/payouts.service.js';
 
 @ApiTags('Payouts')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Controller()
 export class PayoutsController {
   constructor(private readonly payouts: PayoutsService) {}
@@ -68,8 +68,8 @@ export class PayoutsController {
     summary: 'Marcar una liquidación como pagada por transferencia',
   })
   @ApiOkResponse({ type: PayoutDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   markPaid(@Param('id', ParseUUIDPipe) id: string): Promise<PayoutDto> {
     return this.payouts.markPaid(id);
   }

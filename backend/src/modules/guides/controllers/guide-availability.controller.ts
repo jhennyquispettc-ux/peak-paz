@@ -23,7 +23,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -42,8 +42,8 @@ import { GuideAvailabilityService } from '../services/guide-availability.service
 
 @ApiTags('Guides / Schedule')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.GUIDE)
 @Controller('guides/me/schedule')
 export class GuideAvailabilityController {
@@ -63,7 +63,7 @@ export class GuideAvailabilityController {
   @Put('mode')
   @ApiOperation({ summary: 'Elegir la modalidad semanal o por fecha' })
   @ApiOkResponse({ type: GuideScheduleDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   setMode(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SetAvailabilityModeDto,
@@ -74,7 +74,7 @@ export class GuideAvailabilityController {
   @Put('slots')
   @ApiOperation({ summary: 'Reemplazar los horarios semanales' })
   @ApiOkResponse({ type: GuideScheduleDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   setSlots(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: SetAvailabilityDto,
@@ -85,7 +85,7 @@ export class GuideAvailabilityController {
   @Post('available-dates')
   @ApiOperation({ summary: 'Agregar una fecha disponible con su horario' })
   @ApiCreatedResponse({ type: AvailableDateDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
   addAvailableDate(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateAvailableDateDto,
@@ -97,7 +97,7 @@ export class GuideAvailabilityController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Quitar una fecha disponible' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   removeAvailableDate(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -111,8 +111,8 @@ export class GuideAvailabilityController {
       'Registrar un compromiso fuera de la plataforma (transfer, tour, vacaciones)',
   })
   @ApiCreatedResponse({ type: CommitmentDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   addCommitment(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateCommitmentDto,
@@ -124,7 +124,7 @@ export class GuideAvailabilityController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Quitar un compromiso' })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
   removeCommitment(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

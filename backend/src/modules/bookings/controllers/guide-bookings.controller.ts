@@ -19,7 +19,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { RequiresCurrentDocuments } from '../../auth/decorators/requires-current-documents.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
@@ -32,8 +32,8 @@ import { GuideBookingsService } from '../services/guide-bookings.service.js';
 
 @ApiTags('Guides / Bookings')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
 @Roles(UserRole.GUIDE)
 @Controller('guides/me/bookings')
 export class GuideBookingsController {
@@ -56,8 +56,8 @@ export class GuideBookingsController {
     summary: 'Aceptar una solicitud. Abre el plazo de pago del turista',
   })
   @ApiOkResponse({ type: BookingDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   accept(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -69,8 +69,8 @@ export class GuideBookingsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rechazar una solicitud' })
   @ApiOkResponse({ type: BookingDto })
-  @ApiNotFoundResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
   reject(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', ParseUUIDPipe) id: string,

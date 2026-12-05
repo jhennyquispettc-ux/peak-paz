@@ -25,9 +25,49 @@ export class UsersRepository {
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.repository
       .createQueryBuilder('user')
-      .addSelect('user.passwordHash')
+      .addSelect([
+        'user.passwordHash',
+        'user.failedLoginCount',
+        'user.lockedUntil',
+      ])
       .where('LOWER(user.email) = LOWER(:email)', { email })
       .getOne();
+  }
+
+  async recordFailedLogin(
+    id: string,
+    maxAttempts: number,
+    lockMilliseconds: number,
+  ): Promise<Date | null> {
+    const reachesLimit = '"failed_login_count" + 1 >= (:maxAttempts)::int';
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(User)
+      .set({
+        failedLoginCount: () =>
+          `CASE WHEN ${reachesLimit} THEN 0 ELSE "failed_login_count" + 1 END`,
+        lockedUntil: () =>
+          `CASE WHEN ${reachesLimit} THEN (:lockedUntil)::timestamptz ELSE "locked_until" END`,
+      })
+      .where('id = :id', { id })
+      .setParameters({
+        maxAttempts,
+        lockedUntil: new Date(Date.now() + lockMilliseconds),
+      })
+      .returning('locked_until')
+      .execute();
+    const rows = result.raw as Array<{ locked_until: Date | null }>;
+    const lockedUntil = rows[0]?.locked_until ?? null;
+    return lockedUntil && lockedUntil.getTime() > Date.now()
+      ? lockedUntil
+      : null;
+  }
+
+  async clearLoginFailures(id: string): Promise<void> {
+    await this.repository.update(
+      { id },
+      { failedLoginCount: 0, lockedUntil: null },
+    );
   }
 
   existsByEmail(email: string): Promise<boolean> {

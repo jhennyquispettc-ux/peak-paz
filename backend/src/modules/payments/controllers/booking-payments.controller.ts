@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
+import { SensitiveRateLimit } from '../../../common/security/rate-limits.js';
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
@@ -22,7 +23,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ErrorResponseDto } from '../../../common/dto/error-response.dto.js';
+import { ProblemDetailsDto } from '../../../common/dto/problem-details.dto.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../auth/types/authenticated-user.js';
@@ -36,13 +37,14 @@ import { BookingPaymentsService } from '../services/booking-payments.service.js'
 
 @ApiTags('Payments')
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ type: ErrorResponseDto })
-@ApiForbiddenResponse({ type: ErrorResponseDto })
-@ApiNotFoundResponse({ type: ErrorResponseDto })
+@ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+@ApiForbiddenResponse({ type: ProblemDetailsDto })
+@ApiNotFoundResponse({ type: ProblemDetailsDto })
 @Controller('bookings/:bookingId/payments')
 export class BookingPaymentsController {
   constructor(private readonly bookingPayments: BookingPaymentsService) {}
 
+  @SensitiveRateLimit()
   @Post()
   @Roles(UserRole.TOURIST)
   @ApiOperation({
@@ -50,9 +52,9 @@ export class BookingPaymentsController {
       'Aceptar los términos y crear la orden de pago de una reserva aceptada',
   })
   @ApiCreatedResponse({ type: StartedPaymentDto })
-  @ApiBadRequestResponse({ type: ErrorResponseDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
-  @ApiBadGatewayResponse({ type: ErrorResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
+  @ApiBadGatewayResponse({ type: ProblemDetailsDto })
   start(
     @CurrentUser() user: AuthenticatedUser,
     @Param('bookingId', ParseUUIDPipe) bookingId: string,
@@ -62,6 +64,7 @@ export class BookingPaymentsController {
     return this.bookingPayments.start(user.id, bookingId, ip);
   }
 
+  @SensitiveRateLimit()
   @Post(':paymentId/capture')
   @Roles(UserRole.TOURIST)
   @HttpCode(HttpStatus.OK)
@@ -69,8 +72,8 @@ export class BookingPaymentsController {
     summary: 'Cobrar la orden aprobada por el turista y confirmar la reserva',
   })
   @ApiOkResponse({ type: PaymentDto })
-  @ApiConflictResponse({ type: ErrorResponseDto })
-  @ApiBadGatewayResponse({ type: ErrorResponseDto })
+  @ApiConflictResponse({ type: ProblemDetailsDto })
+  @ApiBadGatewayResponse({ type: ProblemDetailsDto })
   capture(
     @CurrentUser() user: AuthenticatedUser,
     @Param('bookingId', ParseUUIDPipe) bookingId: string,
