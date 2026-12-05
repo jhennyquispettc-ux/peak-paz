@@ -106,6 +106,7 @@ export class BookingCompletionService {
     if (summary.completed > 0 || summary.disputed > 0) {
       this.logger.log(
         `${summary.completed} bookings completed, ${summary.disputed} sent to dispute`,
+        BookingCompletionService.name,
       );
     }
     return summary;

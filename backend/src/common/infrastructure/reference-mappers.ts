@@ -1,12 +1,13 @@
 import type {
   AgencyReference,
   GuideReference,
+  ProviderAccount,
   RouteReference,
   RouteRules,
   UserReference,
 } from '../domain/references.js';
-import type { Agency } from '../../modules/agencies/entities/agency.entity.js';
-import type { GuideProfile } from '../../modules/guides/entities/guide-profile.entity.js';
+import type { Agency } from '../../modules/agencies/infrastructure/persistence/agency.entity.js';
+import type { GuideProfile } from '../../modules/guides/infrastructure/persistence/guide-profile.entity.js';
 import type { Route } from '../../modules/routes/entities/route.entity.js';
 import type { User } from '../../modules/users/entities/user.entity.js';
 
@@ -81,4 +82,20 @@ export function toAgencyReference(agency: Agency): AgencyReference {
   };
   if (agency.user) reference.user = { phone: agency.user.phone };
   return reference;
+}
+
+export function toProviderAccount(user: User): ProviderAccount {
+  return {
+    id: user.id,
+    email: user.email,
+    emailVerifiedAt: user.emailVerifiedAt ?? null,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    phone: user.phone,
+    country: user.country,
+    language: user.language,
+    role: user.role,
+    status: user.status,
+    createdAt: user.createdAt,
+  };
 }

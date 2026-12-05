@@ -11,8 +11,8 @@ import { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
-import { Agency } from './../src/modules/agencies/entities/agency.entity.js';
-import { GuideProfile } from './../src/modules/guides/entities/guide-profile.entity.js';
+import { Agency } from './../src/modules/agencies/infrastructure/persistence/agency.entity.js';
+import { GuideProfile } from './../src/modules/guides/infrastructure/persistence/guide-profile.entity.js';
 import { Route } from './../src/modules/routes/entities/route.entity.js';
 import { User } from './../src/modules/users/entities/user.entity.js';
 

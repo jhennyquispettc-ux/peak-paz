@@ -130,6 +130,7 @@ export class DepartureLifecycleService {
     if (summary.confirmed + summary.cancelled > 0) {
       this.logger.log(
         `Departures closed: ${summary.confirmed} confirmed, ${summary.cancelled} cancelled`,
+        DepartureLifecycleService.name,
       );
     }
     return summary;
@@ -164,6 +165,7 @@ export class DepartureLifecycleService {
     if (cancelled > 0) {
       this.logger.log(
         `${cancelled} departures of suspended agencies cancelled`,
+        DepartureLifecycleService.name,
       );
     }
     return cancelled;

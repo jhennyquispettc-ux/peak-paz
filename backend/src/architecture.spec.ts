@@ -5,9 +5,12 @@ const SRC_ROOT = resolve(import.meta.dirname);
 const MODULES_ROOT = join(SRC_ROOT, 'modules');
 
 export const HEXAGONAL_CONTEXTS = [
+  'agencies',
   'bookings',
   'group-departures',
+  'guides',
   'payments',
+  'verification',
 ] as const;
 
 const PURE_COMMON_FOLDERS = ['domain', 'application', 'time', 'types', 'enums'];
@@ -261,7 +264,7 @@ describe('hexagonal architecture', () => {
       const found = check(
         applicationFile,
         'application',
-        "import { GuidesRepository } from '../../guides/repositories/guides.repository.js';",
+        "import { RoutesService } from '../../routes/services/routes.service.js';",
       );
       expect(found).toHaveLength(1);
     });

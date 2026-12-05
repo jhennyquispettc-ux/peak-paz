@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { GuidesRepository } from '../../../guides/repositories/guides.repository.js';
-import { GuideAvailabilityService } from '../../../guides/services/guide-availability.service.js';
+import { GuideDirectoryService } from '../../../guides/application/guide-directory.service.js';
 import type {
   GuideAgendaSlice,
   GuideAgendaSource,
@@ -8,35 +7,15 @@ import type {
 
 @Injectable()
 export class GuideAgendaAdapter implements GuideAgendaSource {
-  constructor(
-    private readonly guides: GuidesRepository,
-    private readonly availability: GuideAvailabilityService,
-  ) {}
+  constructor(private readonly guides: GuideDirectoryService) {}
 
-  async load(
+  load(
     userId: string,
     from: string,
     to: string,
     rangeStart: Date,
     rangeEnd: Date,
   ): Promise<GuideAgendaSlice | null> {
-    const profile = await this.guides.findIdByUserId(userId);
-    if (!profile) return null;
-    const [windows, commitments] = await Promise.all([
-      this.availability.windowsBetween(profile, from, to),
-      this.availability.commitmentsBetween(profile.id, rangeStart, rangeEnd),
-    ]);
-    return {
-      guideProfileId: profile.id,
-      mode: profile.availabilityMode,
-      windows,
-      commitments: commitments.map((commitment) => ({
-        id: commitment.id,
-        title: commitment.title,
-        startsAt: commitment.startsAt,
-        endsAt: commitment.endsAt,
-        notes: commitment.notes,
-      })),
-    };
+    return this.guides.loadAgenda(userId, from, to, rangeStart, rangeEnd);
   }
 }

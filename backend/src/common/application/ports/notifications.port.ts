@@ -16,7 +16,9 @@ export type NotificationKind =
   | 'DISPUTE_RESOLVED'
   | 'HELP_ATTENDED'
   | 'COMPLAINT_RECEIVED'
-  | 'COMPLAINT_RESOLVED';
+  | 'COMPLAINT_RESOLVED'
+  | 'INTERVIEW_SCHEDULED'
+  | 'INTERVIEW_CANCELLED';
 
 export type NotificationData = Record<string, string | number>;
 

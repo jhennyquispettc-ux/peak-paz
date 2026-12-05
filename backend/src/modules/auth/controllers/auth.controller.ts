@@ -23,8 +23,8 @@ import { StrictRateLimit } from '../../../common/security/rate-limits.js';
 import { Public } from '../decorators/public.decorator.js';
 import { AuthResponseDto } from '../dto/auth-response.dto.js';
 import { LoginDto } from '../dto/login.dto.js';
-import { RegisterAgencyDto } from '../../agencies/dto/register-agency.dto.js';
-import { RegisterGuideDto } from '../../guides/dto/register-guide.dto.js';
+import { RegisterAgencyDto } from '../../agencies/infrastructure/http/dto/register-agency.dto.js';
+import { RegisterGuideDto } from '../../guides/infrastructure/http/dto/register-guide.dto.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import { AuthService } from '../services/auth.service.js';
 

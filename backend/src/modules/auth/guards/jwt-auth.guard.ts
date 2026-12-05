@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
-import { GuideProfile } from '../../guides/entities/guide-profile.entity.js';
-import { REQUIRED_GUIDE_DOCUMENTS } from '../../guides/guides.enums.js';
-import { missingDocumentTypes } from '../../../common/verification/verification-documents.js';
+import { GuideProfile } from '../../guides/infrastructure/persistence/guide-profile.entity.js';
+import { REQUIRED_GUIDE_DOCUMENTS } from '../../guides/domain/guides.enums.js';
+import { missingDocumentTypes } from '../../verification/domain/verification-documents.js';
 import { ALLOW_UNVERIFIED_EMAIL } from '../decorators/allow-unverified-email.decorator.js';
 import { REQUIRES_CURRENT_DOCUMENTS } from '../decorators/requires-current-documents.decorator.js';
 import {
@@ -67,12 +67,10 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     if (!allowUnverified && user.role === UserRole.GUIDE) {
-      const guide = await this.db
-        .getRepository(GuideProfile)
-        .findOne({
-          where: { userId: user.id },
-          relations: { documents: true },
-        });
+      const guide = await this.db.getRepository(GuideProfile).findOne({
+        where: { userId: user.id },
+        relations: { documents: true },
+      });
       const isApproved = guide?.verificationStatus === 'APPROVED';
       if (!guide || (!isApproved && !guide.firstApprovedAt)) {
         throw new ForbiddenException({

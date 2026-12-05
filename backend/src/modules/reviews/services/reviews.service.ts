@@ -5,7 +5,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { PaginationMetaDto } from '../../../common/dto/pagination-meta.dto.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
-import { AgenciesRepository } from '../../agencies/repositories/agencies.repository.js';
+import {
+  AGENCY_REPOSITORY,
+  type AgencyRepository,
+} from '../../agencies/application/ports/agency.repository.js';
 import {
   BOOKING_REPOSITORY,
   type BookingRepository,
@@ -21,7 +24,10 @@ import {
   BookingNotFoundError,
   InvalidBookingStatusError,
 } from '../../bookings/domain/bookings.errors.js';
-import { GuidesRepository } from '../../guides/repositories/guides.repository.js';
+import {
+  GUIDE_REPOSITORY,
+  type GuideRepository,
+} from '../../guides/application/ports/guide.repository.js';
 import { SettingsService } from '../../settings/services/settings.service.js';
 import { SettingKey } from '../../settings/setting-keys.js';
 import { ProviderKind, SanctionedProvider } from '../../strikes/sanctions.js';
@@ -48,8 +54,8 @@ export class ReviewsService {
   constructor(
     private readonly reviews: ReviewsRepository,
     @Inject(BOOKING_REPOSITORY) private readonly bookings: BookingRepository,
-    private readonly guides: GuidesRepository,
-    private readonly agencies: AgenciesRepository,
+    @Inject(GUIDE_REPOSITORY) private readonly guides: GuideRepository,
+    @Inject(AGENCY_REPOSITORY) private readonly agencies: AgencyRepository,
     private readonly settings: SettingsService,
     private readonly notices: NotificationsService,
     @InjectDataSource() private readonly dataSource: DataSource,

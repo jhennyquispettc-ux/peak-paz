@@ -1,4 +1,4 @@
-import { busyWindow } from '../../guides/repositories/guides.repository.js';
+import { busyWindow } from '../../guides/domain/availability-rules.js';
 import { ItineraryDto } from '../dto/itinerary.dto.js';
 import { Route } from '../entities/route.entity.js';
 import { tourInterval, TourIntervalService } from './tour-interval.service.js';

@@ -8,11 +8,9 @@ import {
   type PlatformSettings,
 } from '../../../common/application/ports/platform-settings.port.js';
 import type { TransactionContext } from '../../../common/application/unit-of-work.js';
-import {
-  AgencyNotFoundError,
-  GuideNotFoundError,
-} from '../../../common/domain/catalog-errors.js';
 import type { Page } from '../../../common/domain/page.js';
+import { AgencyNotFoundError } from '../../agencies/domain/agencies.errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import { bookingEndsAt } from '../../bookings/domain/booking-schedule.js';
 import type { Booking } from '../../bookings/domain/booking.js';
 import {

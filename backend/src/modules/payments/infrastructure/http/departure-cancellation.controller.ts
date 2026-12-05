@@ -25,7 +25,7 @@ import {
 } from '@nestjs/swagger';
 import { ProblemDetailsDto } from '../../../../common/dto/problem-details.dto.js';
 import type { UploadedFileData } from '../../../../common/types/uploaded-file.js';
-import { MAX_DOCUMENT_BYTES } from '../../../../common/verification/verification-documents.js';
+import { MAX_DOCUMENT_BYTES } from '../../../verification/domain/verification-documents.js';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
 import { Roles } from '../../../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../../../auth/types/authenticated-user.js';

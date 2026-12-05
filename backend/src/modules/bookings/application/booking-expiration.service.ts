@@ -17,7 +17,11 @@ export class BookingExpirationService {
 
   async expireOverdue(now: Date): Promise<number> {
     const expired = await this.bookings.expireOverdue(now);
-    if (expired > 0) this.logger.log(`${expired} bookings expired`);
+    if (expired > 0)
+      this.logger.log(
+        `${expired} bookings expired`,
+        BookingExpirationService.name,
+      );
     return expired;
   }
 }

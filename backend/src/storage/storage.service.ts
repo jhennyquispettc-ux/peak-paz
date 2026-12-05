@@ -1,22 +1,13 @@
-import type { Readable } from 'node:stream';
+import type {
+  FileStorage,
+  FileToStore,
+  OpenedFile,
+  StoredFile,
+} from '../common/application/ports/file-storage.port.js';
 
-export interface StoredFile {
-  url: string;
-  publicId: string;
-}
+export type { FileToStore, OpenedFile, StoredFile };
 
-export interface FileToStore {
-  buffer: Buffer;
-  extension: string;
-  mimetype: string;
-}
-
-export interface OpenedFile {
-  stream: Readable;
-  mimetype: string;
-}
-
-export abstract class StorageService {
+export abstract class StorageService implements FileStorage {
   abstract save(folder: string, file: FileToStore): Promise<StoredFile>;
 
   abstract open(stored: StoredFile): Promise<OpenedFile>;

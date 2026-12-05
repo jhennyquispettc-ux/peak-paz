@@ -13,8 +13,6 @@ import {
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
 import {
-  AgencyNotFoundError,
-  ProviderNotApprovedError,
   RouteNotFoundError,
   StartTimeOutsideWindowError,
 } from '../../../common/domain/catalog-errors.js';
@@ -32,7 +30,9 @@ import {
   ROUTE_CATALOG,
   type RouteCatalog,
 } from '../../bookings/application/ports/route-catalog.port.js';
+import { AgencyNotFoundError } from '../../agencies/domain/agencies.errors.js';
 import { generateBookingCode } from '../../bookings/domain/booking-code.js';
+import { ProviderNotApprovedError } from '../../verification/domain/verification.errors.js';
 import {
   BookingSource,
   BookingStatus,

@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { GuideProfile } from '../../guides/entities/guide-profile.entity.js';
+import { GuideProfile } from '../../guides/infrastructure/persistence/guide-profile.entity.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PaginationMetaDto } from '../../../common/dto/pagination-meta.dto.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
@@ -27,12 +27,10 @@ export class UsersService {
 
   async updateProfile(id: string, dto: UpdateProfileDto): Promise<UserDto> {
     return this.db.transaction(async (manager) => {
-      const guide = await manager
-        .getRepository(GuideProfile)
-        .findOne({
-          where: { userId: id },
-          lock: { mode: 'pessimistic_write' },
-        });
+      const guide = await manager.getRepository(GuideProfile).findOne({
+        where: { userId: id },
+        lock: { mode: 'pessimistic_write' },
+      });
       const user = await manager.getRepository(User).findOneBy({ id });
       if (!user) throw new UserNotFoundException();
       const changesIdentity =

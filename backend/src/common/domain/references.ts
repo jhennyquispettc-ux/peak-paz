@@ -54,3 +54,17 @@ export interface RouteRules {
   groupMinPrice: number;
   groupMaxPeople: number;
 }
+
+export interface ProviderAccount {
+  id: string;
+  email: string;
+  emailVerifiedAt: Date | null;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  country: string | null;
+  language: string;
+  role: string;
+  status: string;
+  createdAt: Date;
+}

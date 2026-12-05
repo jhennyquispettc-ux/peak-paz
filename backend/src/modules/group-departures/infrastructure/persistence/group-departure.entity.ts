@@ -11,7 +11,7 @@ import {
   type Relation,
 } from 'typeorm';
 import { numericTransformer } from '../../../../common/transformers/numeric.transformer.js';
-import { Agency } from '../../../agencies/entities/agency.entity.js';
+import { Agency } from '../../../agencies/infrastructure/persistence/agency.entity.js';
 import { Route } from '../../../routes/entities/route.entity.js';
 import { GroupDepartureStatus } from '../../domain/group-departures.enums.js';
 

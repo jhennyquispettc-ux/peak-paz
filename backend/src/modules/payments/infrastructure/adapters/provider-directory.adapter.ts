@@ -1,22 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { AgenciesRepository } from '../../../agencies/repositories/agencies.repository.js';
-import { GuidesRepository } from '../../../guides/repositories/guides.repository.js';
+import { AgencyDirectoryService } from '../../../agencies/application/agency-directory.service.js';
+import { GuideDirectoryService } from '../../../guides/application/guide-directory.service.js';
 import type { ProviderDirectory } from '../../application/ports/provider-directory.port.js';
 
 @Injectable()
 export class ProviderDirectoryAdapter implements ProviderDirectory {
   constructor(
-    private readonly guides: GuidesRepository,
-    private readonly agencies: AgenciesRepository,
+    private readonly guides: GuideDirectoryService,
+    private readonly agencies: AgencyDirectoryService,
   ) {}
 
-  async findGuideProfileIdByUserId(userId: string): Promise<string | null> {
-    const profile = await this.guides.findIdByUserId(userId);
-    return profile?.id ?? null;
+  findGuideProfileIdByUserId(userId: string): Promise<string | null> {
+    return this.guides.findProfileIdByUserId(userId);
   }
 
-  async findAgencyIdByUserId(userId: string): Promise<string | null> {
-    const agency = await this.agencies.findIdByUserId(userId);
-    return agency?.id ?? null;
+  findAgencyIdByUserId(userId: string): Promise<string | null> {
+    return this.agencies.findIdByUserId(userId);
   }
 }

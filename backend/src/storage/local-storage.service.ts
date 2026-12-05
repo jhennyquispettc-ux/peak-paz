@@ -10,7 +10,7 @@ import {
   relative,
   resolve,
 } from 'node:path';
-import { mimetypeForExtension } from './file-signature.js';
+import { mimetypeForExtension } from '../common/domain/file-signature.js';
 import {
   FileToStore,
   OpenedFile,

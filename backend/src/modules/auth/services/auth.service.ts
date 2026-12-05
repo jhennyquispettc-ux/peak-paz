@@ -1,13 +1,13 @@
-import { AccountVerificationService } from '../../verification/verification.service.js';
+import { AccountVerificationService } from '../../verification/application/account-verification.service.js';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
 import { SecurityEvents } from '../../../common/security/security-events.service.js';
 import { AppConfig } from '../../../config/app.config.js';
-import { RegisterAgencyDto } from '../../agencies/dto/register-agency.dto.js';
-import { AgencyProfilesService } from '../../agencies/services/agency-profiles.service.js';
-import { RegisterGuideDto } from '../../guides/dto/register-guide.dto.js';
-import { GuideProfilesService } from '../../guides/services/guide-profiles.service.js';
+import { RegisterAgencyDto } from '../../agencies/infrastructure/http/dto/register-agency.dto.js';
+import { AgencyProfilesService } from '../../agencies/application/agency-profiles.service.js';
+import { RegisterGuideDto } from '../../guides/infrastructure/http/dto/register-guide.dto.js';
+import { GuideProfilesService } from '../../guides/application/guide-profiles.service.js';
 import { UserDto } from '../../users/dto/user.dto.js';
 import { User } from '../../users/entities/user.entity.js';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
@@ -63,7 +63,7 @@ export class AuthService {
 
     const saved = await this.dataSource.transaction(async (manager) => {
       const created = await manager.getRepository(User).save(user);
-      await this.guideProfiles.createForUser(manager, created, dto);
+      await this.guideProfiles.createForUser(manager, created.id, dto);
       await this.verification.enqueue(manager, created);
       return created;
     });
@@ -79,7 +79,7 @@ export class AuthService {
 
     const saved = await this.dataSource.transaction(async (manager) => {
       const created = await manager.getRepository(User).save(user);
-      await this.agencyProfiles.createForUser(manager, created, dto);
+      await this.agencyProfiles.createForUser(manager, created.id, dto);
       return created;
     });
     return this.buildSession(saved);

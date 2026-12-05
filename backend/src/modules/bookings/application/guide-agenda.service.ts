@@ -3,7 +3,7 @@ import {
   PLATFORM_SETTINGS,
   type PlatformSettings,
 } from '../../../common/application/ports/platform-settings.port.js';
-import { GuideNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import { addDays, laPazInstant } from '../../../common/time/la-paz-time.js';
 import type { Booking } from '../domain/booking.js';
 import { InvalidDateRangeError } from '../domain/bookings.errors.js';

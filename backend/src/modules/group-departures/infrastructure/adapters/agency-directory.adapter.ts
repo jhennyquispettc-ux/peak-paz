@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { VerificationStatus } from '../../../../common/enums/verification-status.enum.js';
-import { missingDocumentTypes } from '../../../../common/verification/verification-documents.js';
-import { REQUIRED_AGENCY_DOCUMENTS } from '../../../agencies/agencies.enums.js';
-import { AgenciesRepository } from '../../../agencies/repositories/agencies.repository.js';
+import { AgencyDirectoryService } from '../../../agencies/application/agency-directory.service.js';
 import type {
   AgencyDirectory,
   PublishingEligibility,
@@ -10,24 +7,15 @@ import type {
 
 @Injectable()
 export class AgencyDirectoryAdapter implements AgencyDirectory {
-  constructor(private readonly agencies: AgenciesRepository) {}
+  constructor(private readonly agencies: AgencyDirectoryService) {}
 
-  async findIdByUserId(userId: string): Promise<string | null> {
-    const agency = await this.agencies.findIdByUserId(userId);
-    return agency?.id ?? null;
+  findIdByUserId(userId: string): Promise<string | null> {
+    return this.agencies.findIdByUserId(userId);
   }
 
-  async findPublishingEligibility(
+  findPublishingEligibility(
     userId: string,
   ): Promise<PublishingEligibility | null> {
-    const agency = await this.agencies.findByUserId(userId);
-    if (!agency) return null;
-    return {
-      agencyId: agency.id,
-      approved: agency.verificationStatus === VerificationStatus.APPROVED,
-      documentsCurrent:
-        missingDocumentTypes(REQUIRED_AGENCY_DOCUMENTS, agency.documents ?? [])
-          .length === 0,
-    };
+    return this.agencies.findPublishingEligibility(userId);
   }
 }

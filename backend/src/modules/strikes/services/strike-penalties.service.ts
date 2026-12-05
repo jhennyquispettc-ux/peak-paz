@@ -1,9 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
-import { AgencyNotFoundException } from '../../agencies/exceptions/agencies.exceptions.js';
-import { AgenciesRepository } from '../../agencies/repositories/agencies.repository.js';
-import { GuideNotFoundException } from '../../guides/exceptions/guides.exceptions.js';
-import { GuidesRepository } from '../../guides/repositories/guides.repository.js';
+import {
+  AGENCY_REPOSITORY,
+  type AgencyRepository,
+} from '../../agencies/application/ports/agency.repository.js';
+import { AgencyNotFoundError } from '../../agencies/domain/agencies.errors.js';
+import {
+  GUIDE_REPOSITORY,
+  type GuideRepository,
+} from '../../guides/application/ports/guide.repository.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import { SettingsService } from '../../settings/services/settings.service.js';
 import { SettingKey } from '../../settings/setting-keys.js';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
@@ -33,8 +39,8 @@ interface ProviderAccount {
 export class StrikePenaltiesService {
   constructor(
     private readonly strikes: StrikesRepository,
-    private readonly guides: GuidesRepository,
-    private readonly agencies: AgenciesRepository,
+    @Inject(GUIDE_REPOSITORY) private readonly guides: GuideRepository,
+    @Inject(AGENCY_REPOSITORY) private readonly agencies: AgencyRepository,
     private readonly users: UsersRepository,
     private readonly settings: SettingsService,
   ) {}
@@ -85,11 +91,11 @@ export class StrikePenaltiesService {
   ): Promise<ProviderAccount> {
     if (provider.kind === ProviderKind.GUIDE) {
       const guide = await this.guides.findPlainById(provider.id, manager);
-      if (!guide) throw new GuideNotFoundException();
+      if (!guide) throw new GuideNotFoundError();
       return guide;
     }
     const agency = await this.agencies.findPlainById(provider.id, manager);
-    if (!agency) throw new AgencyNotFoundException();
+    if (!agency) throw new AgencyNotFoundError();
     return agency;
   }
 }

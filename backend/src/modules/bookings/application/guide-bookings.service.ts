@@ -15,7 +15,7 @@ import {
   UNIT_OF_WORK,
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
-import { GuideNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import type { Page } from '../../../common/domain/page.js';
 import {
   addDays,

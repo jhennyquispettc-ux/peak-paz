@@ -97,9 +97,21 @@ Puertos creados en esta etapa:
 | pagos | `ComplaintRepository` | `ComplaintRepositoryAdapter` (envuelve reclamos) |
 | pagos | `StrikeIssuer`, `PenaltySettlement`, `CancellationCases` | adaptadores sobre sanciones |
 | pagos | `ProviderDirectory`, `PaymentTerms` | adaptador sobre guías y agencias, y valor de configuración |
+| guías | `GuideRepository`, `GuideDocumentRepository`, `GuideRouteRepository`, `GuideScheduleRepository`, `GuideRouteCatalog` | repositorios TypeORM y `RouteCatalogAdapter` (envuelve rutas) |
+| agencias | `AgencyRepository`, `AgencyDocumentRepository` | repositorios TypeORM |
+| verificación | `EmailVerificationRepository`, `DocumentReviewRepository`, `InterviewRepository` | repositorios TypeORM |
+| verificación | `ProviderSubjects`, `UserAccounts`, `VerificationSettings` | adaptadores sobre guías y agencias, usuarios y configuración |
+| verificación | `OutboxPublisher`, `VerificationMessaging` | `OutboxPublisherAdapter` (buzón de salida) y `ProviderMessagingAdapter` (RabbitMQ) |
+| común | `FileStorage` | `StorageService` (Cloudinary o disco local), enlazado con `useExisting` |
 | común | `UnitOfWork`, `Clock`, `AppLogger`, `PlatformSettings`, `Notifications` | `TypeOrmUnitOfWork`, `SystemClock`, `NestAppLogger`, `SettingsAdapter`, `NotificationsAdapter` |
 
 Los puertos que dependen de contextos pendientes de migrar están pensados para que la etapa correspondiente solo reescriba el adaptador y no los casos de uso.
+
+### 4.1 Almacenamiento, mensajería y buzón de salida
+
+* `FileStorage` (`common/application/ports/file-storage.port.ts`) expone guardar, abrir y borrar archivos. Los casos de uso no conocen Cloudinary ni el disco.
+* El buzón de salida y RabbitMQ se ocultan tras puertos (`OutboxPublisher`, `VerificationMessaging`). Los consumidores decorados con `@OnOutboxMessage` y los oyentes de mensajes viven en `infrastructure/messaging` y solo llaman a casos de uso.
+* `AppLogger` recibe el contexto en cada llamada, por ejemplo `log(mensaje, ServicioX.name)`, de modo que cada registro muestra el caso de uso que lo emitió.
 
 ## 5. Transacciones y bloqueos
 
@@ -130,7 +142,8 @@ export class NotEnoughSeatsError extends DomainError {
 
 * El filtro global `HttpExceptionFilter` reconoce `DomainError`, busca el código en `problem-catalog.ts` y responde con el estado, el `type` y el `title` del catálogo. El `detail` es el mensaje del error. Las respuestas HTTP son idénticas a las que producían las excepciones de Nest.
 * Un código que no existe en el catálogo produce una respuesta 500 genérica. La prueba `problem-catalog.spec.ts` impide que ocurra porque busca también el patrón `super('CODIGO'` en el código fuente.
-* Los errores de contextos aún no migrados que los casos de uso necesitan (ruta no encontrada, guía no encontrado, agencia no encontrada) se declaran en `common/domain/catalog-errors.ts` con el mismo código y mensaje.
+* Los errores de guías, agencias y verificación viven en el `domain` de su contexto. `common/domain/catalog-errors.ts` conserva solo los de rutas, que aún no se migran.
+* `DomainError` acepta un tercer argumento opcional `status`, que el filtro prefiere al del catálogo. Se usa donde el estado histórico difiere del catálogo (`DOCUMENTS_INCOMPLETE` con 400 en guías y agencias, y `EMAIL_NOT_VERIFIED` con 400 al aprobar una guía) para no cambiar las respuestas.
 
 ## 7. Cómo se verifica la arquitectura
 

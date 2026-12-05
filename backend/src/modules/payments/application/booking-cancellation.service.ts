@@ -16,7 +16,7 @@ import {
   type TransactionContext,
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
-import { GuideNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
 import {
   BOOKING_REPOSITORY,

@@ -57,7 +57,10 @@ export class SuspendedGuideBookingsService {
       });
     }
     if (cancelled > 0) {
-      this.logger.log(`${cancelled} bookings of suspended guides cancelled`);
+      this.logger.log(
+        `${cancelled} bookings of suspended guides cancelled`,
+        SuspendedGuideBookingsService.name,
+      );
     }
     return cancelled;
   }

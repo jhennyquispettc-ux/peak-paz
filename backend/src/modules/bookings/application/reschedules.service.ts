@@ -16,7 +16,7 @@ import {
   type TransactionContext,
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
-import { GuideNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import { addMinutes, laPazInstant } from '../../../common/time/la-paz-time.js';
 import { bookingStartsAt } from '../domain/booking-schedule.js';
 import { bookingNotice, busyWindow } from '../domain/booking-rules.js';

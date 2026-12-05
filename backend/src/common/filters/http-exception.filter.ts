@@ -161,7 +161,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
   private fromDomainError(exception: DomainError): ResolvedError {
     const problem = findProblemByCode(exception.code);
     return {
-      status: problem?.status ?? HttpStatus.INTERNAL_SERVER_ERROR,
+      status:
+        exception.status ?? problem?.status ?? HttpStatus.INTERNAL_SERVER_ERROR,
       code: problem ? exception.code : 'INTERNAL_SERVER_ERROR',
       detail: exception.message,
     };

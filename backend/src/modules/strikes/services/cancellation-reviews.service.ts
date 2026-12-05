@@ -5,7 +5,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { PaginationMetaDto } from '../../../common/dto/pagination-meta.dto.js';
 import type { UploadedFileData } from '../../../common/types/uploaded-file.js';
-import { prepareDocumentFile } from '../../../common/verification/verification-documents.js';
+import { prepareDocumentFile } from '../../verification/domain/verification-documents.js';
 import {
   OpenedFile,
   StorageService,

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsISO8601 } from 'class-validator';
-import { CommitmentDto } from '../../../../guides/dto/commitment.dto.js';
-import { AvailabilityMode } from '../../../../guides/guides.enums.js';
+import { CommitmentDto } from '../../../../guides/infrastructure/http/dto/commitment.dto.js';
+import { AvailabilityMode } from '../../../../guides/domain/guides.enums.js';
 import { BookingStatus } from '../../../domain/bookings.enums.js';
 import type { GuideAgenda } from '../../../application/guide-agenda.service.js';
 

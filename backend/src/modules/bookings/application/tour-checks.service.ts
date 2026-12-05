@@ -16,7 +16,7 @@ import {
   type TransactionContext,
   type UnitOfWork,
 } from '../../../common/application/unit-of-work.js';
-import { GuideNotFoundError } from '../../../common/domain/catalog-errors.js';
+import { GuideNotFoundError } from '../../guides/domain/guides.errors.js';
 import { bookingNotice } from '../domain/booking-rules.js';
 import { bookingEndsAt, bookingStartsAt } from '../domain/booking-schedule.js';
 import type { Booking } from '../domain/booking.js';

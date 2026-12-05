@@ -2,7 +2,7 @@ import { Logger, NotFoundException } from '@nestjs/common';
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
-import { mimetypeForExtension } from './file-signature.js';
+import { mimetypeForExtension } from '../common/domain/file-signature.js';
 import {
   FileToStore,
   OpenedFile,
