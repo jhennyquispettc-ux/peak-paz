@@ -1,0 +1,5263 @@
+{
+  "info": {
+    "name": "Peak Paz API 0.8.0",
+    "description": "Colección generada desde docs/openapi.json con `node scripts/postman-collection.mjs`.\n\n1. Elegir el entorno de producción o el local.\n2. Completar las variables email y password con una cuenta de prueba.\n3. Ejecutar Auth > Iniciar sesión. El token queda guardado y las demás peticiones lo usan.\n4. Reemplazar los identificadores de ejemplo por los reales antes de enviar cada petición.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://peak-paz-api.onrender.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Estado de la API y de su conexión con la base de datos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Estado de la API y de su conexión con la base de datos",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registrar una cuenta de turista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registrar una cuenta de turista",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.muller@example.com\",\n  \"password\": \"Trekking2026\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Müller\",\n  \"phone\": \"+41 79 123 45 67\",\n  \"country\": \"CH\",\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar una cuenta de guía, pendiente de verificación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register/guide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register",
+                "guide"
+              ]
+            },
+            "description": "Registrar una cuenta de guía, pendiente de verificación",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.muller@example.com\",\n  \"password\": \"Trekking2026\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Müller\",\n  \"phone\": \"+41 79 123 45 67\",\n  \"country\": \"CH\",\n  \"language\": \"es\",\n  \"nationalId\": \"6123456-1B\",\n  \"languages\": [\n    \"es\",\n    \"en\",\n    \"ay\"\n  ],\n  \"yearsExperience\": 6,\n  \"bioEs\": \"texto\",\n  \"bioEn\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar una cuenta de agencia, pendiente de verificación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register/agency",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register",
+                "agency"
+              ]
+            },
+            "description": "Registrar una cuenta de agencia, pendiente de verificación",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.muller@example.com\",\n  \"password\": \"Trekking2026\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Müller\",\n  \"phone\": \"+41 79 123 45 67\",\n  \"country\": \"CH\",\n  \"language\": \"es\",\n  \"legalName\": \"Andes Trekking S.R.L.\",\n  \"taxId\": \"1020304025\",\n  \"address\": \"Calle Sagárnaga 213, La Paz\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Iniciar sesión y obtener un token JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Iniciar sesión y obtener un token JWT",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"token\", pm.response.json().accessToken);",
+                  "}",
+                  "pm.test(\"Inicio de sesión correcto\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Account verification",
+      "item": [
+        {
+          "name": "GET /api/verification/admin/delivery-failures",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/admin/delivery-failures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "admin",
+                "delivery-failures"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/verification/admin/delivery-failures/{id}/retry",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/admin/delivery-failures/:id/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "admin",
+                "delivery-failures",
+                ":id",
+                "retry"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/verification/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/verification/email/resend",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/email/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "email",
+                "resend"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/verification/email/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/email/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "email",
+                "confirm"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/verification/admin/users/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verification/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verification",
+                "admin",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Agencies",
+      "item": [
+        {
+          "name": "Listar agencias por estado de verificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/agencies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "agencies"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "texto",
+                  "description": "Busca por nombre o correo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar agencias por estado de verificación"
+          }
+        },
+        {
+          "name": "Ver los datos completos de una agencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/agencies/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "agencies",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver los datos completos de una agencia"
+          }
+        },
+        {
+          "name": "Ver un documento de la agencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/agencies/:id/documents/:documentId/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "agencies",
+                ":id",
+                "documents",
+                ":documentId",
+                "file"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver un documento de la agencia"
+          }
+        },
+        {
+          "name": "Aprobar o rechazar a una agencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/agencies/:id/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "agencies",
+                ":id",
+                "verification"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aprobar o rechazar a una agencia",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"rejectionReason\": \"La credencial de guía está vencida.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Bookings",
+      "item": [
+        {
+          "name": "Listar todas las reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "REQUESTED",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "PRIVATE",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar todas las reservas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Disputes",
+      "item": [
+        {
+          "name": "Listar disputas por no presentación del guía o inicio sin confirmar, las más antiguas primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/disputes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "disputes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar disputas por no presentación del guía o inicio sin confirmar, las más antiguas primero"
+          }
+        },
+        {
+          "name": "Ver una disputa con la reconfirmación, el inicio de cada parte y la distancia del guía al punto de partida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/disputes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "disputes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver una disputa con la reconfirmación, el inicio de cada parte y la distancia del guía al punto de partida"
+          }
+        },
+        {
+          "name": "Resolver la disputa: el tour se hizo y se paga al guía, o el guía no se presentó, se reembolsa al turista y el guía recibe un strike grave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/disputes/:id/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "disputes",
+                ":id",
+                "resolve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Resolver la disputa: el tour se hizo y se paga al guía, o el guía no se presentó, se reembolsa al turista y el guía recibe un strike grave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"TOUR_HAPPENED\",\n  \"resolution\": \"El guía marcó el inicio a 80 metros del punto de partida.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Guides",
+      "item": [
+        {
+          "name": "Listar guías por estado de verificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guides",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guides"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "texto",
+                  "description": "Busca por nombre o correo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar guías por estado de verificación"
+          }
+        },
+        {
+          "name": "Ver el perfil completo de un guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guides/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guides",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver el perfil completo de un guía"
+          }
+        },
+        {
+          "name": "Ver un documento del guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guides/:id/documents/:documentId/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guides",
+                ":id",
+                "documents",
+                ":documentId",
+                "file"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver un documento del guía"
+          }
+        },
+        {
+          "name": "Aprobar o rechazar a un guía",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guides/:id/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guides",
+                ":id",
+                "verification"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aprobar o rechazar a un guía",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"rejectionReason\": \"La credencial de guía está vencida.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar pedidos de autorización por ruta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guide-routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guide-routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar pedidos de autorización por ruta"
+          }
+        },
+        {
+          "name": "Aprobar o rechazar a un guía para una ruta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/guide-routes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "guide-routes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aprobar o rechazar a un guía para una ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Messaging",
+      "item": [
+        {
+          "name": "Ver si el backend está conectado a RabbitMQ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/messaging/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messaging",
+                "status"
+              ]
+            },
+            "description": "Ver si el backend está conectado a RabbitMQ"
+          }
+        },
+        {
+          "name": "Probar la comunicación con el microservicio Python por RabbitMQ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/messaging/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messaging",
+                "ping"
+              ]
+            },
+            "description": "Probar la comunicación con el microservicio Python por RabbitMQ"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Route content",
+      "item": [
+        {
+          "name": "Agregar un punto de interés o parada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "points"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Agregar un punto de interés o parada",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"START\",\n  \"nameEs\": \"Abra Chucura\",\n  \"nameEn\": \"Chucura Pass\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\",\n  \"latitude\": -16.2891,\n  \"longitude\": -68.0472,\n  \"altitudeM\": 4850,\n  \"isItineraryStop\": false,\n  \"stageOrder\": 2,\n  \"dayNumber\": 1,\n  \"minutesFromPrevious\": 90,\n  \"isOvernight\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar un punto de interés",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/points/:pointId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "points",
+                ":pointId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "pointId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Editar un punto de interés",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"START\",\n  \"nameEs\": \"Abra Chucura\",\n  \"nameEn\": \"Chucura Pass\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\",\n  \"latitude\": -16.2891,\n  \"longitude\": -68.0472,\n  \"altitudeM\": 4850,\n  \"isItineraryStop\": false,\n  \"stageOrder\": 2,\n  \"dayNumber\": 1,\n  \"minutesFromPrevious\": 90,\n  \"isOvernight\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar un punto de interés",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/points/:pointId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "points",
+                ":pointId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "pointId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Eliminar un punto de interés"
+          }
+        },
+        {
+          "name": "Agregar un elemento a la lista de equipo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/gear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "gear"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Agregar un elemento a la lista de equipo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"FOOD\",\n  \"descriptionEs\": \"Bolsa de dormir para -10 °C\",\n  \"descriptionEn\": \"Sleeping bag rated to -10 °C\",\n  \"estimatedWeightG\": 1200,\n  \"isRequired\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar un elemento de la lista de equipo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/gear/:gearId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "gear",
+                ":gearId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "gearId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Editar un elemento de la lista de equipo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"FOOD\",\n  \"descriptionEs\": \"Bolsa de dormir para -10 °C\",\n  \"descriptionEn\": \"Sleeping bag rated to -10 °C\",\n  \"estimatedWeightG\": 1200,\n  \"isRequired\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar un elemento de la lista de equipo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/gear/:gearId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "gear",
+                ":gearId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "gearId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Eliminar un elemento de la lista de equipo"
+          }
+        },
+        {
+          "name": "Registrar una foto ya subida al almacenamiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/photos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "photos"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Registrar una foto ya subida al almacenamiento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://res.cloudinary.com/demo/image/upload/choro.jpg\",\n  \"publicId\": \"routes/choro-3-dias/cover\",\n  \"credit\": \"Foto: Peak Paz\",\n  \"sortOrder\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quitar una foto de la ruta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/photos/:photoId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "photos",
+                ":photoId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "photoId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Quitar una foto de la ruta"
+          }
+        },
+        {
+          "name": "Definir la flora y fauna de la ruta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:routeId/species",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":routeId",
+                "species"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Definir la flora y fauna de la ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"speciesIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Routes",
+      "item": [
+        {
+          "name": "Listar todas las rutas, publicadas o no",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "difficulty",
+                  "value": "EASY",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "maxDays",
+                  "value": "1",
+                  "description": "Rutas de hasta N días",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "texto",
+                  "description": "Busca por nombre en español o inglés",
+                  "disabled": true
+                },
+                {
+                  "key": "isPublished",
+                  "value": "true",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar todas las rutas, publicadas o no"
+          }
+        },
+        {
+          "name": "Crear una ruta como borrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes"
+              ]
+            },
+            "description": "Crear una ruta como borrador",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"choro-3-dias\",\n  \"nameEs\": \"El Choro (3 días)\",\n  \"nameEn\": \"El Choro (3 days)\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\",\n  \"difficulty\": \"EASY\",\n  \"autonomyLevel\": \"SELF_GUIDED\",\n  \"days\": 3,\n  \"distanceKm\": 57.5,\n  \"elevationGainM\": 350,\n  \"elevationLossM\": 3500,\n  \"maxAltitudeM\": 4850,\n  \"startTimeFrom\": \"06:00\",\n  \"startTimeTo\": \"08:00\",\n  \"howToGetThereEs\": \"texto\",\n  \"howToGetThereEn\": \"texto\",\n  \"bestSeasonEs\": \"texto\",\n  \"bestSeasonEn\": \"texto\",\n  \"emergencyContacts\": \"Policía 110, Bomberos 119\",\n  \"startLatitude\": -16.3315,\n  \"startLongitude\": -68.0381,\n  \"privatePrice\": 120,\n  \"privateMaxPeople\": 5,\n  \"groupMinPrice\": 80,\n  \"groupMaxPeople\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver una ruta con todo su contenido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver una ruta con todo su contenido"
+          }
+        },
+        {
+          "name": "Editar los datos de una ruta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Editar los datos de una ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"choro-3-dias\",\n  \"nameEs\": \"El Choro (3 días)\",\n  \"nameEn\": \"El Choro (3 days)\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\",\n  \"difficulty\": \"EASY\",\n  \"autonomyLevel\": \"SELF_GUIDED\",\n  \"days\": 3,\n  \"distanceKm\": 57.5,\n  \"elevationGainM\": 350,\n  \"elevationLossM\": 3500,\n  \"maxAltitudeM\": 4850,\n  \"startTimeFrom\": \"06:00\",\n  \"startTimeTo\": \"08:00\",\n  \"howToGetThereEs\": \"texto\",\n  \"howToGetThereEn\": \"texto\",\n  \"bestSeasonEs\": \"texto\",\n  \"bestSeasonEn\": \"texto\",\n  \"emergencyContacts\": \"Policía 110, Bomberos 119\",\n  \"startLatitude\": -16.3315,\n  \"startLongitude\": -68.0381,\n  \"privatePrice\": 120,\n  \"privateMaxPeople\": 5,\n  \"groupMinPrice\": 80,\n  \"groupMaxPeople\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Dar de baja una ruta (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Dar de baja una ruta (borrado lógico)"
+          }
+        },
+        {
+          "name": "Publicar u ocultar una ruta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:id/publication",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":id",
+                "publication"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Publicar u ocultar una ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Importar el trazado desde un GPX y recalcular distancia y desnivel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/routes/:id/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "routes",
+                ":id",
+                "track"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Importar el trazado desde un GPX y recalcular distancia y desnivel",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Sanctions",
+      "item": [
+        {
+          "name": "Listar las cancelaciones de guías para revisar, las más antiguas primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cancellation-reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "cancellation-reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar las cancelaciones de guías para revisar, las más antiguas primero"
+          }
+        },
+        {
+          "name": "Ver una cancelación con los strikes activos que ya tiene el guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cancellation-reviews/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "cancellation-reviews",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver una cancelación con los strikes activos que ya tiene el guía"
+          }
+        },
+        {
+          "name": "Ver el justificante que adjuntó el guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cancellation-reviews/:id/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "cancellation-reviews",
+                ":id",
+                "evidence"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver el justificante que adjuntó el guía"
+          }
+        },
+        {
+          "name": "Decidir la sanción: sin sanción, strike, o strike con multa descontada de la próxima liquidación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cancellation-reviews/:id/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "cancellation-reviews",
+                ":id",
+                "resolve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Decidir la sanción: sin sanción, strike, o strike con multa descontada de la próxima liquidación",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"NO_SANCTION\",\n  \"finePercent\": 20,\n  \"resolution\": \"Canceló un día antes sin presentar justificante.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar strikes, por guía o por estado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/strikes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "strikes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "guideProfileId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "agencyId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar strikes, por guía o por estado"
+          }
+        },
+        {
+          "name": "Anular un strike activo. No levanta el ocultamiento ni la suspensión ya aplicados",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/strikes/:id/revert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "strikes",
+                ":id",
+                "revert"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Anular un strike activo. No levanta el ocultamiento ni la suspensión ya aplicados"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Settings",
+      "item": [
+        {
+          "name": "Listar las reglas configurables del negocio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            },
+            "description": "Listar las reglas configurables del negocio"
+          }
+        },
+        {
+          "name": "Cambiar el valor de una regla",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings/:key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings",
+                ":key"
+              ],
+              "variable": [
+                {
+                  "key": "key",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cambiar el valor de una regla",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Species",
+      "item": [
+        {
+          "name": "Catálogo de flora y fauna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/species",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "species"
+              ]
+            },
+            "description": "Catálogo de flora y fauna"
+          }
+        },
+        {
+          "name": "Agregar una especie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/species",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "species"
+              ]
+            },
+            "description": "Agregar una especie",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commonNameEs\": \"Cóndor andino\",\n  \"commonNameEn\": \"Andean condor\",\n  \"scientificName\": \"Vultur gryphus\",\n  \"kind\": \"FLORA\",\n  \"photoUrl\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar una especie",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/species/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "species",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Editar una especie",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commonNameEs\": \"Cóndor andino\",\n  \"commonNameEn\": \"Andean condor\",\n  \"scientificName\": \"Vultur gryphus\",\n  \"kind\": \"FLORA\",\n  \"photoUrl\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar una especie y sus vínculos con rutas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/species/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "species",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Eliminar una especie y sus vínculos con rutas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agencies / Departures",
+      "item": [
+        {
+          "name": "Publicar una salida grupal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/departures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "departures"
+              ]
+            },
+            "description": "Publicar una salida grupal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"departureDate\": \"2026-12-12\",\n  \"meetingTime\": \"06:30\",\n  \"meetingPoint\": \"Plaza San Francisco, frente a la iglesia\",\n  \"pricePerPerson\": 380,\n  \"minPeople\": 3,\n  \"maxPeople\": 10,\n  \"guideName\": \"Juan Mamani\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Salidas publicadas por la agencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/departures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "departures"
+              ]
+            },
+            "description": "Salidas publicadas por la agencia"
+          }
+        },
+        {
+          "name": "Salida con la lista de inscritos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/departures/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "departures",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Salida con la lista de inscritos"
+          }
+        },
+        {
+          "name": "Registrar personas que la agencia inscribió fuera de la plataforma",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/departures/:id/manual-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "departures",
+                ":id",
+                "manual-bookings"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Registrar personas que la agencia inscribió fuera de la plataforma",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peopleCount\": 2,\n  \"contact\": \"Carlos Pérez, +591 70000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar una salida con su motivo y un justificante opcional. Todos los inscritos que pagaron reciben el 100% y el administrador revisa la cancelación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/departures/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "departures",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cancelar una salida con su motivo y un justificante opcional. Todos los inscritos que pagaron reciben el 100% y el administrador revisa la cancelación",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Derrumbe en el camino de acceso\",\n  \"weather\": false,\n  \"evidence\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agencies / Own profile",
+      "item": [
+        {
+          "name": "Datos y documentos de la agencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me"
+              ]
+            },
+            "description": "Datos y documentos de la agencia"
+          }
+        },
+        {
+          "name": "Editar los datos de la agencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me"
+              ]
+            },
+            "description": "Editar los datos de la agencia",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"legalName\": \"Andes Trekking S.R.L.\",\n  \"taxId\": \"1020304025\",\n  \"address\": \"Calle Sagárnaga 213, La Paz\",\n  \"descriptionEs\": \"texto\",\n  \"descriptionEn\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Subir un documento. Reemplaza al anterior del mismo tipo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "documents"
+              ]
+            },
+            "description": "Subir un documento. Reemplaza al anterior del mismo tipo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "TAX_ID",
+                  "type": "text"
+                },
+                {
+                  "key": "expiresAt",
+                  "value": "2026-12-20",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descargar un documento propio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/documents/:documentId/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "documents",
+                ":documentId",
+                "file"
+              ],
+              "variable": [
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Descargar un documento propio"
+          }
+        },
+        {
+          "name": "Eliminar un documento propio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/documents/:documentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "documents",
+                ":documentId"
+              ],
+              "variable": [
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Eliminar un documento propio"
+          }
+        },
+        {
+          "name": "Pedir una nueva revisión después de un rechazo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/verification-request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "verification-request"
+              ]
+            },
+            "description": "Pedir una nueva revisión después de un rechazo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agency / Sanctions",
+      "item": [
+        {
+          "name": "Ver los strikes de la agencia, si está oculta y las multas por descontar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/sanctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "sanctions"
+              ]
+            },
+            "description": "Ver los strikes de la agencia, si está oculta y las multas por descontar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Solicitar un guía particular para una ruta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Solicitar un guía particular para una ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"guideProfileId\": \"00000000-0000-0000-0000-000000000000\",\n  \"tourDate\": \"2026-12-05\",\n  \"startTime\": \"07:00\",\n  \"peopleCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reservas del turista",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "REQUESTED",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Reservas del turista"
+          }
+        },
+        {
+          "name": "Ver una reserva (turista dueño, guía asignado o admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver una reserva (turista dueño, guía asignado o admin)"
+          }
+        },
+        {
+          "name": "Ver cuánto se devolvería si el turista cancela ahora",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/cancellation-preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "cancellation-preview"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver cuánto se devolvería si el turista cancela ahora"
+          }
+        },
+        {
+          "name": "Cancelar una reserva. Con 7 días o más se devuelve el 100%, de 3 a 6 días el 50% y con menos de 3 días nada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cancelar una reserva. Con 7 días o más se devuelve el 100%, de 3 a 6 días el 50% y con menos de 3 días nada",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Cambio de planes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar una reserva aceptada o pagada con su motivo y un justificante opcional. El turista recibe el 100% si ya pagó y el administrador revisa la cancelación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cancelar una reserva aceptada o pagada con su motivo y un justificante opcional. El turista recibe el 100% si ya pagó y el administrador revisa la cancelación",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Tengo fiebre y no puedo subir\",\n  \"weather\": false,\n  \"evidence\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complaints",
+      "item": [
+        {
+          "name": "Reclamar desde el inicio del tour hasta 72 horas después del final, una vez. La liquidación del proveedor queda retenida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/complaints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "complaints"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Reclamar desde el inicio del tour hasta 72 horas después del final, una vez. La liquidación del proveedor queda retenida",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"El guía nos dejó solos en el descenso y llegamos de noche sin linterna.\",\n  \"reason\": \"GENERAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver mi reclamo de un tour y su resolución",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/complaints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "complaints"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver mi reclamo de un tour y su resolución"
+          }
+        },
+        {
+          "name": "Listar reclamos, los más antiguos primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "complaints"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar reclamos, los más antiguos primero"
+          }
+        },
+        {
+          "name": "Ver un reclamo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "complaints",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver un reclamo"
+          }
+        },
+        {
+          "name": "Resolver el reclamo: rechazarlo, o aceptarlo con un reembolso del 0 al 100% descontado al proveedor y un strike opcional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints/:id/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "complaints",
+                ":id",
+                "resolve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Resolver el reclamo: rechazarlo, o aceptarlo con un reembolso del 0 al 100% descontado al proveedor y un strike opcional",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"ACCEPTED\",\n  \"refundPercent\": 50,\n  \"strike\": false,\n  \"resolution\": \"El guía no acompañó al grupo en el descenso.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Date changes",
+      "item": [
+        {
+          "name": "Proponer otra fecha para una reserva pagada. Se mantiene la hora y el precio, y el turista acepta o rechaza",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/reschedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "reschedules"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Proponer otra fecha para una reserva pagada. Se mantiene la hora y el precio, y el turista acepta o rechaza",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newDate\": \"2026-12-12\",\n  \"reason\": \"Pronóstico de nevada fuerte en la cumbre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver los cambios de fecha propuestos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/reschedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "reschedules"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver los cambios de fecha propuestos"
+          }
+        },
+        {
+          "name": "Ver los cambios de fecha que propuso el guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/reschedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "reschedules"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver los cambios de fecha que propuso el guía"
+          }
+        },
+        {
+          "name": "Aceptar la nueva fecha. La reserva se mueve y el guía debe volver a reconfirmar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/reschedules/:rescheduleId/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "reschedules",
+                ":rescheduleId",
+                "accept"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "rescheduleId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aceptar la nueva fecha. La reserva se mueve y el guía debe volver a reconfirmar"
+          }
+        },
+        {
+          "name": "Rechazar la nueva fecha. La reserva se cancela con reembolso del 100% y el administrador revisa la cancelación del guía",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/reschedules/:rescheduleId/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "reschedules",
+                ":rescheduleId",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "rescheduleId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Rechazar la nueva fecha. La reserva se cancela con reembolso del 100% y el administrador revisa la cancelación del guía"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Document review",
+      "item": [
+        {
+          "name": "Último análisis automático de los documentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/document-reviews/:subject/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "document-reviews",
+                ":subject",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "subject",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Último análisis automático de los documentos"
+          }
+        },
+        {
+          "name": "Solicita un nuevo análisis de los documentos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/document-reviews/:subject/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "document-reviews",
+                ":subject",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "subject",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Solicita un nuevo análisis de los documentos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Group departures",
+      "item": [
+        {
+          "name": "Salidas grupales abiertas a inscripción",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departures"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "routeSlug",
+                  "value": "choro-3-dias",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Salidas grupales abiertas a inscripción",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Detalle de una salida grupal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departures/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departures",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Detalle de una salida grupal",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Inscribirse en una salida grupal. Abre el plazo de pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/departures/:id/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departures",
+                ":id",
+                "bookings"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Inscribirse en una salida grupal. Abre el plazo de pago",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"peopleCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guide / Sanctions",
+      "item": [
+        {
+          "name": "Ver mis strikes, si estoy oculto y las multas por descontar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/sanctions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "sanctions"
+              ]
+            },
+            "description": "Ver mis strikes, si estoy oculto y las multas por descontar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guides",
+      "item": [
+        {
+          "name": "Guías autorizados para una ruta, opcionalmente libres en una fecha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/routes/:slug/guides",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "routes",
+                ":slug",
+                "guides"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-05",
+                  "description": "Si se envía, solo muestra guías libres ese día",
+                  "disabled": true
+                },
+                {
+                  "key": "startTime",
+                  "value": "07:00",
+                  "description": "Obligatoria junto con date",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Guías autorizados para una ruta, opcionalmente libres en una fecha",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Perfil público de un guía aprobado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Perfil público de un guía aprobado",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guides / Bookings",
+      "item": [
+        {
+          "name": "Solicitudes y reservas del guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "REQUESTED",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Solicitudes y reservas del guía"
+          }
+        },
+        {
+          "name": "Aceptar una solicitud. Abre el plazo de pago del turista",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "accept"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aceptar una solicitud. Abre el plazo de pago del turista"
+          }
+        },
+        {
+          "name": "Rechazar una solicitud",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Rechazar una solicitud",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Ese día tengo otro compromiso.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guides / Own profile",
+      "item": [
+        {
+          "name": "Perfil, documentos y rutas del guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me"
+              ]
+            },
+            "description": "Perfil, documentos y rutas del guía"
+          }
+        },
+        {
+          "name": "Editar el perfil del guía",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me"
+              ]
+            },
+            "description": "Editar el perfil del guía",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nationalId\": \"6123456-1B\",\n  \"languages\": [\n    \"es\",\n    \"en\",\n    \"ay\"\n  ],\n  \"yearsExperience\": 6,\n  \"bioEs\": \"texto\",\n  \"bioEn\": \"texto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Subir un documento. Reemplaza al anterior del mismo tipo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "documents"
+              ]
+            },
+            "description": "Subir un documento. Reemplaza al anterior del mismo tipo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "NATIONAL_ID",
+                  "type": "text"
+                },
+                {
+                  "key": "expiresAt",
+                  "value": "2026-12-20",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descargar un documento propio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/documents/:documentId/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "documents",
+                ":documentId",
+                "file"
+              ],
+              "variable": [
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Descargar un documento propio"
+          }
+        },
+        {
+          "name": "Eliminar un documento propio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/documents/:documentId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "documents",
+                ":documentId"
+              ],
+              "variable": [
+                {
+                  "key": "documentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Eliminar un documento propio"
+          }
+        },
+        {
+          "name": "Pedir una nueva revisión después de un rechazo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/verification-request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "verification-request"
+              ]
+            },
+            "description": "Pedir una nueva revisión después de un rechazo"
+          }
+        },
+        {
+          "name": "Pedir autorización para guiar una ruta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "routes"
+              ]
+            },
+            "description": "Pedir autorización para guiar una ruta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Retirar una ruta de las que ofrece el guía",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/routes/:routeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "routes",
+                ":routeId"
+              ],
+              "variable": [
+                {
+                  "key": "routeId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Retirar una ruta de las que ofrece el guía"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guides / Schedule",
+      "item": [
+        {
+          "name": "Modalidad, horarios semanales, fechas disponibles y compromisos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule"
+              ]
+            },
+            "description": "Modalidad, horarios semanales, fechas disponibles y compromisos"
+          }
+        },
+        {
+          "name": "Elegir la modalidad semanal o por fecha",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/mode",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "mode"
+              ]
+            },
+            "description": "Elegir la modalidad semanal o por fecha",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"WEEKLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reemplazar los horarios semanales",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "slots"
+              ]
+            },
+            "description": "Reemplazar los horarios semanales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slots\": [\n    {\n      \"weekday\": 6,\n      \"timeFrom\": \"05:00\",\n      \"timeTo\": \"09:00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agregar una fecha disponible con su horario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/available-dates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "available-dates"
+              ]
+            },
+            "description": "Agregar una fecha disponible con su horario",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-05\",\n  \"timeFrom\": \"06:00\",\n  \"timeTo\": \"09:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quitar una fecha disponible",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/available-dates/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "available-dates",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Quitar una fecha disponible"
+          }
+        },
+        {
+          "name": "Registrar un compromiso fuera de la plataforma (transfer, tour, vacaciones)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/commitments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "commitments"
+              ]
+            },
+            "description": "Registrar un compromiso fuera de la plataforma (transfer, tour, vacaciones)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Transfer aeropuerto con grupo de Francia\",\n  \"dateFrom\": \"2026-12-05\",\n  \"timeFrom\": \"03:00\",\n  \"dateTo\": \"2026-12-05\",\n  \"timeTo\": \"05:00\",\n  \"notes\": \"Recojo en el hotel Rosario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quitar un compromiso",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/schedule/commitments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "schedule",
+                "commitments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Quitar un compromiso"
+          }
+        },
+        {
+          "name": "Agenda del guía: horarios disponibles, compromisos y reservas de Peak Paz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/agenda",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "agenda"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Hasta 62 días después de from",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Agenda del guía: horarios disponibles, compromisos y reservas de Peak Paz"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Ver mis avisos, los más recientes primero, con el total sin leer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "unread",
+                  "value": "true",
+                  "description": "true muestra solo los no leídos",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Ver mis avisos, los más recientes primero, con el total sin leer"
+          }
+        },
+        {
+          "name": "Marcar un aviso como leído",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/me/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "me",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Marcar un aviso como leído"
+          }
+        },
+        {
+          "name": "Marcar todos mis avisos como leídos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/me/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "me",
+                "read-all"
+              ]
+            },
+            "description": "Marcar todos mis avisos como leídos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Aceptar los términos y crear la orden de pago de una reserva aceptada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:bookingId/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":bookingId",
+                "payments"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Aceptar los términos y crear la orden de pago de una reserva aceptada",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pagos de una reserva (turista dueño o admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:bookingId/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":bookingId",
+                "payments"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Pagos de una reserva (turista dueño o admin)"
+          }
+        },
+        {
+          "name": "Cobrar la orden aprobada por el turista y confirmar la reserva",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:bookingId/payments/:paymentId/capture",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":bookingId",
+                "payments",
+                ":paymentId",
+                "capture"
+              ],
+              "variable": [
+                {
+                  "key": "bookingId",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "paymentId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cobrar la orden aprobada por el turista y confirmar la reserva"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payouts",
+      "item": [
+        {
+          "name": "Liquidaciones del guía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/payouts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liquidaciones del guía"
+          }
+        },
+        {
+          "name": "Liquidaciones de la agencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/me/payouts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                "me",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liquidaciones de la agencia"
+          }
+        },
+        {
+          "name": "Liquidaciones pendientes y pagadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/payouts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liquidaciones pendientes y pagadas"
+          }
+        },
+        {
+          "name": "Marcar una liquidación como pagada por transferencia",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/payouts/:id/paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "payouts",
+                ":id",
+                "paid"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Marcar una liquidación como pagada por transferencia"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider interviews",
+      "item": [
+        {
+          "name": "Próxima entrevista del proveedor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/interviews/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "interviews",
+                "me"
+              ]
+            },
+            "description": "Próxima entrevista del proveedor"
+          }
+        },
+        {
+          "name": "Entrevistas del proveedor y si se puede aprobar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/interviews/:subject/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "interviews",
+                ":subject",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "subject",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Entrevistas del proveedor y si se puede aprobar"
+          }
+        },
+        {
+          "name": "Agendar una entrevista y avisar al proveedor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/interviews/:subject/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "interviews",
+                ":subject",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "subject",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Agendar una entrevista y avisar al proveedor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduledAt\": \"2026-12-10T15:00:00-04:00\",\n  \"modality\": \"IN_PERSON\",\n  \"location\": \"Calle Sagárnaga 213, La Paz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar el resultado de la entrevista",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/interviews/:id/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "interviews",
+                ":id",
+                "result"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Registrar el resultado de la entrevista",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"result\": \"PASSED\",\n  \"notes\": \"Presentó sus documentos originales.\",\n  \"premisesVisited\": true,\n  \"credentialType\": \"SIRETUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar una entrevista agendada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/interviews/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "interviews",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Cancelar una entrevista agendada"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Calificar un tour completado de 1 a 5, una sola vez y hasta 30 días después",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "review"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Calificar un tour completado de 1 a 5, una sola vez y hasta 30 días después",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Rosa conoce cada tramo del camino y nos cuidó con la altura.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver mi reseña de un tour",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "review"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver mi reseña de un tour"
+          }
+        },
+        {
+          "name": "Reseñas visibles de un guía, las más recientes primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/:id/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                ":id",
+                "reviews"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Reseñas visibles de un guía, las más recientes primero",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Reseñas visibles de una agencia, las más recientes primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agencies/:id/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agencies",
+                ":id",
+                "reviews"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Reseñas visibles de una agencia, las más recientes primero",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Listar todas las reseñas, visibles u ocultas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "hidden",
+                  "value": "true",
+                  "description": "true solo ocultas, false solo visibles",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar todas las reseñas, visibles u ocultas"
+          }
+        },
+        {
+          "name": "Ocultar o volver a mostrar una reseña. El promedio del guía o la agencia se recalcula",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reviews/:id/visibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reviews",
+                ":id",
+                "visibility"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ocultar o volver a mostrar una reseña. El promedio del guía o la agencia se recalcula",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hidden\": true,\n  \"reason\": \"Contiene insultos y datos personales del guía.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Routes",
+      "item": [
+        {
+          "name": "Catálogo público de rutas publicadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "difficulty",
+                  "value": "EASY",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "maxDays",
+                  "value": "1",
+                  "description": "Rutas de hasta N días",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "texto",
+                  "description": "Busca por nombre en español o inglés",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Catálogo público de rutas publicadas",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ficha completa de una ruta publicada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/routes/:slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "routes",
+                ":slug"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ficha completa de una ruta publicada",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Itinerario con horas según la hora de inicio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/routes/:slug/itinerary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "routes",
+                ":slug",
+                "itinerary"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "query": [
+                {
+                  "key": "startTime",
+                  "value": "07:00",
+                  "description": "Hora de inicio. Si no se envía, se usa el inicio de la ventana sugerida",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Itinerario con horas según la hora de inicio",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Pronóstico de 7 días en el punto de inicio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/routes/:slug/weather",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "routes",
+                ":slug",
+                "weather"
+              ],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Pronóstico de 7 días en el punto de inicio",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tour checks",
+      "item": [
+        {
+          "name": "Reconfirmar que el guía irá al tour. Se abre 72 horas antes y vence 24 horas antes del inicio",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/reconfirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "reconfirm"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Reconfirmar que el guía irá al tour. Se abre 72 horas antes y vence 24 horas antes del inicio"
+          }
+        },
+        {
+          "name": "El guía confirma el tour, con ubicación opcional, desde una hora antes hasta 24 horas después del final",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/guides/me/bookings/:id/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guides",
+                "me",
+                "bookings",
+                ":id",
+                "start"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "El guía confirma el tour, con ubicación opcional, desde una hora antes hasta 24 horas después del final",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": -16.3502,\n  \"longitude\": -67.9198\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "El turista confirma que el tour empezó, desde una hora antes hasta 24 horas después del final",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "start"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "El turista confirma que el tour empezó, desde una hora antes hasta 24 horas después del final"
+          }
+        },
+        {
+          "name": "Reportar que el guía no llegó. Se puede después de 30 minutos de espera y abre una disputa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/no-show",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "no-show"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Reportar que el guía no llegó. Se puede después de 30 minutos de espera y abre una disputa",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Esperamos una hora en el punto de partida y el guía no llegó.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tour help",
+      "item": [
+        {
+          "name": "Pedir ayuda durante el tour. Avisa al administrador, sin mover dinero ni sancionar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/help",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "help"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Pedir ayuda durante el tour. Avisa al administrador, sin mover dinero ni sancionar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"El guía nos está tratando de forma agresiva.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver mis pedidos de ayuda de un tour",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/:id/help",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                ":id",
+                "help"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver mis pedidos de ayuda de un tour"
+          }
+        },
+        {
+          "name": "Listar pedidos de ayuda con los contactos, los más antiguos primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/help-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "help-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar pedidos de ayuda con los contactos, los más antiguos primero"
+          }
+        },
+        {
+          "name": "Registrar cómo se atendió un pedido de ayuda y avisar al turista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/help-requests/:id/attend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "help-requests",
+                ":id",
+                "attend"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Registrar cómo se atendió un pedido de ayuda y avisar al turista",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Llamé al guía y a la turista, el tour continúa.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Perfil del usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Perfil del usuario autenticado"
+          }
+        },
+        {
+          "name": "Actualizar el perfil propio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Actualizar el perfil propio",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Müller\",\n  \"phone\": \"+41 79 123 45 67\",\n  \"country\": \"CH\",\n  \"language\": \"es\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios (solo admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "TOURIST",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "texto",
+                  "description": "Busca por correo, nombre o apellido",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listar usuarios (solo admin)"
+          }
+        },
+        {
+          "name": "Ver un usuario (solo admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ver un usuario (solo admin)"
+          }
+        },
+        {
+          "name": "Suspender o reactivar un usuario (solo admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Suspender o reactivar un usuario (solo admin)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

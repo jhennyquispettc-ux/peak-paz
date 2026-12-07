@@ -74,6 +74,16 @@ Abrir `http://127.0.0.1:4173/peak-paz/` y `http://127.0.0.1:4173/peak-paz/swagge
 
 El Swagger local sigue disponible en `http://localhost:3010/api/docs` con el backend en desarrollo. `docs/openapi.json` se actualiza con `npm run openapi:export --prefix backend` cuando la base y las variables locales estén configuradas.
 
+## Colección de Postman
+
+`docs/postman/peak-paz.postman_collection.json` reúne las 148 peticiones del contrato OpenAPI, agrupadas por módulo. Se importa en Postman junto con uno de los entornos de la misma carpeta, producción o local.
+
+1. Completar `email` y `password` del entorno con una cuenta de prueba.
+2. Ejecutar **Auth → Iniciar sesión y obtener un token JWT**. El token queda guardado en la colección y las demás peticiones lo envían.
+3. Reemplazar los identificadores de ejemplo por los reales antes de enviar cada petición.
+
+La colección se regenera con `node scripts/postman-collection.mjs` después de actualizar `docs/openapi.json`.
+
 ## Verificación de cuentas
 
 ### Turistas
