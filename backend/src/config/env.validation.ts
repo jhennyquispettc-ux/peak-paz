@@ -71,7 +71,7 @@ export const envValidation = Joi.object({
       'NODE_ENV',
       inEnvironment(
         Environment.PRODUCTION,
-        Joi.number().default(2),
+        Joi.number().default(4),
         Joi.number().default(0),
       ),
     ),

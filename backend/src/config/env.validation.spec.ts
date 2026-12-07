@@ -70,7 +70,7 @@ describe('envValidation security and monitoring', () => {
   });
 
   it('trusts two proxy hops in production by default', () => {
-    expect(check(production).value.TRUST_PROXY_HOPS).toBe(2);
+    expect(check(production).value.TRUST_PROXY_HOPS).toBe(4);
   });
 
   it('rejects an invalid Sentry DSN', () => {

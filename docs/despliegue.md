@@ -150,7 +150,7 @@ La API limita a 100 peticiones por minuto por IP y todas las peticiones salen de
 | --- | --- | --- | --- | --- |
 | `CORS_ORIGINS` | API | Lista de orígenes permitidos separados por coma | Vacío, equivale a `PUBLIC_WEB_URL` | Vacío |
 | `RATE_LIMIT_ENABLED` | API | Activa los límites de solicitudes por IP | `true` | `true` |
-| `TRUST_PROXY_HOPS` | API | Cantidad de proxies confiables delante de la API para leer la IP real del cliente | `0` | `2` (Vercel y Render) |
+| `TRUST_PROXY_HOPS` | API | Cantidad de proxies confiables delante de la API para leer la IP real del cliente | `0` | `4` (Vercel, Cloudflare y el balanceador de Render) |
 | `SENTRY_DSN` | API | Dirección del proyecto de Sentry para los errores del servidor | Vacío, Sentry desactivado | El DSN del proyecto de Sentry de la API |
 | `SENTRY_ENVIRONMENT` | API | Nombre del entorno que se muestra en Sentry | Vacío, usa el entorno de ejecución | `production` |
 | `VITE_SENTRY_DSN` | Web, en Vercel | Dirección del proyecto de Sentry para los errores del navegador | Vacío, Sentry desactivado | El DSN del proyecto de Sentry de la web |
@@ -168,7 +168,9 @@ Los límites son compartidos por IP. Hay un cupo general de 100 solicitudes por 
 
 #### Limitación conocida
 
-Con `TRUST_PROXY_HOPS=2`, quien llama directamente a la dirección de Render, sin pasar por Vercel, puede enviar un encabezado `X-Forwarded-For` falso y aparentar otra IP para eludir los límites por IP. El bloqueo por cuenta, de 15 minutos tras 5 intentos fallidos de inicio de sesión, sigue acotando los intentos de adivinar una contraseña aunque la IP cambie.
+Delante de la API hay cuatro saltos: Vercel, que reenvía `/api`, Cloudflare, que Render coloca delante de sus servicios, y el balanceador de Render. El 6 de diciembre de 2026 se comprobó que con `TRUST_PROXY_HOPS=2` los registros mostraban direcciones de Cloudflare para todos los usuarios, por lo que todos compartían el mismo cupo. Con el valor 4, un inicio de sesión fallido hecho desde `https://peak-paz.vercel.app` registró la IP pública de quien hizo la prueba.
+
+Quien llama directamente a la dirección de Render, sin pasar por Vercel, puede enviar un encabezado `X-Forwarded-For` falso y aparentar otra IP para eludir los límites por IP. La misma prueba lo confirmó: una llamada directa con una IP inventada en ese encabezado quedó registrada con esa IP. El bloqueo por cuenta, de 15 minutos tras 5 intentos fallidos de inicio de sesión, sigue acotando los intentos de adivinar una contraseña aunque la IP cambie.
 
 ## Límites del plan gratuito
 
